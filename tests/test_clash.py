@@ -200,7 +200,7 @@ class ClashChecks(unittest.TestCase):
                 self.assertEqual(group['interval'], 60)
             else:
                 self.assertTrue(group['include-all'])
-            self.assertEqual(group['tolerance'], 200 if name in {'AI组', 'GeminiClaude'} else 50)
+            self.assertEqual(group['tolerance'], {'AI组': 350, 'GeminiClaude': 200}.get(name, 50))
             self.assertEqual(group['expected-status'], 200 if name in ENDPOINTS else 204)
             self.assertEqual(group['url'], ENDPOINTS.get(name, 'https://www.gstatic.com/generate_204'))
         for g in full['proxy-groups']:

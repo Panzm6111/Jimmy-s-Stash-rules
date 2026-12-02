@@ -40,7 +40,7 @@ class Subscriptions(unittest.TestCase):
     def test_both_published_profiles_use_the_same_pool_tolerances(self):
         from curated_pools import MEMBERS, MANUAL_DEFAULT
         expected = dict.fromkeys(('自动节点','美国','日本','香港','台湾','新加坡','其他地区',*MEMBERS,MANUAL_DEFAULT), 50)
-        expected.update({'AI组':200, 'GeminiClaude':200})
+        expected.update({'AI组':350, 'GeminiClaude':200})
         for path, prefix in [('config/stash.yaml',''), ('config/clash-verge-auto.yaml','Jimmy · ')]:
             with self.subTest(path=path):
                 groups = v.load(path)['proxy-groups']
