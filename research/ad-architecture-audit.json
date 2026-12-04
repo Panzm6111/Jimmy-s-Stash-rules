@@ -21,9 +21,9 @@
     "optional_probe_js": 1
   },
   "input_sha256": {
-    "config/stash.yaml": "f78d1d5adb0f6554ce5a8fe60691add09dc17c8183727e6bc26cbf4b5c3b537d",
+    "config/stash.yaml": "3d6d153cdee8869cade3a7b144635206b5af2214a0c70df7aac91ecd7906ab7f",
     "templates/stash-main.yaml": "dcf813dcfa62754c2bc1429ff3c1aab6367ae5402cb774e3f8b728fe116ff26b",
-    "templates/stash-core.stoverride": "98a5d552d4986928aa564c51618ddc636c11f0e2d87cfc6eb381d5ecb7efdad9",
+    "templates/stash-core.stoverride": "335a67cee15361e3ea8c9ea34371a67d3bf2106a73d94be66ea9298816d8718f",
     "rules/ads-basic.yaml": "a75eb10f7c9a52e950b3fb69cd4a45fbf4f59183df13c03a95255ac8db2c7db7",
     "rules/vendor/ads-expanded.yaml": "61152563d635df552bf3ad608cffbc86449474382f917acc655fb928ddb4d604",
     "rules/system-direct.yaml": "6dec5e154721f9f6bf0a8c1d62465a38fe3e486e60beb20565e5367f153c101f",
@@ -39,7 +39,7 @@
     "tools/ad_observation_runtime.js": "a4aaec1eaaadbfbf523a5b1896ab798400349208fe2a67c0bb6912c2d32436dd",
     "tools/build_subscription.py": "72f5b044f9a86d43f5438b65746586b30c7fd8c6feec4135423330e330fe433f",
     "tools/stash_ai_guard.py": "89d885e5091484e2a8a0fc4d77c61541b827878de57a59614ebe2867c8ee62b6",
-    "tools/service_health.py": "240da49bcce6cf99a36989ddc9dca23f4e32b853a7a79dc1b106f10a0304447e",
+    "tools/service_health.py": "38ff33aab924e337c93e9eb48674b30708cc8a120590c7aa3521bf3d7384dbd3",
     "tools/config_helpers.py": "23dd080b0d42386df0fe3ad529aefa7d7eaf598673bca1b85e39838ca1b59297",
     "tools/build_private_config.py": "b2629a8cdbc39a948a5003014e23224d034f66659b569364c7144ca2fcb9aead",
     "tools/render_ad_architecture.py": "06a5018a4d05984318c1a698e7a92db53fd906f9c5acf4bfbeccbac7f7c1d9bf",
@@ -116,7 +116,7 @@
   "documentation": {
     "path": "docs/AD-ARCHITECTURE.md",
     "bytes": 158043,
-    "sha256": "7a856ba3e7bb3d1cdb77b7ce6170e7e7e365ac7ad52502591a84fadab1d4041b",
+    "sha256": "eec3a05e10e8a7b063458de96c235cf25ee229dca103dada7f62da077468fad4",
     "source_scripts_embedded": 13
   },
   "native_stash_tested": false,

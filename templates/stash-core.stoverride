@@ -87,7 +87,7 @@ proxy-groups:
   - REJECT
   use:
   - 机场
-  filter: ^(美国 C|美国 B|美国 D|美国 A|美国 E|新加坡 B|新加坡 C|新加坡 A|REJECT)$
+  filter: ^(美国 C|美国 B|美国 D|美国 A|美国 E|新加坡 B|日本 B|新加坡 A|REJECT)$
   hidden: true
 - name: GeminiClaude
   type: url-test
@@ -109,7 +109,7 @@ proxy-groups:
   - REJECT
   use:
   - 机场
-  filter: ^(HKG M|HKG G|HKG J|HKG H|美国 E|美国 C|美国 B|日本 A|REJECT)$
+  filter: ^(HKG M|HKG G|HKG J|HKG I|美国 E|美国 C|美国 B|日本 B|REJECT)$
   hidden: true
 - name: 香港
   type: url-test

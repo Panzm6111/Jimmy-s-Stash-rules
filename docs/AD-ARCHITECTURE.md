@@ -715,8 +715,8 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `f78d1d5adb0f6554ce5a8fe60691add09dc17c8183727e6bc26cbf4b5c3b537d` |
-| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `98a5d552d4986928aa564c51618ddc636c11f0e2d87cfc6eb381d5ecb7efdad9` |
+| [config/stash.yaml](../config/stash.yaml) | `3d6d153cdee8869cade3a7b144635206b5af2214a0c70df7aac91ecd7906ab7f` |
+| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `335a67cee15361e3ea8c9ea34371a67d3bf2106a73d94be66ea9298816d8718f` |
 | [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `cc01d52f0309bc11fa3a2aa5c5053438a46dbbea9d1f300e6f70e209430fff22` |
 | [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `5b94572903251ccbd62ac5eec8f7c6017aa2a209b138166c39617ec001c6c302` |
 | [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `6b8bb4e703cdfe886f99f098e0c9dcd2c4119812b5284782033d5d99630d7232` |
