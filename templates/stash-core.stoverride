@@ -429,6 +429,11 @@ rules:
 - RULE-SET,Apple服务,Apple
 - RULE-SET,GitHub,总代理
 - RULE-SET,Microsoft服务,Microsoft
+- DOMAIN-SUFFIX,grammarly.com,总代理
+- DOMAIN-SUFFIX,grammarly.io,总代理
+- DOMAIN,mcp.sentinelx.app,总代理
+- DOMAIN,mcp.desktopcommander.app,总代理
+- DOMAIN,telemetry.desktopcommander.app,总代理
 - RULE-SET,国内服务,DIRECT
 - RULE-SET,海外社交,TikTok
 - RULE-SET,通用代理,总代理

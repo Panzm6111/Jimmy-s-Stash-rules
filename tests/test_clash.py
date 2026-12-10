@@ -49,6 +49,22 @@ class ClashChecks(unittest.TestCase):
             self.assertEqual(route(config,'www.tiktok.com',country='ZZ'),social)
         self.assertEqual(route(stash,'emdcadvertise.eastmoney.com'), '广告拦截')
 
+    def test_verified_fallback_domains_keep_their_proxy_policy_without_widening(self):
+        from validate import route, load
+        for path, prefix in [('config/stash.yaml', ''), ('config/clash-verge-auto.yaml', 'Jimmy · ')]:
+            with self.subTest(path=path):
+                config = load(path)
+                for host in ['www.grammarly.com', 'auth.grammarly.com', 'config.extension.grammarly.com',
+                             'f-log.grammarly.io', 'mcp.sentinelx.app',
+                             'mcp.desktopcommander.app', 'telemetry.desktopcommander.app']:
+                    self.assertEqual(route(config, host, country='ZZ'), prefix + '总代理', host)
+                for host in ['notgrammarly.com', 'routing-audit-example.invalid',
+                             'other.sentinelx.app', 'other.desktopcommander.app']:
+                    self.assertEqual(route(config, host, country='ZZ'), prefix + '未匹配流量', host)
+                for host in ['emcharts.dftzj.com', 'marketing.dfcfs.com',
+                             'emres.dfcfw.com', 'push2.eastmoney.com', 'trade.1234567.com.cn']:
+                    self.assertEqual(route(config, host, country='ZZ'), 'DIRECT', host)
+
     def test_private_bootstrap_preserves_settings_and_removes_null_node_fields(self):
         node={'name':'US fixture','type':'vless','flow':None,'port':443,'tls':False}
         private={'dns':{'enable':True},'proxy-providers':{'机场':{'url':'https://airport.example/fixture'}}}
