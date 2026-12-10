@@ -287,8 +287,8 @@ class ProjectChecks(unittest.TestCase):
         expanded = base  # integrated public entry includes the expanded package
         self.assertNotEqual(route(merged(), 'ad.12306.cn'), '广告拦截')
         self.assertEqual(route(expanded, 'ad.12306.cn'), '广告拦截')
-        for host in ['api.push.apple.com', 'login.microsoftonline.com']:
-            self.assertEqual(route(expanded, host), 'DIRECT')
+        self.assertEqual(route(expanded, 'api.push.apple.com'), 'DIRECT')
+        self.assertEqual(route(expanded, 'login.microsoftonline.com'), 'AI组')
         self.assertEqual(route(expanded, address='192.168.17.1'), 'DIRECT')
         allowed = merge_model(expanded, {'rules':['DOMAIN,ad.12306.cn,DIRECT']})
         self.assertEqual(route(allowed, 'ad.12306.cn'), 'DIRECT')
@@ -342,8 +342,8 @@ class ProjectChecks(unittest.TestCase):
                 whitelist = {'rules': ['DOMAIN,' + host + ',DIRECT']}
                 self.assertEqual(route(merge_model(config, whitelist), host), 'DIRECT')
         all_config = merged(*[m['file'] for m in catalog['modules']])
-        for host in ['login.microsoftonline.com', 'api.push.apple.com']:
-            self.assertEqual(route(all_config, host), 'DIRECT')
+        self.assertEqual(route(all_config, 'login.microsoftonline.com'), 'AI组')
+        self.assertEqual(route(all_config, 'api.push.apple.com'), 'DIRECT')
 
     def test_generated_research_matches_inventory(self):
         from render_app_research import render
@@ -388,7 +388,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_other_and_all_nodes_do_not_hide_connection_candidates(self):
         fixtures = json.loads((ROOT / 'tests/fixtures/regions.json').read_text())
-        self.assertEqual(len(self.groups), 24)
+        self.assertEqual(len(self.groups), 22)
         other = self.groups['其他地区']
         all_nodes = self.groups['自动节点']
         self.assertEqual(other['type'], 'url-test')
@@ -407,7 +407,7 @@ class ProjectChecks(unittest.TestCase):
         for name in [n for values in fixtures['positive'].values() for n in values] + fixtures['other'] + fixtures['unclassified']:
             self.assertRegex(name, all_nodes['filter'], name)
         self.assertNotRegex('Custom-Node-007', other['filter'])
-        for app in ['总代理', '海外AI', 'Netflix', 'YouTube', 'Telegram', 'Apple', 'Microsoft', '未匹配流量']:
+        for app in ['总代理', 'Netflix', 'YouTube', 'Telegram', 'Apple', 'Microsoft', '未匹配流量']:
             for choice in ['其他地区', '自动节点', '手动节点']:
                 self.assertIn(choice, self.groups[app]['proxies'])
         self.assertEqual(self.groups['手动节点']['use'], ['机场'])
@@ -506,7 +506,7 @@ class ProjectChecks(unittest.TestCase):
             self.assertNotIn('DIRECT', group['proxies'])
         self.assertEqual(self.groups['手动节点']['type'], 'select')
         self.assertEqual(self.groups['手动节点']['filter'], self.groups['自动节点']['filter'])
-        self.assertEqual(self.groups['海外AI']['proxies'][0], 'AI组')
+        self.assertNotIn('海外AI', self.groups)
         self.assertEqual(self.groups['Apple']['proxies'][0], 'DIRECT')
         self.assertEqual(self.groups['Microsoft']['proxies'][0], 'DIRECT')
         self.assertEqual(self.groups['总代理']['proxies'][0], '最优速组')
@@ -514,17 +514,15 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(self.groups['AI组']['interval'],3)
 
     def test_independent_software_choices(self):
-        choices = {'海外AI': '美国', 'Netflix': '日本', 'YouTube': '香港'}
+        choices = {'Telegram': '美国', 'Netflix': '日本', 'YouTube': '香港'}
         for app, value in choices.items(): self.assertIn(value, self.groups[app]['proxies'])
         before = dict(choices)
-        choices['海外AI'] = '台湾'
+        choices['Telegram'] = '台湾'
         self.assertEqual(choices['Netflix'], before['Netflix'])
         self.assertEqual(choices['YouTube'], before['YouTube'])
         for name, target in {'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组', '未匹配流量':'DIRECT'}.items():
             self.assertEqual(self.groups[name]['proxies'][0], target)
             self.assertNotIn('use', self.groups[name])
-        self.assertIn('总代理', self.groups['海外AI']['proxies'])
-        self.assertNotIn('use', self.groups['海外AI'])
 
     def test_renamed_groups_have_no_stale_references(self):
         obsolete = {'全部节点', 'OpenAI'}
@@ -538,11 +536,16 @@ class ProjectChecks(unittest.TestCase):
 
     def test_representative_route_order(self):
         fixtures = json.loads((ROOT / 'tests/fixtures/routes.json').read_text())
-        for case in fixtures:
-            self.assertEqual(route(self.config, case.get('domain', ''), case.get('ip', ''), case.get('country', '')), case['policy'], case)
+        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
+            config = load('config/' + filename)
+            for case in fixtures:
+                policy = case.get('clash_policy', case['policy']) if prefix else case['policy']
+                expected = policy if policy in BUILTINS else prefix + policy
+                self.assertEqual(route(config, case.get('domain', ''), case.get('ip', ''),
+                                       case.get('country', '')), expected, case)
 
     def test_expanded_ad_critical_route_order(self):
-        config = merged('modules/ads/expanded.stoverride')
+        config = merge_model(load('config/stash.yaml'), load('modules/ads/expanded.stoverride'))
         fixtures = json.loads((ROOT / 'tests/fixtures/routes.json').read_text())
         for case in fixtures:
             self.assertEqual(route(config, case.get('domain', ''), case.get('ip', ''), case.get('country', '')), case['policy'], case)
@@ -568,13 +571,14 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(load('modules/ads/expanded.stoverride')['rules'], exceptions)
         for host in ['flowplus.meituan.net', 'bootpreload.uve.weibo.com']:
             self.assertEqual(route(config, host), 'DIRECT')
+        config = load('config/stash.yaml')
         sets = provider_rules(config)
-        self.assertTrue(set(provider_rules(self.config)['基础广告']) <= set(sets['基础广告']))
+        self.assertTrue(sets['基础广告'])
         # A future over-broad upstream entry must not outrank built-in safety exceptions.
         sets['基础广告'] += ['DOMAIN-SUFFIX,push.apple.com', 'DOMAIN,login.microsoftonline.com', 'IP-CIDR,192.168.0.0/16']
         with patch(__name__ + '.provider_rules', return_value=sets):
             self.assertEqual(route(config, 'api.push.apple.com'), 'DIRECT')
-            self.assertEqual(route(config, 'login.microsoftonline.com'), 'DIRECT')
+            self.assertEqual(route(config, 'login.microsoftonline.com'), 'AI组')
             self.assertEqual(route(config, address='192.168.17.1'), 'DIRECT')
 
     def test_native_handler_patterns(self):
@@ -643,19 +647,19 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(route(config,'analytics.tiktok.com'),'广告拦截')
         for host in ['www.facebook.com','discord.com','web.whatsapp.com','line.me','signal.org']:
             self.assertEqual(route(config,host),'TikTok',host)
-        self.assertEqual(route(config,'github.com'),'总代理')
-        self.assertEqual(route(config,'api.github.com'),'海外AI')
+        self.assertEqual(route(config,'github.com'),'AI组')
+        self.assertEqual(route(config,'api.github.com'),'AI组')
 
     def test_curated_pools_and_choices(self):
         from curated_pools import MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, name_filter
-        defaults = {'总代理':'最优速组', '手动节点':MANUAL_DEFAULT, '海外AI':'AI组',
+        defaults = {'总代理':'最优速组', '手动节点':MANUAL_DEFAULT,
                     'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组',
                     'Apple':'DIRECT', 'Microsoft':'DIRECT', 'Adobe':'DIRECT',
                     '未匹配流量':'DIRECT', '国内直连':'DIRECT', '广告拦截':'REJECT'}
         for config in [self.config, load('config/stash.yaml')]:
             validate_structure(config)
             groups = {g['name']: g for g in config['proxy-groups']}
-            self.assertTrue({'AI最速组','Gemini','Claude','日本+美国'}.isdisjoint(groups))
+            self.assertTrue({'AI最速组','GeminiClaude','海外AI','Gemini','Claude','日本+美国'}.isdisjoint(groups))
             self.assertFalse(any(name.startswith('AI稳备 · ') for name in groups))
             for name, members in {**MEMBERS, MANUAL_DEFAULT:(MANUAL_NODE,)}.items():
                 pool = groups[name]
@@ -672,7 +676,7 @@ class ProjectChecks(unittest.TestCase):
     def test_social_routes_share_tiktok_policy(self):
         self.assertEqual(self.groups['TikTok']['proxies'], ['REJECT'])
         config = load('config/stash.yaml')
-        for domain in ['www.tiktok.com', 'api.tiktokv.com', 'www.instagram.com', 'scontent.cdninstagram.com', 'x.com', 'api.twitter.com', 'video.twimg.com']:
+        for domain in ['www.tiktok.com', 'api.tiktokv.com', 'www.instagram.com', 'scontent.cdninstagram.com', 'help.x.com', 'api.twitter.com', 'video.twimg.com']:
             self.assertEqual(route(config, domain), 'TikTok', domain)
         for domain in ['www.douyin.com', 'www.example.org']:
             self.assertNotEqual(route(config, domain), 'TikTok', domain)
@@ -700,7 +704,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_bad_policy_graph_is_rejected(self):
         cyclic = copy.deepcopy(self.config)
-        cyclic['proxy-groups'][0]['proxies'] = ['海外AI']
+        cyclic['proxy-groups'][0]['proxies'] = [cyclic['proxy-groups'][0]['name']]
         with self.assertRaises(AssertionError): validate_structure(cyclic)
         broken = copy.deepcopy(self.config)
         broken['proxy-groups'][0]['proxies'] = ['nonexistent-policy']

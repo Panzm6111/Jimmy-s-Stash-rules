@@ -22,12 +22,12 @@ def remote_profile(source):
         if group['name'] in airport_only:
             group.pop('include-all')
             group['use'] = ['机场']
-    # Route Gemini and Claude lookups through their common proxy group.
+    # Route AI lookups through the same group as their connections.
     # Node hostnames must resolve independently before that proxy can connect.
     dns = result['dns']
     dns.setdefault('proxy-server-nameserver', list(dns['nameserver']))
     dns.setdefault('nameserver-policy', {}).update(paired_ai_dns_policy(
-        source['rules'], [url + '#Jimmy · GeminiClaude' for url in AI_RESOLVERS]))
+        source['rules'], [url + '#Jimmy · AI组' for url in AI_RESOLVERS]))
     # HTTP-specific exceptions and per-app ads belong to Stash. The Clash subscription
     # uses the whole maintained basic advertising set, not our per-app selections.
     removed={'广告路径例外','App广告域名','手机广告补充'}
@@ -72,7 +72,7 @@ def global_merge(source):
                 if not group['proxies']:del group['proxies']
         if group['type']=='url-test':
             # UI guard only: Mihomo's API can still pin a URLTest pool.
-            group.update(hidden=original not in ('GeminiClaude','TikTok'), tolerance=pool_tolerance_ms(original), **{'expected-status':204})
+            group.update(hidden=original not in ('AI组','TikTok'), tolerance=pool_tolerance_ms(original), **{'expected-status':204})
             if original == 'TikTok':
                 # TikTok measures transport availability with a neutral target.
                 group.update(timeout=5000, **{'max-failed-times':1})
@@ -87,7 +87,7 @@ def global_merge(source):
         if 'proxies' in group:group['proxies']=[names.get(name,name) for name in group['proxies']]
     for index,rule in enumerate(overlay['rules']):
         parts=rule.split(',')
-        if parts[0] not in {'RULE-SET','GEOIP','MATCH','DOMAIN','DOMAIN-SUFFIX'}:
+        if parts[0] not in {'RULE-SET','GEOIP','MATCH','DOMAIN','DOMAIN-SUFFIX','DOMAIN-KEYWORD','IP-CIDR','IP-CIDR6'}:
             raise ValueError('Review Merge target parsing for new rule kind')
         target=1 if parts[0]=='MATCH' else 2
         parts[target]=names.get(parts[target],parts[target])

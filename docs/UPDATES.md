@@ -1,6 +1,6 @@
 # 更新机制与日常使用
 
-Stash 对应 ROUTE-20261116.3，Clash 对应 ROUTE-20261116.2，已发布版本见[主文档](../PROGRESS.md)。两端仍各只有一个主订阅；刷新原订阅可取得新策略和规则，单独刷新规则集不能取得。iPhone 停用并删除旧服务检测覆写，保留私人机场与 MitM，再刷新原主配置。TikTok 默认总代理；不再需要脚本控制接口。[手机服务检测](ROUTING.md#iphone-service-health)。机场私有配置继续使用原件。客户端直订兼容上游，只有六份需要转换的规则交给 GitHub；Windows 旧任务已移除。
+Stash 与 Clash 同为 ROUTE-20261210.2。刷新并应用原主订阅以取得策略和规则顺序。手机保留私人机场和 MitM，继续停用旧服务检测覆写。[设备核对](ROUTING.md#iphone-service-health)
 
 | 内容 | 执行位置和更新方式 |
 |---|---|
@@ -9,14 +9,15 @@ Stash 对应 ROUTE-20261116.3，Clash 对应 ROUTE-20261116.2，已发布版本�
 | Stash手机广告补充 | 秋风Only.Ads完整domain YAML，86400秒刷新；既有规则及中国IP优先，无新增转换 |
 | Clash基础去广告 | 直接订阅MetaCubeX category-ads；保留仅基础域名广告的范围 |
 | Netflix、Telegram、TikTok、Apple、Microsoft | GitHub过滤既有PROCESS-NAME/IP-ASN后发布，保持两端原有基本规则语义，共5份转换 |
+| OpenAI 实时语音 | GitHub 每日检查官方地址清单，只接受独立公网主机，重新生成后备 |
 | Sukka AI补充 | GitHub转为classical YAML，保留旧URL正则遗漏记录，第6份转换 |
 | 系统例外、App广告、HTTP/JS、自检与Adobe官方补充 | 项目固定审查源；有需求或证据时改动，未启用自动签到 |
 | 策略组、规则顺序与主配置结构 | Stash托管主订阅按配置页设置自动检查（官方默认12小时）；Clash Jimmy全自动主订阅1440分钟刷新 |
 | 机场节点 | 设备本地私人provider，24小时尝试更新；Clash 机场每60秒主动查通用连通性 |
 
-AI、社交和Adobe拆成相邻规则集，目标策略与匹配优先级不变。两端保留 TikTok 统一社交和原手动入口；Stash 新增两个服务选择组，Clash 保留隐藏下载回退。Stash36份、Clash自动入口33份规则集，其中分别26份、25份直订；
+AI 直接使用 AI组。两端的域名分类、确认的共享主机和官方语音地址来源见[覆盖说明](AI-COVERAGE.md)。Stash 39 份、Clash 36 份规则集，其中分别 28 份、27 份直订。
 
-云端工作流[必要规则云端更新](../.github/workflows/refresh-rules.yml)每天北京时间12:17计划运行，避开整点；也支持Actions页面Run workflow。每次转换范围仅为6份输入及许可，另检查27个直订URL和两端代表性分流；异常/大幅变化停止。有实际变化时构建，每次执行验证；只有内容变化且验证通过才精确提交和推送。验证在同一工作流内完成，失败不发布；GITHUB_TOKEN推送不另触发push CI，不需要私人PAT。无变化不提交。依赖固定SHA，write权限只给此发布作业。
+云端工作流[必要规则云端更新](../.github/workflows/refresh-rules.yml)每天北京时间12:17计划运行，避开整点；也支持Actions页面Run workflow。每次转换范围为7份输入及许可，另检查29个直订URL和两端代表性分流；异常/大幅变化停止。有实际变化时构建，每次执行验证；只有内容变化且验证通过才精确提交和推送。验证在同一工作流内完成，失败不发布；GITHUB_TOKEN推送不另触发push CI，不需要私人PAT。无变化不提交。依赖固定SHA，write权限只给此发布作业。
 
 GitHub定时执行可能延迟；公开仓库长期60天无活动可能停用schedule，需在Actions页面恢复。不能承诺每天精确到分钟。依据：[GitHub schedule说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
 

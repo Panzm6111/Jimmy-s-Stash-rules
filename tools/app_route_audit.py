@@ -1,5 +1,6 @@
 """Representative public app/comment routing guards, not authenticated app tests."""
 import hashlib
+import ipaddress
 import json
 import re
 from pathlib import Path
@@ -9,14 +10,14 @@ from validate import ROOT, provider_rules, matches
 from provider_sources import tiktok_douyin_overlap
 
 
-def decision(config,sets,host):
+def decision(config,sets,host,address=""):
     for rule in config['rules']:
         fields=rule.split(',')
         if fields[0]=='RULE-SET':
             for item in sets[fields[1]]:
-                if matches(item,host):return fields[2],fields[1],item
-        elif fields[0] in {'DOMAIN','DOMAIN-SUFFIX','DOMAIN-KEYWORD'}:
-            if matches(','.join(fields[:2]),host):return fields[2],'inline',','.join(fields[:2])
+                if matches(item,host,address):return fields[2],fields[1],item
+        elif fields[0] in {'DOMAIN','DOMAIN-SUFFIX','DOMAIN-KEYWORD','IP-CIDR','IP-CIDR6'}:
+            if matches(','.join(fields[:2]),host,address):return fields[2],'inline',','.join(fields[:2])
         elif fields[0]=='MATCH':return fields[1],'MATCH',''
     raise ValueError('missing terminal route')
 
@@ -37,6 +38,34 @@ def audit(config,sets,cases,prefix=''):
                             actual=policy,provider=provider,matched_rule=matched,
                             http_handlers=handlers,ok=policy==expected and not handlers))
     return results
+
+
+def audit_ai_sources(config, sets, prefix):
+    """Exercise every maintained AI host and suffix, and each published voice IP."""
+    target = prefix + 'AI组'
+    providers = ('海外AI', '海外AI补充', '国内AI', 'Apple智能', 'OpenAI语音')
+    samples = set()
+    failures = []
+    for name in providers:
+        if not sets.get(name):
+            failures.append({'provider': name, 'error': 'missing or empty provider'})
+        for rule in sets.get(name, []):
+            kind, value, *_ = rule.split(',')
+            if kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
+                samples.add((value, ''))
+                if kind == 'DOMAIN-SUFFIX':
+                    samples.add(('fixture.' + value, ''))
+            elif kind == 'DOMAIN-KEYWORD':
+                samples.add(('fixture-' + value + '.example', ''))
+            elif kind in ('IP-CIDR', 'IP-CIDR6'):
+                samples.add(('', str(ipaddress.ip_network(value).network_address)))
+            else:
+                failures.append({'provider': name, 'rule': rule, 'error': 'unsupported AI rule'})
+    for host, address in sorted(samples):
+        actual, provider, rule = decision(config, sets, host, address)
+        if actual != target:
+            failures.append({'destination': host or address, 'actual': actual, 'provider': provider, 'rule': rule})
+    return {'ok': not failures, 'destinations': len(samples), 'failures': failures}
 
 
 def audit_profiles(root=ROOT,live_sources=None):
@@ -63,10 +92,10 @@ def audit_profiles(root=ROOT,live_sources=None):
         actual=config['rules'][left:right]
         overlap=tiktok_douyin_overlap(sets['TikTok'],sets['抖音直连']+sets['抖音补充'])
         expected=[rule+','+prefix+'TikTok' for rule in overlap]
-        profiles.append({'profile':filename,'results':results,
+        profiles.append({'profile':filename,'results':results,'ai_sources':audit_ai_sources(config,sets,prefix),
                          'tiktok_douyin_overlap':{'ok':actual==expected,'expected':expected,'actual':actual}})
     flat=[x for profile in profiles for x in profile['results']]
-    return {'ok':all(x['ok'] for x in flat) and all(p['tiktok_douyin_overlap']['ok'] for p in profiles),
+    return {'ok':all(x['ok'] for x in flat) and all(p['tiktok_douyin_overlap']['ok'] and p['ai_sources']['ok'] for p in profiles),
             'passed':sum(x['ok'] for x in flat),
             'failed':sum(not x['ok'] for x in flat),'profiles':profiles,
             'boundary':'Public host/path samples; no app login, comment loading, posting, IP display or iPhone acceptance.'}

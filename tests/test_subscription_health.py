@@ -18,7 +18,8 @@ class HealthChecks(unittest.TestCase):
             part = dict(name='fixture', url='https://raw.githubusercontent.com/fixture/rules/main/a.yaml',
                         behavior='classical', snapshot='snapshot.yaml')
             overlap = {'ok':False, 'actual':[], 'expected':['DOMAIN-SUFFIX,example.invalid,TikTok']}
-            routes = {'ok':False, 'profiles':[{'profile':'Stash', 'tiktok_douyin_overlap':overlap}]}
+            routes = {'ok':False, 'profiles':[{'profile':'Stash', 'tiktok_douyin_overlap':overlap,
+                                              'ai_sources':{'ok':True,'destinations':1,'failures':[]}}]}
             with patch.object(h,'direct_parts',return_value=[part]), patch.object(a,'audit_profiles',return_value=routes), \
                     patch.dict(h.os.environ, {'GITHUB_STEP_SUMMARY':''}):
                 report = h.run(root, lambda _:payload)
@@ -66,6 +67,16 @@ class HealthChecks(unittest.TestCase):
         broken['http']['url-rewrite'].append(r'^https://edith\.xiaohongshu\.com/ - reject-dict')
         self.assertTrue(any(x['http_handlers'] for x in a.audit(broken,sets,cases)))
 
+    def test_live_ai_audit_detects_an_unlisted_new_subdomain_stolen_by_another_provider(self):
+        config = v.load('config/stash.yaml')
+        sets = v.provider_rules(config)
+        sets['国内AI'].append('DOMAIN-SUFFIX,new-ai.fixture.invalid')
+        config['rules'].insert(0, 'DOMAIN,fixture.new-ai.fixture.invalid,DIRECT')
+        report = a.audit_ai_sources(config, sets, '')
+        self.assertFalse(report['ok'])
+        self.assertTrue(any(row.get('destination') == 'fixture.new-ai.fixture.invalid'
+                            for row in report['failures']))
+
     def test_overlap_only_promotes_explicit_shared_domain_coverage(self):
         tiktok=['DOMAIN-SUFFIX,shared.test','DOMAIN,exact.test','DOMAIN,a.one.test',
                 'DOMAIN-SUFFIX,video.two.test','DOMAIN-KEYWORD,tiktok','DOMAIN-SUFFIX,near.test']
@@ -94,7 +105,7 @@ class HealthChecks(unittest.TestCase):
                 self.assertEqual(v.route(config,address=address,country='CN'),'DIRECT')
                 self.assertEqual(v.route(config,address=address,country='JP'),prefix+'未匹配流量')
             # Domain-specific foreign routes retain priority even with a CN IP.
-            for host,policy in [('www.steampowered.com','总代理'),('api.openai.com','海外AI'),('www.tiktok.com','TikTok')]:
+            for host,policy in [('www.steampowered.com','总代理'),('api.openai.com','AI组'),('www.tiktok.com','TikTok')]:
                 self.assertEqual(v.route(config,host,'203.0.113.5','CN'),prefix+policy)
 
     def test_mobile_supplement_cannot_capture_existing_app_and_comment_routes(self):

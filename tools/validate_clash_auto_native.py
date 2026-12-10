@@ -2,7 +2,7 @@
 import argparse,copy,http.server,json,os,shutil,socket,subprocess,threading,time,urllib.request,urllib.error,urllib.parse
 from pathlib import Path
 import yaml
-from curated_pools import MANUAL_DEFAULT, MANUAL_NODE, MEMBERS, TIKTOK
+from curated_pools import AI, MANUAL_DEFAULT, MANUAL_NODE, MEMBERS, TIKTOK
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -18,16 +18,22 @@ def main():
     shutil.copyfile(args.country_mmdb,runtime/'Country.mmdb')
     state={'airport_version':1,'rule_version':1,'airport_requests':0,'airport_ua_matched':0,'airport_available':False}
     checks=[]
+    dns_connects=[]
     def check(ok,label):
         if not ok:raise AssertionError(label)
         checks.append(label)
     check_url='http://tiktok-probe.example.invalid/health'
     def node(name):
         if name in {MANUAL_NODE, *(n for pool in MEMBERS.values() for n in pool)}:
-            return {'name':name,'type':'http','server':'127.0.0.1','port':fixture.server_port}
+            return {'name':name,'type':'http','server':'127.0.0.1','port':fixture.server_port,
+                    'headers':{'X-Fixture-Node':urllib.parse.quote(name,safe='')}}
         return {'name':name,'type':'socks5','server':'127.0.0.1','port':9}
     class Fixture(http.server.BaseHTTPRequestHandler):
         def log_message(self,*args):pass
+        def do_CONNECT(self):
+            dns_connects.append((self.path, urllib.parse.unquote(self.headers.get('X-Fixture-Node',''))))
+            # The native resolver opens its normal HTTP tunnel, but the fixture never dials externally.
+            self.send_error(502)
         def do_HEAD(self):
             if self.path==check_url:
                 self.send_response(204);self.end_headers()
@@ -68,7 +74,9 @@ def main():
     def prepared(source):
         config=copy.deepcopy(source)
         config.update({'external-controller':f'127.0.0.1:{api_port}','mixed-port':0,'mode':'rule',
-                       'tun':{'enable':False},'dns':{'enable':False},'log-level':'warning'})
+                       'tun':{'enable':False},'log-level':'warning'})
+        # Keep the published DNS policy active while private fixtures use literal loopback IPs.
+        config['dns'].update(listen='127.0.0.1:0', nameserver=['udp://127.0.0.1:9'])
         config['proxy-providers']['机场'].update(url=private_url,path='./airport.yaml',proxy='DIRECT')
         config['proxy-providers']['机场']['health-check']['url']=check_url
         for group in config['proxy-groups']:
@@ -87,6 +95,8 @@ def main():
     old=copy.deepcopy(config)
     idx=next(i for i,g in enumerate(old['proxy-groups']) if g['name']=='Jimmy · TikTok')
     old['proxy-groups'][idx]={'name':'Jimmy · TikTok','type':'select','proxies':['Jimmy · 香港','Jimmy · 总代理']}
+    old['proxy-groups'].append({'name':'Jimmy · 海外AI','type':'select','proxies':['Jimmy · 香港','Jimmy · 总代理']})
+    old['proxy-groups'].append({'name':'Jimmy · GeminiClaude','type':'select','proxies':['Jimmy · 香港']})
     save(old)
     env={k:v for k,v in os.environ.items() if k.lower() not in {'http_proxy','https_proxy','all_proxy','no_proxy'}}
     process=None
@@ -104,6 +114,9 @@ def main():
             tiktok_path='/proxies/'+urllib.parse.quote('Jimmy · TikTok',safe='')
             api(tiktok_path,'PUT',{'name':'Jimmy · 总代理'})
             check(api(tiktok_path)['now']=='Jimmy · 总代理','legacy TikTok selector stores an explicit general-pool choice')
+            legacy_path='/proxies/'+urllib.parse.quote('Jimmy · 海外AI',safe='')
+            api(legacy_path,'PUT',{'name':'Jimmy · 香港'})
+            check(api(legacy_path)['now']=='Jimmy · 香港','previous AI selector had an explicit Hong Kong selection')
             save(config);api('/configs','PUT',{'path':str(path)})
             groups=api('/proxies')['proxies']
             migrated=groups['Jimmy · TikTok']
@@ -121,15 +134,15 @@ def main():
             check(state['airport_ua_matched']>0,'airport fetch requests Clash YAML through explicit client user agent')
             check({n for n in groups if n.startswith('Jimmy · ')}=={g['name'] for g in public['proxy-groups']},
                   'all published policy groups and the download failover group load')
-            check(groups['Jimmy · GeminiClaude']['type']=='URLTest' and 'Jimmy · Claude' not in groups,
-                  'Gemini and Claude use one automatic pool')
+            check(groups['Jimmy · AI组']['type']=='URLTest' and
+                  {'Jimmy · 海外AI','Jimmy · GeminiClaude'}.isdisjoint(groups),
+                  'AI migration drops both retired selectors and their stored choices')
             check(groups['Jimmy · 手动节点']['now']=='Jimmy · '+MANUAL_DEFAULT,
                   'fresh manual group starts with its only designated default')
             members=groups['Jimmy · 手动节点']['all']
             check(all(n in members for n in ['美国','日本','台湾','TikTok']),'same-name airport nodes coexist with groups')
             check(groups['Jimmy · 总代理']['now']=='Jimmy · 最优速组','initial default is automatic pool')
-            check('Jimmy · AI组' in groups['Jimmy · 海外AI']['all'],'curated ai option exposed')
-            check(groups['Jimmy · AI组']['hidden'],'automatic pool exposes hidden flag')
+            check(not groups['Jimmy · AI组']['hidden'],'unified AI pool is visible')
             check(all(groups['Jimmy · '+n]['all']==['REJECT'] for n in {*MEMBERS, MANUAL_DEFAULT}),
                   'all absent curated names fail closed')
             fixed = {'DIRECT','REJECT'}
@@ -143,7 +156,7 @@ def main():
                     check(all(member.startswith('Jimmy · ') or member in fixed for member in groups[name]['all']),
                           name + ' only exposes groups and built-in policies')
             check(groups['Jimmy · 新加坡']['all']==['REJECT'],'empty region rejects instead of direct fallback')
-            api('/proxies/'+urllib.parse.quote('Jimmy · 海外AI',safe=''),'PUT',{'name':'Jimmy · AI组'})
+            check(groups['Jimmy · AI组']['now']=='REJECT','empty AI group selects REJECT')
             next_public=copy.deepcopy(public)
             next_public['proxy-groups'].append({'name':'Jimmy · remote-update-fixture','type':'select','proxies':['Jimmy · 美国']})
             next_public['rule-providers']['remote-update-fixture']=copy.deepcopy(public['rule-providers']['海外AI'])
@@ -157,7 +170,7 @@ def main():
             while api('/providers/rules')['providers'].get('remote-update-fixture',{}).get('ruleCount')!=1 and time.monotonic()<deadline:time.sleep(.1)
             check(api('/providers/rules')['providers'].get('remote-update-fixture',{}).get('ruleCount')==1,'new provider declaration loads rules after reload')
             check(next_config['proxy-providers']['机场']['url']==private_url,'private airport URL survives public structural update')
-            check(groups['Jimmy · 海外AI']['now']=='Jimmy · AI组','selected AI pool survives reload')
+            check(groups['Jimmy · AI组']['now']=='REJECT','empty AI pool still rejects after reload')
             state['airport_version']=2
             api('/providers/proxies/'+urllib.parse.quote('机场',safe=''),'PUT')
             members=api('/proxies')['proxies']['Jimmy · 手动节点']['all']
@@ -174,6 +187,20 @@ def main():
             for name, nodes in MEMBERS.items():
                 check(set(loaded['Jimmy · '+name]['all'])==set(nodes), name+' loads only its eight exact names')
             check(loaded['Jimmy · '+MANUAL_DEFAULT]['all']==[MANUAL_NODE], 'the manual default resolves to HKG A')
+            for host in ('auth.openai.com', 'one.example.invalid'):
+                # one.example.invalid exists only in the freshly loaded provider payload.
+                dns_connects.clear()
+                try:
+                    result = api('/dns/query?name=' + host + '&type=A')
+                except urllib.error.HTTPError as error:
+                    result = error.read().decode('utf-8', errors='replace')
+                # Concurrent group health checks use the same proxy but target port 80.
+                tunnels = [(dest, node_name) for dest, node_name in dns_connects
+                           if dest != 'tiktok-probe.example.invalid:80']
+                check(bool(tunnels) and '502 Bad Gateway' in str(result) and
+                      all(dest in ('1.1.1.1:443','8.8.8.8:443') and node_name in AI
+                          for dest, node_name in tunnels),
+                      host + ': native DNS tunnels only to dedicated resolvers via eligible AI nodes')
             state['rule_version']=2
             api('/providers/rules/'+urllib.parse.quote('基础广告',safe=''),'PUT')
             check(api('/providers/rules')['providers']['基础广告']['ruleCount']==2,'advertising rules refresh independently')

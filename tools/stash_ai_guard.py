@@ -4,23 +4,21 @@ Native semantics: https://stash.wiki/features/dns-server (iOS 3.6+).
 Keep this out of Mihomo: follow-rule is a Stash option, not respect-rules.
 """
 import copy
+import ipaddress
 from config_helpers import pool_tolerance_ms
 from curated_pools import STASH_CHECK_TIMEOUT
+from provider_sources import ai_snapshot_routes
 
 AI_SUFFIXES = ('chatgpt.com', 'openai.com', 'oaistatic.com', 'oaiusercontent.com')
 AI_RESOLVERS = ('https://1.1.1.1/dns-query', 'https://8.8.8.8/dns-query')
-# Stash routes the connection to the resolver by destination IP. Separate
-# addresses keep Gemini and Claude DNS on their shared policy when GPT changes exits.
-CLAUDE_DNS_IPS = ('1.0.0.1', '8.8.4.4')
-CLAUDE_RESOLVERS = tuple(f'https://{ip}/dns-query' for ip in CLAUDE_DNS_IPS)
 BOOTSTRAP = ('https://223.5.5.5/dns-query', 'https://1.12.12.12/dns-query')
 DNS_ROUTES = (
-    'IP-CIDR,1.1.1.1/32,海外AI,no-resolve',
-    'IP-CIDR,8.8.8.8/32,海外AI,no-resolve',
+    'IP-CIDR,1.1.1.1/32,AI组,no-resolve',
+    'IP-CIDR,8.8.8.8/32,AI组,no-resolve',
     'DOMAIN,dns.alidns.com,DIRECT',
     'DOMAIN,doh.pub,DIRECT',
-) + tuple(f'IP-CIDR,{ip}/32,GeminiClaude,no-resolve' for ip in CLAUDE_DNS_IPS)
-CORE_ROUTES = tuple('DOMAIN-SUFFIX,' + host + ',海外AI' for host in AI_SUFFIXES)
+)
+CORE_ROUTES = tuple('DOMAIN-SUFFIX,' + host + ',AI组' for host in AI_SUFFIXES)
 TIKTOK_ENTRY_HOSTS = ('www.tiktok.com', 'api16-normal-c-useast1a.tiktokv.com',
                      'api16-normal-c-alisg.tiktokv.com', 'v16.tiktokcdn.com')
 TIKTOK_ROUTES = tuple('DOMAIN,' + host + ',TikTok' for host in TIKTOK_ENTRY_HOSTS)
@@ -28,14 +26,42 @@ STASH_ONLY_ROUTES = DNS_ROUTES
 
 
 def paired_ai_dns_policy(rules, resolvers):
-    """Use the same domain boundaries for DNS and the GeminiClaude pool."""
+    """Bind each AI domain and subscribed domain collection to the AI resolvers."""
     policy = {}
+    servers = list(resolvers)
+    prefixes = {'DOMAIN': '', 'DOMAIN-SUFFIX': '+.', 'RULE-SET': 'rule-set:'}
     for rule in rules:
         fields = rule.split(',')
-        if len(fields) == 3 and fields[2] == 'GeminiClaude' and fields[0] in ('DOMAIN', 'DOMAIN-SUFFIX'):
-            key = ('+.' if fields[0] == 'DOMAIN-SUFFIX' else '') + fields[1]
-            policy[key] = list(resolvers)
+        if len(fields) == 3 and fields[2] == 'AI组' and fields[0] in prefixes:
+            key = prefixes[fields[0]] + fields[1]
+            policy[key] = servers
     return policy
+
+
+def is_lan_exception(rule):
+    """Recognize the local suffixes and private/link-local network rules in the template."""
+    if rule in ('DOMAIN-SUFFIX,local,DIRECT', 'DOMAIN-SUFFIX,lan,DIRECT', 'DOMAIN,localhost,DIRECT'):
+        return True
+    fields = rule.split(',')
+    if fields[0] not in ('IP-CIDR', 'IP-CIDR6') or fields[2:] != ['DIRECT', 'no-resolve']:
+        return False
+    network = ipaddress.ip_network(fields[1])
+    return network.is_private or (network.version == 4 and network.subnet_of(ipaddress.ip_network('100.64.0.0/10')))
+
+
+def prioritize_ai_rules(rules):
+    """Keep AI traffic on the pinned pool even for shared login or CDN domains."""
+    ai_rules = dict.fromkeys(CORE_ROUTES)
+    local_rules = []
+    other_rules = []
+    for rule in rules:
+        if is_lan_exception(rule):
+            local_rules.append(rule)
+        elif rule.split(',')[2:3] == ['AI组']:
+            ai_rules[rule] = None
+        else:
+            other_rules.append(rule)
+    return [*local_rules, *ai_rules, *other_rules]
 
 
 def apply(source):
@@ -45,21 +71,15 @@ def apply(source):
     # recursion when the private airport uses domain names for server addresses.
     dns.update({'follow-rule': True, 'default-nameserver': list(BOOTSTRAP),
                 'proxy-server-nameserver': list(BOOTSTRAP)})
-    policy = {'+.' + host: list(AI_RESOLVERS) for host in AI_SUFFIXES}
-    policy.update(paired_ai_dns_policy(config['rules'], CLAUDE_RESOLVERS))
-    ai_sets = list(dict.fromkeys(r.split(',')[1] for r in config['rules']
-                               if r.startswith('RULE-SET,') and r.split(',')[2] == '海外AI'))
-    if not ai_sets:
+    # Some AI login hosts also occur in direct and general-purpose rules.
+    # Evaluate the dedicated domains and all live AI providers first.
+    config['rules'].extend(ai_snapshot_routes(config))
+    config['rules'] = prioritize_ai_rules(config['rules'])
+    dns['nameserver-policy'] = paired_ai_dns_policy(config['rules'], AI_RESOLVERS)
+    if not any(key.startswith('rule-set:') for key in dns['nameserver-policy']):
         raise ValueError('AI DNS guard requires the maintained AI rule providers')
-    policy['rule-set:' + ','.join(ai_sets)] = list(AI_RESOLVERS)
-    dns['nameserver-policy'] = policy
-    # Resolver IPs are dedicated to AI DNS here. Pin their traffic to exactly
-    # the same selector as AI connections, before ads/GeoIP/MATCH can intercept.
-    config['rules'] = list(DNS_ROUTES) + [r for r in config['rules'] if r not in CORE_ROUTES + TIKTOK_ROUTES + DNS_ROUTES]
-    # Preserve existing LAN/system exceptions. Core services remain proxied
-    # even if an HTTP rule provider is empty/unavailable during startup.
-    slot = config['rules'].index('RULE-SET,系统直连例外,DIRECT') + 1
-    config['rules'][slot:slot] = CORE_ROUTES
+    moved = set(TIKTOK_ROUTES) | set(DNS_ROUTES)
+    config['rules'] = [*DNS_ROUTES, *(r for r in config['rules'] if r not in moved)]
     slot = config['rules'].index('RULE-SET,TikTok广告,广告拦截') + 1
     config['rules'][slot:slot] = TIKTOK_ROUTES
     for group in config['proxy-groups']:

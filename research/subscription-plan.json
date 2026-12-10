@@ -120,6 +120,20 @@
         "behavior": "classical",
         "format": "yaml",
         "snapshot": "rules/vendor/ai-sukka.yaml"
+      },
+      {
+        "name": "国内AI",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.yaml",
+        "behavior": "domain",
+        "format": "yaml",
+        "snapshot": "rules/vendor/ai-china.yaml"
+      },
+      {
+        "name": "Apple智能",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-intelligence.yaml",
+        "behavior": "domain",
+        "format": "yaml",
+        "snapshot": "rules/vendor/ai-apple.yaml"
       }
     ],
     "海外社交": [
@@ -237,6 +251,15 @@
         "format": "yaml",
         "snapshot": "rules/vendor/mobile-ads-awa.yaml"
       }
+    ],
+    "OpenAI语音": [
+      {
+        "name": "OpenAI语音",
+        "url": "https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/rules/vendor/ai-openai-voice.yaml",
+        "behavior": "classical",
+        "format": "yaml",
+        "snapshot": "rules/vendor/ai-openai-voice.yaml"
+      }
     ]
   },
   "clash_basic_ads": {
@@ -276,6 +299,11 @@
       "manifest": "research/community-sources.json",
       "output": "rules/vendor/ai-sukka.yaml",
       "format": "classical_text"
+    },
+    {
+      "format": "openai_voice_json",
+      "output": "rules/vendor/ai-openai-voice.yaml",
+      "manifest": "research/openai-voice-source.json"
     }
   ]
 }

@@ -96,6 +96,11 @@ def run(root=ROOT,fetcher=fetch):
                 'Direct client downloads are not gated by this monitor.',
                 'Unchanged is healthy after a successful check. No-run is not success.']
     for profile in receipt['app_routes'].get('profiles', []):
+        ai = profile['ai_sources']
+        summary.append(f'{profile["profile"]}: checked {ai["destinations"]} classified AI destinations, '
+                       f'{len(ai["failures"])} errors.')
+        for failure in ai["failures"][:10]:
+            summary.append(f'- {json.dumps(failure, ensure_ascii=False)}')
         overlap = profile['tiktok_douyin_overlap']
         if not overlap['ok']:
             summary.append(f'TikTok / Douyin overlap changed for {profile["profile"]}. '

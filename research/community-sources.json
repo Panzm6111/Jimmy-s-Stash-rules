@@ -20,15 +20,15 @@
     {
       "id": "ai-meta",
       "repository": "MetaCubeX/meta-rules-dat",
-      "revision": "bc735930f7942f1159094650f55012ff7e9644a0",
+      "revision": "8461da715c5570fd691cd5467cc3b19718ff2cae",
       "ref": "refs/heads/meta",
       "path": "geo/geosite/category-ai-!cn.yaml",
-      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/bc735930f7942f1159094650f55012ff7e9644a0/geo/geosite/category-ai-!cn.yaml",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8461da715c5570fd691cd5467cc3b19718ff2cae/geo/geosite/category-ai-!cn.yaml",
       "source_format": "domain_yaml",
-      "source_sha256": "482554f9a791661a1bdd1a52b01b40bd000e9f3534f9f0185c589095da3a9a88",
+      "source_sha256": "6cd31de6a2a3d19e7562f00f58ec6bbeb57c1e1ea4d9480dbc3c338fa9e91911",
       "output": "rules/vendor/ai-metacubex.yaml",
-      "output_sha256": "e5ef4222a83a9f5f77962d2257b7d43269cd12c1d0653a5b46aa3f3c6679592b",
-      "retained": 213,
+      "output_sha256": "aee718eaf63a0e678a58f939e9f81f1a28c4ef4c9455f865b724891a2e3cc467",
+      "retained": 227,
       "omitted": [],
       "license": "GPL-3.0"
     },
@@ -351,6 +351,36 @@
       "retained": 347,
       "omitted": [],
       "revision": "bc735930f7942f1159094650f55012ff7e9644a0"
+    },
+    {
+      "id": "ai-cn",
+      "repository": "MetaCubeX/meta-rules-dat",
+      "revision": "8461da715c5570fd691cd5467cc3b19718ff2cae",
+      "ref": "refs/heads/meta",
+      "path": "geo/geosite/category-ai-cn.yaml",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8461da715c5570fd691cd5467cc3b19718ff2cae/geo/geosite/category-ai-cn.yaml",
+      "source_format": "domain_yaml",
+      "source_sha256": "45840d1df461547209d8cd55e851b6729564f60d3ae1abd48ccff4c753a081ef",
+      "output": "rules/vendor/ai-china.yaml",
+      "output_sha256": "bc042af5dfe7d9ee94a2872f9eecd96d8591dddfa73511bb3496108d6bd6db98",
+      "retained": 133,
+      "omitted": [],
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "ai-apple",
+      "repository": "MetaCubeX/meta-rules-dat",
+      "revision": "8461da715c5570fd691cd5467cc3b19718ff2cae",
+      "ref": "refs/heads/meta",
+      "path": "geo/geosite/apple-intelligence.yaml",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8461da715c5570fd691cd5467cc3b19718ff2cae/geo/geosite/apple-intelligence.yaml",
+      "source_format": "domain_yaml",
+      "source_sha256": "4c558ed2aa69d53ecde498f358a3340037b227cd76cc5e1175e0246522c72634",
+      "output": "rules/vendor/ai-apple.yaml",
+      "output_sha256": "ecc22f62b800394289dc9eab1bc8ca797dfa21a17f8d3e948b225095a7fd0f62",
+      "retained": 5,
+      "omitted": [],
+      "license": "GPL-3.0"
     }
   ],
   "licenses": [

@@ -35,7 +35,6 @@ def integrated():
     return config
 
 def remote_payload_documents():
-    original = integrated()
     core = merged()
     slot = core['rules'].index('RULE-SET,基础广告,广告拦截')
     exceptions = load('modules/ads/expanded.stoverride').get('rules', [])
@@ -48,8 +47,12 @@ def remote_payload_documents():
             assert parts[2] == policy
             result.append(','.join(parts[:2] + parts[3:]))
         return '# Generated from reviewed project sources; preserve SOURCES.md licenses.\n' + dump({'payload':list(dict.fromkeys(result))})
+    # Preserve the shared URL used by earlier profiles. Current profiles put
+    # LAN rules first and pin these two Microsoft sign-in endpoints to AI组.
+    system_direct = [r for r in core['rules'][:slot] if r not in {PROTECTED, ADOBE}]
+    system_direct.extend(('DOMAIN,login.live.com,DIRECT', 'DOMAIN,login.microsoftonline.com,DIRECT'))
     return {
-        'rules/system-direct.yaml':payload([r for r in core['rules'][:slot] if r not in {PROTECTED, ADOBE}], 'DIRECT'),
+        'rules/system-direct.yaml':payload(system_direct, 'DIRECT'),
         'rules/ad-exceptions.yaml':payload(exceptions, 'DIRECT'),
         'rules/app-ads.yaml':payload(special, '广告拦截'),
     }
@@ -75,7 +78,9 @@ def remote_integrated():
         config['rule-providers'][name] = {'type':'http','behavior':'classical','url':RAW+path,'interval':86400}
     for provider in config['rule-providers'].values():
         provider.update(type='http',behavior='classical',interval=86400)
-    config['rules'] = [f'RULE-SET,{name},{policy}' for name,_,policy in extra] + core['rules'][slot:]
+    from stash_ai_guard import is_lan_exception
+    lan = [r for r in core['rules'][:slot] if is_lan_exception(r)]
+    config['rules'] = lan + [f'RULE-SET,{name},{policy}' for name,_,policy in extra] + core['rules'][slot:]
     # Only the shared host/suffix coverage changes sides. Leave keywords,
     # unrelated TikTok entries and dedicated ads at their existing priorities.
     from provider_sources import tiktok_douyin_overlap
@@ -114,7 +119,7 @@ def render():
             '# Jimmy Stash 公共订阅入口；由 tools/build_subscription.py 生成。\n'
             '# 固定地址：' + URL + '\n'
             '# JIMMY-STASH ' + VERSION + '；精选组使用原生自动测速。\n'
-            f'# JIMMY-ROUTING {STASH_ROUTING_VERSION}；GeminiClaude 与海外AI的加密DNS各随其策略组；36个远程规则集。\n'
+            f'# JIMMY-ROUTING {STASH_ROUTING_VERSION}；AI 业务和专用加密 DNS 使用 AI组；{len(config["rule-providers"])} 个远程规则集。\n'
             '# AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。\n'
             '# JIMMY-MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。\n'
             '# 已整合40款现有专项，11份响应JS使用原生URL加载；扩展域名规则默认启用。\n'
@@ -135,7 +140,7 @@ def verify(text):
     config = yaml.safe_load(text)
     validate_structure(config)
     assert set(config['rule-providers']) == set(remote_integrated()['rule-providers'])
-    assert len(config['rule-providers']) == 36
+    assert set(config['rule-providers']) == {r.split(',')[1] for r in config['rules'] if r.startswith('RULE-SET,')}
     assert config['rules'][-2] == f'RULE-SET,{MOBILE_ADS},广告拦截'
     assert config['rules'][-3] == 'GEOIP,CN,DIRECT'
     assert config['rules'].count('RULE-SET,基础广告,广告拦截') == 1
@@ -149,10 +154,14 @@ def verify(text):
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400
-    assert len(config['proxy-groups']) == 24
+    assert len(config['proxy-groups']) == 22
     assert config['proxy-providers']['机场']['url'] == 'https://example.invalid/REPLACE_ON_DEVICE'
-    original = integrated()
-    # The published profile now has an intentionally fixed China-IP fallback.
+    # Compare the complete module model with the optimized published layout.
+    # Both reference the current AI sources, including the China AI category.
+    from provider_sources import apply
+    from stash_ai_guard import prioritize_ai_rules
+    original = apply(integrated())
+    original['rules'] = prioritize_ai_rules(original['rules'])
     original['rules'] = ['GEOIP,CN,DIRECT' if r == 'GEOIP,CN,国内直连' else r for r in original['rules']]
     from stash_ai_guard import for_clash
     expected_guard = remote_integrated()

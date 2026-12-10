@@ -23,7 +23,7 @@ from mihomo_readonly import CoreClient, ROOT as APP_ROOT
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.local' / 'clash-monitor'
 TZ = timezone(timedelta(hours=8))
-AI_ROOTS = ('Jimmy · 海外AI', 'Jimmy · ai')
+AI_ROOTS = ('Jimmy · AI组', 'Jimmy · 海外AI', 'Jimmy · ai')
 GROUP_TYPES = {'Selector', 'URLTest', 'Fallback', 'LoadBalance', 'Relay'}
 DIRECT = {'DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE'}
 AI_DOMAINS = ('openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',
@@ -318,7 +318,7 @@ class Recorder:
                     state_evidence=transition_state(prior,path,old_groups,groups,self.nodes,nodes))
             elif prior is None:self.store.event(now,'selection_baseline',group=root,path=path)
         # Track AI business route even when idle. The ai pool is also watched separately as events.
-        ai_path=paths.get(AI_ROOTS[0]) or paths.get(AI_ROOTS[1])
+        ai_path=next((paths[root] for root in AI_ROOTS if paths.get(root)), None)
         if ai_path and ai_path[-1] not in DIRECT:
             node=ai_path[-1];watched[(node,'AI')]=next((groups[g].get('testUrl','') for g in reversed(ai_path[:-1]) if groups[g].get('testUrl')), '')
             if continuity:self.store.interval(self.last,now,node=node,scope='AI',context=self.context,selected_s=True)

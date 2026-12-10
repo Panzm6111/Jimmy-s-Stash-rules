@@ -7,9 +7,9 @@
 | Stash | [config/stash.yaml](config/stash.yaml) |
 | Clash Verge | [config/clash-verge-auto.yaml](config/clash-verge-auto.yaml) |
 
-Stash 与 Clash 当前版本均为 ROUTE-20261210.1。海外AI 默认 AI组，Gemini 和 Claude 使用 GeminiClaude，TikTok 继续独立自动测速。四个精选组各选八条 NCloud 线路。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。完整名单、测速方式和既有手选项说明见[当前分流](docs/ROUTING.md)。
+Stash 与 Clash 当前版本均为 ROUTE-20261210.2。AI 业务统一使用 AI组，沿用原 AI组八个非香港名称。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。[节点与规则顺序](docs/ROUTING.md)
 
-Gemini 与 Claude 的主站和专用依赖共用 GeminiClaude，常规 Google 域名沿原规则分流。[网页版设置与连接核对](docs/ROUTING.md#claude-web)
+ChatGPT、Gemini、Claude、国产 AI、Apple 智能和已确认的登录依赖共用该组。Google 搜索、GitHub 和 X 的共享主站也走 AI组。[覆盖范围与设备核对](docs/AI-COVERAGE.md)
 
 ## 使用
 
@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/clas
 
 ## 自动更新
 
-Stash 26份、Clash 25份兼容规则直订维护中的上游，间隔24小时。6份必要转换由[GitHub Actions](.github/workflows/refresh-rules.yml)每天北京时间12:17计划执行，有实际变化且验证通过才提交。主配置更新和规则集更新是两层：修改策略组需要刷新主配置。电脑上的旧任务已移除，不需要开机维护，详情见[更新说明](docs/UPDATES.md)。
+Stash 直订 28 份上游规则，Clash 直订 27 份。客户端每 24 小时尝试刷新。另有 7 份来源由 GitHub 每天北京时间 12:17 计划转换，有变化并通过检查后发布。策略组、内联后备和规则顺序随主配置更新。[更新说明](docs/UPDATES.md)
 
 ## 需求、沟通和维护源
 

@@ -159,7 +159,7 @@ AD-20261020.5补充：微博增加api/mapi的weibo.cn与weibo.com精确主机，
 | 项目 | 实际值 |
 |---|---|
 | app_modules | 40 |
-| public_main_rules | 76 |
+| public_main_rules | 1,369 |
 | basic_ad_payload | 38 |
 | expanded_ad_payload | 38,066 |
 | app_domain_rules | 19 |
@@ -263,6 +263,24 @@ rule-providers:
     behavior: classical
     format: yaml
     url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/rules/vendor/ai-sukka.yaml
+  国内AI:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.yaml
+  Apple智能:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-intelligence.yaml
+  OpenAI语音:
+    type: http
+    interval: 86400
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/rules/vendor/ai-openai-voice.yaml
   Netflix:
     type: http
     interval: 86400
@@ -715,8 +733,8 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `80141d30da3b6f4b07cece461adc6bfe829ec4a0ef2fbbf78859b3a69a32d1b9` |
-| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `e4eea9e6ec58b49c7a10ad9db53710bafcc914eaa21e6b4764f1afcaa6b01339` |
+| [config/stash.yaml](../config/stash.yaml) | `c9a32c614426bf354f679c0b906de707f88ea6439a6c3d7c8a86544bbe6c023c` |
+| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `ac5475c1d5a75ee09ccf9d81924a7406d72a5ecba556bf485ca1738b4da0ee2d` |
 | [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `cc01d52f0309bc11fa3a2aa5c5053438a46dbbea9d1f300e6f70e209430fff22` |
 | [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `5b94572903251ccbd62ac5eec8f7c6017aa2a209b138166c39617ec001c6c302` |
 | [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `6b8bb4e703cdfe886f99f098e0c9dcd2c4119812b5284782033d5d99630d7232` |

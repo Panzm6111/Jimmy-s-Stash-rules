@@ -19,16 +19,15 @@ class Subscriptions(unittest.TestCase):
         self.assertNotIn('fallback',dns)
         for host in AI_SUFFIXES:
             self.assertEqual(dns['nameserver-policy']['+.'+host],list(AI_RESOLVERS))
-        self.assertEqual(dns['nameserver-policy']['rule-set:海外AI,海外AI补充'],list(AI_RESOLVERS))
+        self.assertTrue(any(key.startswith('rule-set:') and '国内AI' in key.split(':', 1)[1].split(',')
+                            for key in dns['nameserver-policy']))
         # Deliberately inject CN GeoIP and competing rejecting rule providers.
         # Resolver transport must still use the exact AI selector, fail closed
         # through its existing REJECT sentinel, and not inherit MATCH/ads.
         poisoned={name:['IP-CIDR,0.0.0.0/0'] for name in config['rule-providers']}
         with patch.object(v,'provider_rules',return_value=poisoned):
             for address in ['1.1.1.1','8.8.8.8']:
-                self.assertEqual(v.route(config,address=address,country='CN'),'海外AI')
-            for address in ['1.0.0.1','8.8.4.4']:
-                self.assertEqual(v.route(config,address=address,country='CN'),'GeminiClaude')
+                self.assertEqual(v.route(config,address=address,country='CN'),'AI组')
         for host in ['dns.alidns.com','doh.pub']:
             self.assertEqual(v.route(config,host,country='ZZ'),'DIRECT')
         groups={g['name']:g for g in config['proxy-groups']}
@@ -37,10 +36,55 @@ class Subscriptions(unittest.TestCase):
         self.assertEqual(groups['AI组']['type'],'url-test')
         self.assertFalse(config['ipv6'])
 
+    def test_ai_network_and_dns_share_one_restricted_group(self):
+        from stash_ai_guard import AI_RESOLVERS
+        from curated_pools import name_filter
+        members = ('美国 C', '美国 B', '美国 D', '美国 A', '美国 E', '新加坡 B', '日本 B', '新加坡 A')
+        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
+            config = v.load('config/' + filename)
+            target = prefix + 'AI组'
+            groups = {group['name']: group for group in config['proxy-groups']}
+            self.assertTrue({prefix+'海外AI', prefix+'GeminiClaude'}.isdisjoint(groups))
+            pool = groups[target]
+            self.assertEqual(pool['filter'], name_filter(members))
+            self.assertEqual(pool['use'], ['机场'])
+            self.assertFalse(pool.get('include-all', False))
+            if prefix:
+                self.assertEqual(pool['empty-fallback'], 'REJECT')
+                self.assertFalse(pool.get('proxies'))
+            else:
+                self.assertEqual(pool['proxies'], ['REJECT'])
+            resolvers = [url + '#' + target for url in AI_RESOLVERS] if prefix else list(AI_RESOLVERS)
+            policy = config['dns']['nameserver-policy']
+            for rule in config['rules']:
+                fields = rule.split(',')
+                if len(fields) < 3 or fields[2] != target:
+                    continue
+                kind, value = fields[:2]
+                if kind == 'RULE-SET' and 'no-resolve' in fields:
+                    self.assertNotIn('rule-set:' + value, policy)
+                elif kind in ('DOMAIN', 'DOMAIN-SUFFIX', 'RULE-SET'):
+                    key = {'DOMAIN':'', 'DOMAIN-SUFFIX':'+.', 'RULE-SET':'rule-set:'}[kind] + value
+                    self.assertEqual(policy[key], resolvers, key)
+
+    def test_every_reviewed_ai_rule_is_available_on_first_start_without_providers(self):
+        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
+            config = v.load('config/' + filename)
+            target = prefix + 'AI组'
+            sets = v.provider_rules(config)
+            # Collect only rules ahead of the first competing non-LAN provider.
+            boundary = config['rules'].index('RULE-SET,系统直连例外,DIRECT')
+            inline = set(config['rules'][:boundary])
+            for name in ('海外AI', '海外AI补充', '国内AI', 'Apple智能', 'OpenAI语音'):
+                for entry in sets[name]:
+                    kind, value, *options = entry.split(',')
+                    expected = ','.join([kind, value, target, *options])
+                    self.assertIn(expected, inline, msg=f'{filename}: cold-start miss {entry}')
+
     def test_both_published_profiles_use_the_same_pool_tolerances(self):
         from curated_pools import MEMBERS, MANUAL_DEFAULT
         expected = dict.fromkeys(('自动节点','美国','日本','香港','台湾','新加坡','其他地区',*MEMBERS,MANUAL_DEFAULT), 50)
-        expected.update({'AI组':350, 'GeminiClaude':200})
+        expected['AI组'] = 350
         for path, prefix in [('config/stash.yaml',''), ('config/clash-verge-auto.yaml','Jimmy · ')]:
             with self.subTest(path=path):
                 groups = v.load(path)['proxy-groups']
@@ -59,7 +103,7 @@ class Subscriptions(unittest.TestCase):
                     continue
                 with self.subTest(profile=filename, group=name):
                     exposes_nodes = bool(group.get('use') or group.get('include-all'))
-                    self.assertEqual(exposes_nodes, name in {prefix+'总代理', prefix+'手动节点', prefix+'GeminiClaude', prefix+'TikTok'})
+                    self.assertEqual(exposes_nodes, name in {prefix+'总代理', prefix+'手动节点', prefix+'AI组', prefix+'TikTok'})
                     self.assertTrue(set(group.get('proxies', [])) <= set(groups) | {'DIRECT','REJECT'})
             pool = groups[prefix+'TikTok']
             self.assertEqual(pool['type'], 'url-test')
@@ -71,8 +115,8 @@ class Subscriptions(unittest.TestCase):
         for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','Jimmy · ')]:
             config=v.load('config/'+filename)
             groups={g['name']:g for g in config['proxy-groups']}
-            self.assertEqual(groups[prefix+'海外AI']['proxies'][0],prefix+'AI组')
-            for name in ('GPT 服务优选','TikTok 服务检测组','ai','AI最速组','Claude','Gemini'):
+            self.assertEqual(groups[prefix+'AI组']['type'],'url-test')
+            for name in ('GPT 服务优选','TikTok 服务检测组','ai','AI最速组','Claude','Gemini','GeminiClaude','海外AI'):
                 self.assertNotIn(prefix+name,groups)
             self.assertNotIn('cron',config)
 
@@ -100,12 +144,14 @@ class Subscriptions(unittest.TestCase):
             payload={name:failed for name in config['rule-providers']}
             with patch.object(v,'provider_rules',return_value=payload):
                 # Keep the deliberate system/LAN exceptions, not a broad bypass.
-                payload['系统直连例外']=[]
+                payload['海外AI'] = []
+                payload['海外AI补充'] = []
+                payload['国内AI'] = []
                 for host in AI_SUFFIXES:
                     for prefix in ['', 'auth.', 'ws.']:
-                        self.assertEqual(v.route(config,prefix+host,country='CN'),'海外AI')
-                        self.assertEqual(decision(config,payload,prefix+host)[0],'海外AI')
-                self.assertNotEqual(v.route(config,'chatgpt.com.attacker.invalid',country='CN'),'海外AI')
+                        self.assertEqual(v.route(config,prefix+host,country='CN'),'AI组')
+                        self.assertEqual(decision(config,payload,prefix+host)[0],'AI组')
+                self.assertNotEqual(v.route(config,'chatgpt.com.attacker.invalid',country='CN'),'AI组')
         self.assertEqual(v.route(config,'chatgpt.com','192.168.1.1'),'DIRECT')
 
     def test_stash_native_shared_health_has_one_target_without_controller_credentials(self):
@@ -117,7 +163,7 @@ class Subscriptions(unittest.TestCase):
         for group in config['proxy-groups']:
             if group['type'] in ('url-test','fallback'):
                 self.assertEqual(group['url'],'https://chatgpt.com/')
-                if group['name'] in ('AI组','最优速组','GeminiClaude','TikTok','手动默认 · HKG A'):
+                if group['name'] in ('AI组','最优速组','TikTok','手动默认 · HKG A'):
                     self.assertEqual(group['interval'],3)
         self.assertNotIn('secret',config)
         self.assertNotIn('external-controller',config)
@@ -130,7 +176,7 @@ class Subscriptions(unittest.TestCase):
             cfg = v.load('config/' + config_name + '.yaml')
             data = {k: [] for k in cfg['rule-providers']}
             for key in AI_SUFFIXES:
-                self.assertEqual(decision(cfg, data, 'auth.' + key)[0], prefix + '海外AI')
+                self.assertEqual(decision(cfg, data, 'auth.' + key)[0], prefix + 'AI组')
             for host in TIKTOK_ENTRY_HOSTS:
                 self.assertEqual(decision(cfg, data, host)[0], prefix + 'TikTok')
             self.assertNotEqual(decision(cfg, data, 'www.tiktok.com.example.invalid')[0], prefix + 'TikTok')
@@ -154,70 +200,73 @@ class Subscriptions(unittest.TestCase):
         self.assertEqual(source,before)
         clash=v.load('config/clash-verge-auto.yaml')
         self.assertNotIn('follow-rule',clash['dns'])
-        self.assertNotIn('+.chatgpt.com',clash['dns']['nameserver-policy'])
+        self.assertIn('+.chatgpt.com',clash['dns']['nameserver-policy'])
         self.assertEqual(restored['dns'],v.merged()['dns'])
 
     def test_claude_web_with_unavailable_providers_and_competing_ads(self):
         from app_route_audit import decision
-        from stash_ai_guard import AI_RESOLVERS, CLAUDE_RESOLVERS
+        from stash_ai_guard import AI_RESOLVERS
         domains = ('claude.ai', 'anthropic.com', 'claude.com', 'claudeusercontent.com')
         for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
             cfg = v.load('config/' + filename)
-            target = prefix + 'GeminiClaude'
+            target = prefix + 'AI组'
             groups = {g['name']: g for g in cfg['proxy-groups']}
             self.assertEqual(groups[target]['type'], 'url-test')
             sets = {name: [] for name in cfg['rule-providers']}
             for host in ('claude.ai', 'portal.anthropic.com', 's-cdn.anthropic.com',
                          'assets-proxy.anthropic.com', 'claude.com', 'files.claudeusercontent.com',
-                         'gemini.google.com', 'aistudio.google.com', 'geminiweb-pa.clients.google.com'):
+                         'gemini.google.com', 'aistudio.google.com', 'geminiweb-pa.clients.google.com',
+                         'accounts.google.com', 'login.microsoftonline.com', 'login.live.com', 'chatgpt.com'):
                 self.assertEqual(decision(cfg, sets, host)[:2], (target, 'inline'))
-            for host in ('claude.ai.example.org', 'notanthropic.com', 'accounts.google.com',
-                         'challenges.cloudflare.com', 'cdn.jsdelivr.net', 'chatgpt.com'):
+            for host in ('claude.ai.example.org', 'notanthropic.com', 'accounts.google.com.example.org',
+                         'cdn.jsdelivr.net', 'auth.chatgpt.com.example.org'):
                 self.assertNotEqual(decision(cfg, sets, host)[0], target)
-            sets['基础广告'] = ['DOMAIN,advertisement.claude.ai']
-            self.assertEqual(decision(cfg, sets, 'advertisement.claude.ai')[0], prefix + '广告拦截')
+            for name in ('基础广告', '系统直连例外', '通用代理'):
+                sets[name] = ['DOMAIN,advertisement.claude.ai']
+            self.assertEqual(decision(cfg, sets, 'advertisement.claude.ai')[0], target)
             policy = cfg['dns']['nameserver-policy']
             keys = {'+.' + host for host in domains}
             if prefix:
-                self.assertEqual(set(policy), keys | {('+' + '.' if rule.startswith('DOMAIN-SUFFIX,') else '') + rule.split(',')[1]
-                                                      for rule in v.merged()['rules'] if rule.endswith(',GeminiClaude')})
                 self.assertEqual(cfg['dns']['proxy-server-nameserver'], cfg['dns']['nameserver'])
-            expected = [r + '#' + target for r in AI_RESOLVERS] if prefix else list(CLAUDE_RESOLVERS)
+            expected = [r + '#' + target for r in AI_RESOLVERS] if prefix else list(AI_RESOLVERS)
             for k in keys:
                 self.assertEqual(policy[k], expected)
 
     def test_policy_order_groups_and_http_unchanged_by_splitting_sets(self):
         from build_subscription import remote_integrated
         # Compare source semantics before/after provider splitting; no old Git commit required.
-        with patch.object(p,'apply',side_effect=lambda config:config):old=remote_integrated()
-        new=v.load('config/stash.yaml');reverse={part['name']:name for name,parts in p.plan()['providers'].items() for part in parts}
-        restored=[]
+        with patch('stash_ai_guard.apply', side_effect=lambda config: config):
+            with patch.object(p, 'apply', side_effect=lambda config:config):
+                old = remote_integrated()
+            new = remote_integrated()
+        reverse = {part['name']: name for name, parts in p.plan()['providers'].items() for part in parts}
+        restored = []
         for rule in new['rules']:
-            f=rule.split(',')
-            if f[0]=='RULE-SET':f[1]=reverse.get(f[1],f[1])
-            value=','.join(f)
-            if not restored or restored[-1]!=value:restored.append(value)
+            fields = rule.split(',')
+            if fields[0] == 'RULE-SET':
+                fields[1] = reverse.get(fields[1], fields[1])
+            value = ','.join(fields)
+            if not restored or restored[-1] != value:
+                restored.append(value)
         self.assertEqual(restored,old['rules'])
-        for key in ['proxy-groups','proxy-providers','http','script-providers']:self.assertEqual(new[key],old[key],key)
-        # DNS rule-set references expand with the same provider split.
-        old_dns=copy.deepcopy(old['dns'])
-        policy=old_dns['nameserver-policy']
-        servers=policy.pop('rule-set:海外AI')
-        policy['rule-set:海外AI,海外AI补充']=servers
-        self.assertEqual(new['dns'],old_dns)
+        for key in ('proxy-groups','proxy-providers','http','script-providers','dns'):
+            self.assertEqual(new[key],old[key],key)
         for name,parts in p.plan()['providers'].items():
             oldset=set(v.provider_rules(old)[name]);newset=set()
             for part in parts:newset.update(v.provider_rules(new)[part['name']])
             if name=='国内服务':
                 additions=set(v.load('rules/vendor/china-geolocation.yaml')['payload'])|set(v.load('rules/vendor/qcloud.yaml')['payload'])
                 self.assertEqual(oldset|additions,newset,name)
+            elif name == '海外AI':
+                additions = set(v.load('rules/vendor/ai-china.yaml')['payload']) | set(v.load('rules/vendor/ai-apple.yaml')['payload'])
+                self.assertEqual(oldset | additions, newset, name)
             else:self.assertEqual(oldset,newset,name)
 
     def test_runtime_upstreams_are_mutable_but_offline_reference_is_explicit(self):
         config=v.load('config/clash-verge-auto.yaml')
         direct=[x for x in config['rule-providers'].values() if 'Panzm6111/' not in x['url']]
-        self.assertEqual(len(direct),25)
-        self.assertEqual(len(config['rule-providers']),33)
+        self.assertEqual(len(direct),27)
+        self.assertEqual(len(config['rule-providers']),36)
         for part in direct:
             self.assertIn(part['behavior'],{'domain','classical'})
             self.assertTrue((ROOT/p.reference_path(part['url'])).is_file())

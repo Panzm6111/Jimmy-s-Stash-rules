@@ -1,0 +1,8 @@
+{
+  "url": "https://openai.com/chatgpt-voice.json",
+  "created_at": "2026-12-09T18:33:43.854133+00:00",
+  "source_sha256": "dd3248ce625cb90bfac948baa91b53c078f74142e14aa13695177f2ba2e36f1d",
+  "output": "rules/vendor/ai-openai-voice.yaml",
+  "output_sha256": "a4112da4cc9098738fd63be90cdd4c53728ef0d427d38b45b3c231d41f80d450",
+  "retained": 871
+}

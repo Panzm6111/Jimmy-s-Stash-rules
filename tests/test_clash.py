@@ -18,9 +18,9 @@ class ClashChecks(unittest.TestCase):
         from validate import route, load
         hosts=['ims-na1.adobelogin.com','activate.adobe.com','lm.licenses.adobe.com',
                'ccmdls.adobe.com','assets.adobe.com','use.typekit.net','p.typekit.net',
-               'firefly.adobe.io','stock.adobe.com','acrobat.adobe.com','lightroom.adobe.com',
+               'stock.adobe.com','acrobat.adobe.com','lightroom.adobe.com',
                'api.frame.io','f.io','frameio-assets.s3.amazonaws.com',
-               'pre-signed-firefly-prod.s3-accelerate.amazonaws.com','adobegenuine.com',
+               'adobegenuine.com',
                'adobe-services.com','adobe-identity.com','adobesunbreak.com']
         for path,target in [('config/stash.yaml','Adobe'),('config/clash-verge-auto.yaml','Jimmy · Adobe')]:
             config=load(path)
@@ -36,8 +36,8 @@ class ClashChecks(unittest.TestCase):
         from validate import route, load
         stash=load('config/stash.yaml')
         clash=load('config/clash-verge-auto.yaml')
-        for config, domestic, ai, social in [(stash,'DIRECT','海外AI','TikTok'),
-                                              (clash,'DIRECT','Jimmy · 海外AI','Jimmy · TikTok')]:
+        for config, domestic, ai, social in [(stash,'DIRECT','AI组','TikTok'),
+                                              (clash,'DIRECT','Jimmy · AI组','Jimmy · TikTok')]:
             for host in ['eastmoneysec.com','eastmoneyloans.com',
                          'api.bilibili.com','api.m.jd.com','api.m.taobao.com',
                          'alibabacloud.com','quote.10jqka.com.cn']:
@@ -57,7 +57,7 @@ class ClashChecks(unittest.TestCase):
                 for host in ['www.grammarly.com', 'auth.grammarly.com', 'config.extension.grammarly.com',
                              'f-log.grammarly.io', 'mcp.sentinelx.app',
                              'mcp.desktopcommander.app', 'telemetry.desktopcommander.app']:
-                    self.assertEqual(route(config, host, country='ZZ'), prefix + '总代理', host)
+                    self.assertEqual(route(config, host, country='ZZ'), prefix + 'AI组', host)
                 for host in ['notgrammarly.com', 'routing-audit-example.invalid',
                              'other.sentinelx.app', 'other.desktopcommander.app']:
                     self.assertEqual(route(config, host, country='ZZ'), prefix + '未匹配流量', host)
@@ -107,7 +107,7 @@ class ClashChecks(unittest.TestCase):
                 self.assertNotIn(prefix+'日本+美国', group.get('proxies',[]))
             self.assertEqual(groups[prefix+'手动节点'].get('proxies',[]), [prefix+MANUAL_DEFAULT])
             self.assertEqual(groups[prefix+'总代理']['proxies'][0], prefix+'最优速组')
-            self.assertEqual(groups[prefix+'海外AI']['proxies'][0], prefix+'AI组')
+            self.assertNotIn(prefix+'海外AI', groups)
             self.assertEqual(groups[prefix+'TikTok']['use'], ['机场'])
             for name in ('Apple','Microsoft','国内直连'):
                 self.assertEqual(groups[prefix+name]['proxies'][0], 'DIRECT')
@@ -115,10 +115,10 @@ class ClashChecks(unittest.TestCase):
         self.assertNotIn('http', clash)
         self.assertNotIn('script-providers', clash)
         self.assertEqual(clash['rule-providers']['基础广告']['url'], stash['rule-providers']['基础广告']['url'])
-        self.assertEqual(len(clash['rule-providers']),36)
-        self.assertEqual(len({p['path'] for p in clash['rule-providers'].values()}),36)
+        self.assertEqual(len(clash['rule-providers']),39)
+        self.assertEqual(len({p['path'] for p in clash['rule-providers'].values()}),39)
         self.assertTrue(all(p['type']=='http' and p['behavior'] in {'classical','domain'} and p['interval']==86400 for p in clash['rule-providers'].values()))
-        self.assertTrue(all(r.split(',')[0] in {'RULE-SET','GEOIP','MATCH','DOMAIN','DOMAIN-SUFFIX'} for r in clash['rules']))
+        self.assertTrue(all(r.split(',')[0] in {'RULE-SET','GEOIP','MATCH','DOMAIN','DOMAIN-SUFFIX','DOMAIN-KEYWORD','IP-CIDR','IP-CIDR6'} for r in clash['rules']))
 
 
 
@@ -136,7 +136,7 @@ class ClashChecks(unittest.TestCase):
         for key in ['proxies','proxy-providers','dns','tun','mixed-port']:
             self.assertEqual(merged[key],airport[key])
         names={g['name'] for g in merged['proxy-groups']}
-        self.assertEqual(len(names),24)
+        self.assertEqual(len(names),22)
         self.assertTrue(all(name.startswith('Jimmy · ') for name in names))
         self.assertNotIn('台湾',names)
 
@@ -160,7 +160,7 @@ class ClashChecks(unittest.TestCase):
             if group.get('include-all'):self.assertEqual(group['empty-fallback'],'REJECT')
         groups={g['name']:g for g in overlay['proxy-groups']}
         self.assertEqual(groups['Jimmy · 总代理']['proxies'][0],'Jimmy · 最优速组')
-        self.assertIn('Jimmy · AI组',groups['Jimmy · 海外AI']['proxies'])
+        self.assertNotIn('Jimmy · GeminiClaude', groups)
 
     def test_merge_refuses_unknown_route_syntax(self):
         source=base_profile()
@@ -178,13 +178,13 @@ class ClashChecks(unittest.TestCase):
                 del group['include-all']
                 group['use']=['机场']
         self.assertEqual(full['proxy-groups'][:-1],expected_groups)
-        self.assertEqual(len(full['proxy-groups']),25)
+        self.assertEqual(len(full['proxy-groups']),23)
         download=full['proxy-groups'][-1]
         self.assertEqual(download['type'],'fallback')
         self.assertFalse(download['lazy'])
         self.assertEqual(download['use'],['机场'])
         self.assertNotIn('proxies',download)
-        self.assertEqual(len(full['rule-providers']),33)
+        self.assertEqual(len(full['rule-providers']),36)
         removed={'广告路径例外','App广告域名','手机广告补充'}
         expected=[r for r in overlay['rules'] if not (r.startswith('RULE-SET,') and r.split(',')[1] in removed)]
         self.assertEqual(full['rules'],expected)
@@ -206,17 +206,17 @@ class ClashChecks(unittest.TestCase):
         pools=[g for g in full['proxy-groups'] if g['type']=='url-test']
         from curated_pools import MEMBERS, MANUAL_DEFAULT
         from service_health import ENDPOINTS
-        self.assertEqual(len(pools), 12)
+        self.assertEqual(len(pools), 11)
         for group in pools:
             name = group['name'].removeprefix('Jimmy · ')
-            self.assertEqual(group['hidden'], name not in ('GeminiClaude','TikTok'))
+            self.assertEqual(group['hidden'], name not in ('AI组','TikTok'))
             if name in {*MEMBERS, MANUAL_DEFAULT}:
                 self.assertEqual(group['use'], ['机场'])
                 self.assertEqual(group['empty-fallback'], 'REJECT')
                 self.assertEqual(group['interval'], 60)
             else:
                 self.assertTrue(group['include-all'])
-            self.assertEqual(group['tolerance'], {'AI组': 350, 'GeminiClaude': 200}.get(name, 50))
+            self.assertEqual(group['tolerance'], {'AI组': 350}.get(name, 50))
             self.assertEqual(group['expected-status'], 200 if name in ENDPOINTS else 204)
             self.assertEqual(group['url'], ENDPOINTS.get(name, 'https://www.gstatic.com/generate_204'))
         for g in full['proxy-groups']:
@@ -225,7 +225,7 @@ class ClashChecks(unittest.TestCase):
             else:
                 self.assertFalse(g.get('include-all',False));self.assertNotIn('use',g)
         groups={g['name']:g for g in full['proxy-groups']}
-        for name in ('海外AI','Adobe','总代理'):
+        for name in ('Adobe','总代理'):
             self.assertIn('Jimmy · 手动节点',groups['Jimmy · '+name]['proxies'])
 
     def test_new_remote_structure_is_not_frozen_in_local_private_merge(self):
@@ -249,10 +249,10 @@ class ClashChecks(unittest.TestCase):
         for host in ['ttcdn-us.com','ttlivecdn.com','ttoverseaus.net','ttwstatic.com',
                      'roovza-launches.appsflyersdk.com','roovza.inapps.appsflyersdk.com',
                      'roovza.launches.appsflyersdk.com','roovza.skadsdk.appsflyersdk.com',
-                     'www.instagram.com','x.com','www.facebook.com','discord.com','web.whatsapp.com']:
+                     'www.instagram.com','help.x.com','www.facebook.com','discord.com','web.whatsapp.com']:
             self.assertEqual(route(config,host,country='CN'),'Jimmy · TikTok',host)
         self.assertEqual(route(config,'analytics.tiktok.com'),'Jimmy · 广告拦截')
-        self.assertEqual(route(config,'github.com'),'Jimmy · 总代理')
+        self.assertEqual(route(config,'github.com'),'Jimmy · AI组')
 
 if __name__ == '__main__':
     unittest.main()

@@ -11,7 +11,7 @@ class ConfigDumper(yaml.SafeDumper): pass
 
 def pool_tolerance_ms(name):
     """Use the shared, unprefixed pool name for both subscription formats."""
-    return {'AI组': 350, 'GeminiClaude': 200}.get(name, 50)
+    return 350 if name == 'AI组' else 50
 
 def dump(data):
     return yaml.dump(data, Dumper=ConfigDumper, allow_unicode=True, sort_keys=False, width=120)
@@ -21,6 +21,7 @@ def flatten(config, keep_providers=()):
     providers = result.pop('rule-providers', {})
     retained = {k:v for k,v in providers.items() if k in keep_providers}
     if retained: result['rule-providers'] = retained
+    dns_policy = result.get('dns', {}).get('nameserver-policy', {})
     rules = []
     for rule in result['rules']:
         fields = rule.split(',')
@@ -29,11 +30,16 @@ def flatten(config, keep_providers=()):
                 rules.append(rule)
                 continue
             provider = providers[fields[1]]
+            servers = dns_policy.pop('rule-set:' + fields[1], None)
             for entry in load(local_public_path(provider['url']))['payload']:
                 parts = entry.split(',')
                 if parts[0] not in RULE_KINDS: raise ValueError('unsupported classical rule')
                 # A payload's optional no-resolve follows the policy in flat rules.
-                rules.append(','.join(parts[:2] + [fields[2]] + parts[2:] + fields[3:]))
+                options = list(dict.fromkeys(parts[2:] + fields[3:]))
+                rules.append(','.join(parts[:2] + [fields[2]] + options))
+                if servers and parts[0] in ('DOMAIN', 'DOMAIN-SUFFIX'):
+                    host = ('+.' if parts[0] == 'DOMAIN-SUFFIX' else '') + parts[1]
+                    dns_policy.setdefault(host, servers.copy())
         else:
             rules.append(rule)
             if fields[0] == 'MATCH': break  # later rules were already unreachable

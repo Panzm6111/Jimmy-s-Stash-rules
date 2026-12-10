@@ -112,10 +112,10 @@ class MonitorChecks(unittest.TestCase):
             downloaded=100
             def identity(self):return 'one-production-core'
             def get(self,path):
-                if path=='/proxies':return {'proxies':{'Jimmy · 海外AI':{'type':'Selector','now':'node'}}}
+                if path=='/proxies':return {'proxies':{'Jimmy · AI组':{'type':'URLTest','now':'node'}}}
                 if path=='/providers/proxies':return {'providers':{'airport':{'proxies':[{'name':'node','alive':True,
                     'history':[{'time':'1970-01-01T00:01:30+00:00','delay':30}]}]}}}
-                if path=='/connections':return {'connections':[{'id':'c','chains':['node','Jimmy · 海外AI'],
+                if path=='/connections':return {'connections':[{'id':'c','chains':['node','Jimmy · AI组'],
                     'download':self.downloaded,'upload':0,'metadata':{'host':'chatgpt.com'}}]}
                 raise AssertionError('Unexpected or mutating endpoint '+path)
         with tempfile.TemporaryDirectory() as directory:

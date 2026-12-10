@@ -4,12 +4,14 @@ import hashlib
 import json
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
 import yaml
 import maintain as m
 import community_rules as c
+import openai_voice
 from provider_sources import plan
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -48,10 +50,26 @@ def convert(raw,fmt):
     if not retained:raise ValueError('Empty converted source')
     return list(dict.fromkeys(retained)),omitted
 
-def refresh(root=ROOT,fetcher=m.fetch_public,resolver=m.resolve_head):
+def refresh(root=ROOT,fetcher=m.fetch_public,resolver=m.resolve_head,voice_fetcher=openai_voice.fetch):
     root=Path(root);m.ensure_clean(root)
     head=git(root,'rev-parse','HEAD');pending={};manifests={};heads={};deltas=[]
     for spec in plan(root)['cloud_sources']:
+        if spec['format'] == 'openai_voice_json':
+            if spec['manifest'] != openai_voice.MANIFEST or spec['output'] != openai_voice.OUTPUT:
+                raise ValueError('Unexpected ChatGPT Voice output')
+            previous = m.read_json(root / openai_voice.MANIFEST)
+            output = (root / openai_voice.OUTPUT).read_bytes()
+            if m.sha256(output) != previous['output_sha256']:
+                raise ValueError('ChatGPT Voice baseline hash mismatch')
+            rules, body, metadata = openai_voice.convert(voice_fetcher())
+            delta = m.rule_delta(m.rule_payload(output), rules)
+            deltas.append(dict(output=openai_voice.OUTPUT, **delta))
+            if delta['blocked'] or datetime.fromisoformat(metadata['created_at']) < datetime.fromisoformat(previous['created_at']):
+                raise ValueError('ChatGPT Voice feed changed unexpectedly')
+            if delta['added'] or delta['removed']:
+                pending[openai_voice.OUTPUT] = body
+                manifests[openai_voice.MANIFEST] = metadata
+            continue
         manifest=manifests.setdefault(spec['manifest'],m.read_json(root/spec['manifest']))
         src=next(x for x in manifest['resources'] if x['output']==spec['output'])
         primary=spec['manifest'].endswith('sources.lock.json') and not spec['manifest'].endswith('community-sources.json')
@@ -85,7 +103,7 @@ def refresh(root=ROOT,fetcher=m.fetch_public,resolver=m.resolve_head):
         for path,body in pending.items():(root/path).write_text(body,encoding='utf-8',newline='\n')
         for path,data in manifests.items():(root/path).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
         subprocess.run([sys.executable,'-X','utf8','tools/build_ads.py','--write'],cwd=root,check=True)
-        from datetime import datetime,timezone,timedelta
+        from datetime import timezone,timedelta
         evidence={'date':datetime.now(timezone(timedelta(hours=8))).isoformat(),
                   'upstream_revision':heads.get(('blackmatrix7/ios_rule_script','refs/heads/master'),'unchanged'),
                   'source_heads':{repo+' '+ref:sha for (repo,ref),sha in heads.items()},
@@ -96,7 +114,7 @@ def refresh(root=ROOT,fetcher=m.fetch_public,resolver=m.resolve_head):
         changed=git(root,'diff','--name-only').splitlines()
         allowed=set(m.GENERATED)|{x['output'] for x in m.read_json(root/'research/sources.lock.json')['resources']}
         cm=m.read_json(root/'research/community-sources.json');allowed|={x['output'] for x in cm['resources']}|{x['output'] for x in cm['aggregates']}
-        allowed|={'PROGRESS.md','research/last-cloud-update.json'}
+        allowed|={'PROGRESS.md','research/last-cloud-update.json',openai_voice.MANIFEST,openai_voice.OUTPUT}
         if not set(changed)<=allowed:raise ValueError('Unexpected generated change: '+str(sorted(set(changed)-allowed)))
         state={'status':'updated','base_head':head,'deltas':deltas,'files':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in changed}}
     (root/'.local').mkdir(exist_ok=True)

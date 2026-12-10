@@ -25,7 +25,7 @@
   },
   {
     "domain": "login.microsoftonline.com",
-    "policy": "DIRECT"
+    "policy": "AI组"
   },
   {
     "domain": "ad.doubleclick.net",
@@ -33,155 +33,156 @@
   },
   {
     "domain": "ads.pangle.io",
-    "policy": "广告拦截"
+    "policy": "广告拦截",
+    "clash_policy": "未匹配流量"
   },
   {
     "domain": "api.openai.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "chatgpt.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "files.oaiusercontent.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "sora.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.anthropic.com",
-    "policy": "GeminiClaude"
+    "policy": "AI组"
   },
   {
     "domain": "claude.ai",
-    "policy": "GeminiClaude"
+    "policy": "AI组"
   },
   {
     "domain": "files.claudeusercontent.com",
-    "policy": "GeminiClaude"
+    "policy": "AI组"
   },
   {
     "domain": "gemini.google.com",
-    "policy": "GeminiClaude"
+    "policy": "AI组"
   },
   {
     "domain": "aistudio.google.com",
-    "policy": "GeminiClaude"
+    "policy": "AI组"
   },
   {
     "domain": "generativelanguage.googleapis.com",
-    "policy": "GeminiClaude"
+    "policy": "AI组"
   },
   {
     "domain": "notebooklm.google.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "cloudcode-pa.googleapis.com",
-    "policy": "GeminiClaude"
+    "policy": "AI组"
   },
   {
     "domain": "copilot.microsoft.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "copilot.cloud.microsoft",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.githubcopilot.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "copilot-proxy.githubusercontent.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "www.perplexity.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "poe.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "grok.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.x.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "www.meta.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.cohere.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "console.mistral.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "www.midjourney.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "jasper.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "novelai.net",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "openrouter.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.groq.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.cerebras.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "huggingface.co",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.cursor.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "windsurf.com",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.elevenlabs.io",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "api.jetbrains.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "devin.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "coderabbit.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "duck.ai",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "www.netflix.com",
@@ -230,7 +231,7 @@
   },
   {
     "domain": "www.google.com",
-    "policy": "总代理"
+    "policy": "AI组"
   },
   {
     "domain": "cdn.auth0.com",
@@ -238,7 +239,7 @@
   },
   {
     "domain": "host.livekit.cloud",
-    "policy": "海外AI"
+    "policy": "AI组"
   },
   {
     "domain": "gemini.google.com.evil.example",
@@ -258,26 +259,26 @@
   },
   {
     "domain": "www.github.com",
-    "policy": "总代理"
+    "policy": "AI组"
   },
   {
     "domain": "chat.deepseek.com",
     "country": "CN",
-    "policy": "DIRECT"
+    "policy": "AI组"
   },
   {
     "domain": "kimi.com",
     "country": "CN",
-    "policy": "DIRECT"
+    "policy": "AI组"
   },
   {
     "domain": "www.doubao.com",
     "country": "CN",
-    "policy": "DIRECT"
+    "policy": "AI组"
   },
   {
     "domain": "www.qianwen.com",
     "country": "CN",
-    "policy": "DIRECT"
+    "policy": "AI组"
   }
 ]

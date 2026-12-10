@@ -1,7 +1,9 @@
 """Explicit public subscription plan; no private inputs and no implicit URL fallback."""
 import copy
+import ipaddress
 import json
 from pathlib import Path
+import yaml
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -32,6 +34,33 @@ def reference_path(url,root=ROOT):
     for part in [p for parts in value['providers'].values() for p in parts]+[value['clash_basic_ads']]:
         if part['url']==url:return part['snapshot']
     raise ValueError('URL absent from reviewed direct subscription plan')
+
+
+def ai_snapshot_routes(config):
+    """Route the last reviewed domain and voice-IP snapshots even with an empty client cache."""
+    snapshots = {part['url']: part['snapshot'] for parts in plan()['providers'].values() for part in parts}
+    existing = set(config['rules'])
+    fallback = []
+    for rule in config['rules']:
+        fields = rule.split(',')
+        if fields[0] != 'RULE-SET' or fields[2] != 'AI组':
+            continue
+        url = config['rule-providers'][fields[1]]['url']
+        snapshot = yaml.safe_load((ROOT / snapshots[url]).read_text(encoding='utf-8'))
+        for item in snapshot['payload']:
+            kind, value, *options = item.split(',')
+            if fields[1] == 'OpenAI语音':
+                net = ipaddress.ip_network(value)
+                if ((kind, net.prefixlen) not in {('IP-CIDR', 32), ('IP-CIDR6', 128)}
+                        or not net.is_global or fields[3:] != ['no-resolve'] or options != ['no-resolve']):
+                    raise ValueError(f'Unexpected voice endpoint: {item}')
+            elif kind not in {'DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD'} or not value or options:
+                raise ValueError(f'Unexpected AI domain snapshot entry in {fields[1]}: {item}')
+            routed = ','.join((kind, value, 'AI组', *options))
+            if routed not in existing:
+                fallback.append(routed)
+                existing.add(routed)
+    return fallback
 
 def fixture_payload(classical,behavior):
     if behavior=='classical':return classical

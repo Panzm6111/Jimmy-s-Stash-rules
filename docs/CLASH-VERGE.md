@@ -10,11 +10,11 @@
 https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/clash-verge-auto.yaml
 ```
 
-主订阅包含 24 个 Stash 对应组、1 个隐藏下载回退组和 33 个规则集。海外AI 默认 AI组，Gemini 和 Claude 由 GeminiClaude 自动选线。TikTok 保留独立自动组。四组各八条，名单和默认分流见[当前分流](ROUTING.md)。
+主订阅包含 22 个与 Stash 对应的策略组、1 个隐藏下载回退组和 36 个规则集。AI 业务统一进入 Jimmy · AI组。TikTok 保留独立自动组。[当前分流](ROUTING.md)
 
 总代理和手动节点中可直接选择机场节点。手动节点的新配置默认从 HKG A 起步。刷新原主订阅后，仍有效的旧手选可能保留。可在代理页核对业务出口，并解除自动池旧图钉。
 
-电脑精选池保留每 60 秒主动检查，机场每 60 秒检查通用 204。AI组探测 ChatGPT HTTP 200，GeminiClaude 和 TikTok 用通用 204 验证传输。AI组和 GeminiClaude 容差 200 ms，其余测速池 50 ms。
+电脑精选池每 60 秒主动检查。AI组探测 ChatGPT HTTP 200，容差 350 ms，最优速组和 TikTok 使用通用 HTTP 204，容差 50 ms。
 
 小红书、抖音和东方财富使用上游直连分类。抖音与 TikTok 同时明确收录的域名优先走 `Jimmy · TikTok`，目前为 `snssdk.com` 及其子域。抖音也可能通过该出口访问共享接口。抖音专用主机继续直连，TikTok 专属广告继续走广告拦截。[分流说明](ROUTING.md)
 

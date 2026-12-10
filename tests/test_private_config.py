@@ -36,7 +36,13 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(source, before)
         self.assertEqual(config['proxies'], source['proxies'][:3])
         self.assertEqual(report['metadata_entries_excluded'], 1)
-        self.assertEqual(config['dns'], self.template['dns'])
+        for key, value in self.template['dns'].items():
+            if key != 'nameserver-policy':
+                self.assertEqual(config['dns'][key], value, key)
+        policy = config['dns']['nameserver-policy']
+        self.assertFalse(any(key.startswith('rule-set:') for key in policy))
+        self.assertEqual(policy['+.deepseek.com'], self.template['dns']['nameserver-policy']['rule-set:国内AI'])
+        self.assertEqual(policy['+.openai.com'], self.template['dns']['nameserver-policy']['+.openai.com'])
         self.assertNotIn('external-controller', config)
         self.assertNotIn('proxy-providers', config)
         self.assertEqual(config.get('http'), self.template.get('http'))
@@ -54,7 +60,7 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(groups['其他地区']['proxies'], ['未收录的远方线路', 'REJECT'])
         self.assertEqual(len(groups['自动节点']['proxies']), 4)
         self.assertEqual(groups['总代理']['proxies'][0], '最优速组')
-        self.assertEqual(groups['海外AI']['proxies'][0], 'AI组')
+        self.assertNotIn('海外AI', groups)
         self.assertEqual(groups['TikTok']['proxies'], ['REJECT'])
         self.assertNotIn('GPT 服务优选', groups)
         self.assertNotIn('TikTok 服务检测组', groups)
@@ -122,7 +128,7 @@ class PrivateConfigChecks(unittest.TestCase):
         config, _ = compose(self.source)
         for name, key, value in (('自动节点', 'type', 'select'), ('美国', 'tolerance', 75),
                                  ('其他地区', 'interval', 60), ('香港', 'tolerance', 0),
-                                 ('海外AI', 'proxies', ['总代理', '美国']),
+                                 ('AI组', 'proxies', ['总代理', '美国']),
                                  ('Apple', 'proxies', ['总代理', 'DIRECT'])):
             broken = copy.deepcopy(config)
             next(g for g in broken['proxy-groups'] if g['name'] == name)[key] = value
@@ -140,7 +146,7 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(yaml.safe_load(render(config)), config)
 
     def test_name_conflicts_aliased_without_connection_changes(self):
-        for bad_name in ('总代理', 'REJECT', '美国', '自动节点', '海外AI', 'AI组'):
+        for bad_name in ('总代理', 'REJECT', '美国', '自动节点', 'AI组'):
             source = copy.deepcopy(self.source)
             source['proxies'][0]['name'] = bad_name
             config, report = compose(source)
@@ -184,7 +190,7 @@ class PrivateConfigChecks(unittest.TestCase):
         groups = {g['name']: g for g in config['proxy-groups']}
         self.assertEqual(groups['AI组']['proxies'], ['美国 D', '新加坡 A', 'REJECT'])
         self.assertEqual(groups['手动默认 · HKG A']['proxies'], ['HKG A', 'REJECT'])
-        self.assertEqual(groups['GeminiClaude']['proxies'], ['台湾 B', '美国 D', 'REJECT'])
+        self.assertNotIn('GeminiClaude', groups)
         self.assertEqual(groups['最优速组']['proxies'], ['HKG I', 'REJECT'])
         self.assertNotIn('SG01', groups['AI组']['proxies'])
         self.assertIn('SG01', groups['新加坡']['proxies'])
@@ -206,7 +212,7 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(groups['AI组']['type'], 'select')
         self.assertEqual(groups['AI组']['proxies'], ['REJECT'])
         self.assertEqual(groups['手动默认 · HKG A']['proxies'], ['REJECT'])
-        self.assertIn('AI组', groups['海外AI']['proxies'])
+        self.assertNotIn('海外AI', groups)
 
     def test_private_output_permissions_and_repository_guard(self):
         with self.assertRaises(BuildError):

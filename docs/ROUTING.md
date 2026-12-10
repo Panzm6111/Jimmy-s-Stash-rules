@@ -1,20 +1,20 @@
 # 分流与地区节点池
 
-## 当前分流（Stash / Clash ROUTE-20261210.1）
+## 当前分流（Stash / Clash ROUTE-20261210.2）
 
-两端按历次 NCloud 连通性和 ChatGPT 实聊结果调整两组。AI组排除港澳标签，成员为美国 C、B、D、A、E，新加坡 B、日本 B、新加坡 A。最优速组为 HKG M、G、J、I，美国 E、C、B，日本 B。GeminiClaude 和 TikTok 沿用 11 月 27 日的名单。见[本版选线](../PROGRESS.md#route-20261204-1)和[其他两组名单](../PROGRESS.md#route-20261127-1)。
+AI组的八条线路为美国 C、B、D、A、E，新加坡 B、日本 B、新加坡 A。名单按机场节点全名精确匹配。最优速组和 TikTok 延续原名单。[AI 选线记录](../PROGRESS.md#route-20261204-1)
 
-AI组容差 350 ms，GeminiClaude 容差 200 ms，其余测速池 50 ms。Stash 精选组和手动默认组使用共享的 ChatGPT 探测，周期与限时均设为 3 秒。Clash 精选组和手动默认组周期仍为 60 秒，AI组探测 ChatGPT HTTP 200，其余精选组用普通 HTTP 204。探测用于选线，业务账号、生成、真实评论和视频播放仍要实机确认。
+AI组容差 350 ms，其余测速池 50 ms。Stash 精选池每 3 秒检查 ChatGPT 入口，Clash 每 60 秒检查，AI组要求 ChatGPT 返回 HTTP 200。
 
 <a id="claude-web"></a>
 
 ### Claude 网页版
 
-在浏览器打开 [Claude](https://claude.ai/) 或 Gemini。两个服务的专用规则共同使用 Stash 的 GeminiClaude 和 Clash 的 Jimmy · GeminiClaude。全局模式查看 GLOBAL 的实际选择，规则模式可从连接记录核对命中组和最终节点。
+规则模式下，Gemini 和 Claude 的主站、验证及专用依赖均走 AI组。Clash 显示为 Jimmy · AI组。
 
-Claude 的四条后缀和 Gemini 的十四条专用主机规则都在海外 AI 总分类前，基础广告仍优先。即使远程 AI 分类尚未下载，专用入口也有明确策略。普通 Google 域名和第三方验证共用站点沿各自规则。[Anthropic 官方网络域名](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions)
+局域网例外之后，AI 优先于系统直连、广告、社交、Adobe 和国内服务。两端的远程 AI 集与随主配置发布的内联后备使用同一目标。[来源与共享主机](AI-COVERAGE.md)
 
-Stash 将两项服务的专用主机交给 1.0.0.1、8.8.4.4 的加密 DNS，经 GeminiClaude 发出。Clash 将这些域名的加密 DNS 绑定到 Jimmy · GeminiClaude。机场服务器地址继续由独立解析器查找。[Stash DNS](https://stash.wiki/en/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
+两端为 AI 域名指定 1.1.1.1、8.8.8.8 的加密 DNS，经 AI组连接。机场服务器地址单独解析。[Stash DNS](https://stash.wiki/en/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
 如果网页显示“完成验证以继续”，请在网页内点击“打开验证门户”，由账户持有人完成 Anthropic 要求的步骤，再回到新对话确认能收到回复。
 
@@ -24,10 +24,10 @@ Stash 将两项服务的专用主机交给 1.0.0.1、8.8.4.4 的加密 DNS，经
 
 本机保存的旧手机覆写脚本确有 PUT /proxies 切换和每分钟 cron，也可能将服务选择器固定到单节点；这种状态会绕开原生池的后续换线，直到脚本再次处理。该机制可以增加等待，但没有现场日志证明它就是本机每次故障的原因。当前移除服务选择器接管路径，让业务直接进入原生池。
 
-用户已于 2026-11-16 明确停用 GPT/TikTok 服务检测覆写。海外AI 默认 AI组，GeminiClaude 和 TikTok 使用自己的自动组。原脚本和样例只用于历史查阅。
+GPT/TikTok 私有服务检测覆写继续停用。AI 业务直接进入 AI组，TikTok 使用原自动组。
 
 1. 先在手机覆写列表停用并删除 **GPT 与 TikTok 服务检测私人本地版**（名称可能带 iOS365）。保留私人机场与 Stash MitM 两条覆写，并确认机场来源为 NCloud；本次精选名单不匹配 ADSL 名称。无需为删除而导出含控制密钥的旧覆写。
-2. 刷新原主配置，确认文件头为 **ROUTE-20261210.1**，核对各组成员和实际选择。若客户端保留了旧手选，可将相关组改为本版默认项。
+2. 刷新原主配置，确认文件头为 **ROUTE-20261210.2**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
 3. 新配置不需要外部控制端口/密钥。若外部访问仅为旧脚本开启且没有其他用途，可在设备设置关闭。电脑无法代替用户操作此手机步骤，也不能据本地文件已退役宣称手机条目已删除。
 4. 当前没有故障时可直接删除旧覆写，不必为删除复现掉线。有故障时先记下北京时间、Wi-Fi/蜂窝、前台/后台与 App 报错，先保留现场再手动测速或重连。
 
@@ -57,9 +57,9 @@ TikTok 专属广告和功能分类优先匹配。两端在抖音直连分类之�
 
 ## 软件选择的是池
 
-海外AI 默认 AI组。总代理、YouTube、Telegram 默认最优速组，Netflix 默认美国。
+AI 业务直接使用 AI组。总代理、YouTube、Telegram 默认最优速组，Netflix 默认美国。
 
-总代理和手动节点可直接选机场单节点。TikTok、Instagram、X 及原先指向 TikTok 的其他社交流量共用这个可见的八节点自动组。Stash 和 Clash 都按精确节点名称筛选。测速负责候选之间的选线，真实业务验收要求看到新的视频帧、非空评论和作者资料。
+总代理和手动节点可直接选机场单节点。TikTok、Instagram 与 X 的其余社交流量使用 TikTok 组。X 上 Grok 与普通页面共用的主机由 AI组优先。
 
 Adobe、Apple、Microsoft、国内直连和未匹配流量默认 DIRECT，广告默认 REJECT。手动节点的默认入口锁定 HKG A，仍可自行改选机场其他节点。
 
@@ -102,13 +102,13 @@ Adobe、Apple、Microsoft、国内直连和未匹配流量默认 DIRECT，广告
 
 ## 规则顺序与覆盖边界
 
-整合入口的顺序是：本机手动放行（若有）→局域网与关键系统直连例外→两条HTTP路径处理所需的精确直连例外→专项广告域名→扩展广告规则集→海外AI/Netflix/YouTube/Telegram→Apple/Microsoft特定域名→国内常用域名→GeoIP CN→未匹配流量。
+局域网规则优先。AI 域名、指定的共享主机和官方语音 IP 优先于系统直连、广告及普通业务。国内分类与 GeoIP 在专用规则之后。Stash 的秋风广告补充位于最终兜底之前。
 
-“海外AI”覆盖常用海外AI服务的已列明域名，包括原OpenAI范围；不能穷尽所有非中国AI，也不是识别App所属国家。详细服务、来源和遗漏见[海外AI覆盖说明](AI-COVERAGE.md)。不把整个google.com、microsoft.com、github.com或共享CDN全都划进AI组，未列入的依赖按后续规则处理。AI相关规则先于通用Microsoft分类，指定登录直连例外仍保持原优先级。
+AI 的各维护源、共享认证、精确主机及首次下载后备见[覆盖说明](AI-COVERAGE.md)。
 
 整合入口默认引用扩展广告包，provider沿用“基础广告”名称；不需要另装expanded。`flowplus.meituan.net`与`bootpreload.uve.weibo.com`两条精确直连例外让已审阅的HTTP路径处理有机会执行，避免扩展包整域拦截与它们竞争。本机放行保持最高优先级。HTTP动作不受“广告拦截→DIRECT”单独控制。
 
-Apple：APNs、iCloud、证书状态与部分系统更新精确域名直接直连；其他纳入Apple列表的服务交给Apple组，默认仍DIRECT。Microsoft：Windows Update、下载与两个登录域名先直连；除更早命中AI规则的目标外，Office/OneDrive/Xbox/Bing/GitHub等列表中的域名交给Microsoft组，默认DIRECT。不会将整个Apple/Microsoft IP范围粗暴代理，也不保证列表覆盖它们所有产品。
+APNs、iCloud 通用服务和系统更新沿原直连例外。Apple 智能专用与确认共享的中继、定位、搜索主机先匹配 AI。微软登录共享主机走 AI，Windows 更新仍直连。
 
 国内常用域名采用有来源的China快照，不把所有.cn以外的网站都当海外，也不依靠IP地理库识别某个App。**这些是域名/IP规则，不是完整App身份识别。** 同一个App可能调用共享CDN、第三方登录/支付、直连IP、HTTP/3或加密DNS；规则不能保证覆盖每条连接。Apple的直连例外也不会因为改Apple组而自动跟随该组。
 

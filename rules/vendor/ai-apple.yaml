@@ -1,0 +1,8 @@
+# Mechanically adapted maintained rules; no locally authored domains.
+# Sources and original licenses: research/community-sources.json; https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8461da715c5570fd691cd5467cc3b19718ff2cae/geo/geosite/apple-intelligence.yaml
+payload:
+- DOMAIN,apple-relay.apple.com
+- DOMAIN,apple-relay.cloudflare.com
+- DOMAIN,apple-relay.fastly-edge.com
+- DOMAIN,apple-relay.mask.apple-dns.net
+- DOMAIN,gspe1-ssl.ls.apple.com

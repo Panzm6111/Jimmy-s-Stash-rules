@@ -1,5 +1,5 @@
 name: Jimmy 公共分流
-desc: 维护用公共分流源与旧分层安装兼容；整合入口已包含，无需另加。总代理默认最优速组，海外AI默认AI组，Apple默认直连。
+desc: 维护用公共分流源与旧分层安装兼容；整合入口已包含，无需另加。总代理默认最优速组，AI业务固定使用AI组，Apple默认直连。
 proxy-groups:
 - name: 总代理
   type: select
@@ -88,18 +88,6 @@ proxy-groups:
   use:
   - 机场
   filter: ^(美国 C|美国 B|美国 D|美国 A|美国 E|新加坡 B|日本 B|新加坡 A|REJECT)$
-  hidden: true
-- name: GeminiClaude
-  type: url-test
-  url: https://www.gstatic.com/generate_204
-  interval: 3
-  lazy: false
-  tolerance: 200
-  proxies:
-  - REJECT
-  use:
-  - 机场
-  filter: ^(美国 B|美国 E|美国 C|台湾 B|美国 A|美国 D|新加坡 C|日本 B|REJECT)$
 - name: 最优速组
   type: url-test
   url: https://www.gstatic.com/generate_204
@@ -154,21 +142,6 @@ proxy-groups:
   url: https://www.gstatic.com/generate_204
   interval: 1800
   hidden: true
-- name: 海外AI
-  type: select
-  proxies:
-  - AI组
-  - 美国
-  - 总代理
-  - 日本
-  - 香港
-  - 新加坡
-  - 台湾
-  - 其他地区
-  - 自动节点
-  - 手动节点
-  - DIRECT
-  - 最优速组
 - name: TikTok
   type: url-test
   url: https://www.gstatic.com/generate_204
@@ -312,6 +285,11 @@ rule-providers:
     behavior: classical
     url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/rules/openai.yaml
     interval: 86400
+  OpenAI语音:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/rules/vendor/ai-openai-voice.yaml
+    interval: 86400
   Netflix:
     type: http
     behavior: classical
@@ -396,30 +374,86 @@ rules:
 - DOMAIN-SUFFIX,windowsupdate.com,DIRECT
 - DOMAIN-SUFFIX,update.microsoft.com,DIRECT
 - DOMAIN,download.microsoft.com,DIRECT
-- DOMAIN,login.live.com,DIRECT
-- DOMAIN,login.microsoftonline.com,DIRECT
 - RULE-SET,东方财富直连,DIRECT
 - RULE-SET,Adobe服务,Adobe
 - RULE-SET,基础广告,广告拦截
-- DOMAIN-SUFFIX,gemini.google.com,GeminiClaude
-- DOMAIN-SUFFIX,gemini.google,GeminiClaude
-- DOMAIN-SUFFIX,gemini.gstatic.com,GeminiClaude
-- DOMAIN-SUFFIX,bard.google.com,GeminiClaude
-- DOMAIN-SUFFIX,aistudio.google.com,GeminiClaude
-- DOMAIN-SUFFIX,makersuite.google.com,GeminiClaude
-- DOMAIN-SUFFIX,generativelanguage.googleapis.com,GeminiClaude
-- DOMAIN-SUFFIX,geminiweb-pa.googleapis.com,GeminiClaude
-- DOMAIN-SUFFIX,geminicodeassist.googleapis.com,GeminiClaude
-- DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,GeminiClaude
-- DOMAIN,geminiweb-pa.clients.google.com,GeminiClaude
-- DOMAIN,geminiweb-pa.clients6.google.com,GeminiClaude
-- DOMAIN,alkalimakersuite-pa.clients6.google.com,GeminiClaude
-- DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,GeminiClaude
-- DOMAIN-SUFFIX,claude.ai,GeminiClaude
-- DOMAIN-SUFFIX,anthropic.com,GeminiClaude
-- DOMAIN-SUFFIX,claude.com,GeminiClaude
-- DOMAIN-SUFFIX,claudeusercontent.com,GeminiClaude
-- RULE-SET,海外AI,海外AI
+- DOMAIN-SUFFIX,gemini.google.com,AI组
+- DOMAIN-SUFFIX,gemini.google,AI组
+- DOMAIN-SUFFIX,gemini.gstatic.com,AI组
+- DOMAIN-SUFFIX,bard.google.com,AI组
+- DOMAIN-SUFFIX,aistudio.google.com,AI组
+- DOMAIN-SUFFIX,makersuite.google.com,AI组
+- DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI组
+- DOMAIN-SUFFIX,geminiweb-pa.googleapis.com,AI组
+- DOMAIN-SUFFIX,geminicodeassist.googleapis.com,AI组
+- DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,AI组
+- DOMAIN,geminiweb-pa.clients.google.com,AI组
+- DOMAIN,geminiweb-pa.clients6.google.com,AI组
+- DOMAIN,alkalimakersuite-pa.clients6.google.com,AI组
+- DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,AI组
+- DOMAIN-SUFFIX,claude.ai,AI组
+- DOMAIN-SUFFIX,anthropic.com,AI组
+- DOMAIN-SUFFIX,claude.com,AI组
+- DOMAIN-SUFFIX,claudeusercontent.com,AI组
+# Shared authentication and anti-abuse endpoints. Use exact hosts where possible.
+- DOMAIN,google.com,AI组
+- DOMAIN,www.google.com,AI组
+- DOMAIN,github.com,AI组
+- DOMAIN,www.github.com,AI组
+- DOMAIN,x.com,AI组
+- DOMAIN,www.x.com,AI组
+- DOMAIN,api.x.com,AI组
+- DOMAIN,accounts.google.com,AI组
+- DOMAIN,login.live.com,AI组
+- DOMAIN,login.microsoftonline.com,AI组
+- DOMAIN,appleid.apple.com,AI组
+- DOMAIN,account.apple.com,AI组
+- DOMAIN,appleid.cdn-apple.com,AI组
+- DOMAIN,challenges.cloudflare.com,AI组
+- DOMAIN-SUFFIX,hcaptcha.com,AI组
+# OpenAI network recommendations for ChatGPT web, desktop and mobile.
+- DOMAIN,cdn.openaimerge.com,AI组
+- DOMAIN,cdn.workos.com,AI组
+- DOMAIN,forwarder.workos.com,AI组
+- DOMAIN,frontend-apps-multi-region.workos.com,AI组
+- DOMAIN,images.workoscdn.com,AI组
+- DOMAIN,setup.workos.com,AI组
+- DOMAIN,workos.imgix.net,AI组
+- DOMAIN,humb.apple.com,AI组
+- DOMAIN,js.stripe.com,AI组
+- DOMAIN,o207216.ingest.sentry.io,AI组
+- DOMAIN,o33249.ingest.sentry.io,AI组
+- DOMAIN,rum.browser-intake-datadoghq.com,AI组
+- DOMAIN-SUFFIX,ct.sendgrid.net,AI组
+- DOMAIN-SUFFIX,intercom.io,AI组
+- DOMAIN-SUFFIX,intercomcdn.com,AI组
+- DOMAIN-SUFFIX,oaistatsig.com,AI组
+# GitHub Copilot authentication, completions and streaming endpoints.
+- DOMAIN,api.github.com,AI组
+- DOMAIN,github.githubassets.com,AI组
+- DOMAIN,avatars.githubusercontent.com,AI组
+- DOMAIN,collector.github.com,AI组
+- DOMAIN,default.exp-tas.com,AI组
+- DOMAIN,origin-tracker.githubusercontent.com,AI组
+- DOMAIN,copilot-proxy.githubusercontent.com,AI组
+- DOMAIN,copilot-telemetry.githubusercontent.com,AI组
+- DOMAIN,production-copilot-host-centralus.webpubsub.azure.com,AI组
+- DOMAIN,production-copilot-host-centralus-02.webpubsub.azure.com,AI组
+- DOMAIN-SUFFIX,githubcopilot.com,AI组
+# AI services and connectors independently identified in this project.
+- DOMAIN,cp4.cloudflare.com,AI组
+- DOMAIN,guzzoni.apple.com,AI组
+- DOMAIN-SUFFIX,smoot.apple.com,AI组
+- DOMAIN,firefly.adobe.com,AI组
+- DOMAIN,firefly.adobe.io,AI组
+- DOMAIN,pre-signed-firefly-prod.s3-accelerate.amazonaws.com,AI组
+- DOMAIN,mcp.sentinelx.app,AI组
+- DOMAIN,mcp.desktopcommander.app,AI组
+- DOMAIN,telemetry.desktopcommander.app,AI组
+- DOMAIN-SUFFIX,grammarly.com,AI组
+- DOMAIN-SUFFIX,grammarly.io,AI组
+- RULE-SET,海外AI,AI组
+- RULE-SET,OpenAI语音,AI组,no-resolve
 - RULE-SET,TikTok,TikTok
 - RULE-SET,Instagram,TikTok
 - RULE-SET,Twitter,TikTok
@@ -429,11 +463,6 @@ rules:
 - RULE-SET,Apple服务,Apple
 - RULE-SET,GitHub,总代理
 - RULE-SET,Microsoft服务,Microsoft
-- DOMAIN-SUFFIX,grammarly.com,总代理
-- DOMAIN-SUFFIX,grammarly.io,总代理
-- DOMAIN,mcp.sentinelx.app,总代理
-- DOMAIN,mcp.desktopcommander.app,总代理
-- DOMAIN,telemetry.desktopcommander.app,总代理
 - RULE-SET,国内服务,DIRECT
 - RULE-SET,海外社交,TikTok
 - RULE-SET,通用代理,总代理

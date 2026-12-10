@@ -1,50 +1,30 @@
-# 海外 AI 分流覆盖
+# AI 分流与设备核对
 
-2026-10-29起，两端的 `海外AI` 直接使用社区维护的完整分类：MetaCubeX 的 `category-ai-!cn` 与 Sukka 的 `Source/non_ip/ai.conf`，只做兼容格式转换和去重。当前两份来源分别213条、55条，合并为231条；原 [rules/openai.yaml](../rules/openai.yaml) 地址保持不变。来源、提交、许可和逐文件哈希见 [community-sources.json](../research/community-sources.json)。
+ROUTE-20261210.2 将两端识别到的 AI 连接直接交给同一个自动测速组。Stash 显示为 `AI组`，Clash 显示为 `Jimmy · AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
 
-海外AI 默认 AI组。Gemini 和 Claude 的专用分流使用 GeminiClaude，两组原生测速容差均为 200 ms。AI 分流无需 MITM。Clash 组名带 Jimmy · 前缀。
+机场候选按八个全名精确匹配：美国 C、美国 B、美国 D、美国 A、美国 E、新加坡 B、日本 B、新加坡 A。容差 350 ms。若机场删光或改名，配置的空池后备为 REJECT。Mihomo 支持 `empty-fallback`，Stash 保留显式 REJECT 成员。手机空池行为须在 Stash 原生环境确认。
 
-当前手机验收按[原生故障恢复与日志指南](ROUTING.md#iphone-service-health)操作。以下保留 11 月 8 日的 DNS 排查依据；当时的成员及容差已由当前设置替代。
+## 发布配置引用的来源
 
-Gemini 与 Claude 的主站、验证门户和第一方资源使用同一自动测速组。路由及域名解析见[网页版配置](ROUTING.md#claude-web)。
+| 内容 | 来源和更新方式 |
+| --- | --- |
+| 海外 AI、国内 AI、Apple 智能 | 两端每 24 小时尝试直接刷新 MetaCubeX 三份完整分类。[海外 AI](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/category-ai-!cn.yaml) · [国内 AI](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/category-ai-cn.yaml) · [Apple 智能](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/apple-intelligence.yaml) |
+| AI 补充 | 每日云端转换 Sukka 已维护的域名规则。Google 的共享验证路径由主机级规则覆盖。[上游清单](https://github.com/SukkaW/Surge/blob/master/Source/non_ip/ai.conf) |
+| ChatGPT 语音 | 每日检查 OpenAI 官方地址，生成精确公网 IP 规则，处理纯 IP 连接。来源格式、地址范围或变化量超出规则时停止该次发布。[官方地址](https://openai.com/chatgpt-voice.json) |
+| 登录、验证、连接器及共享主机 | 主配置补上已核对的专用与共享主机，例如 Google、微软和 Apple 登录，WorkOS、hCaptcha、Cloudflare 验证、Copilot、Firefly、Grammarly 与本项目使用的连接器。[ChatGPT](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps) · [Claude](https://code.claude.com/docs/en/network-config) · [GitHub Copilot](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference) · [Apple](https://support.apple.com/en-us/101555) |
 
-## Stash AI DNS 与地区报错（2026-11-08）
+局域网例外保留优先。接下来先匹配 AI，再检查系统直连、广告、社交平台、国内分类与最终兜底。远程 AI 规则集尚未取到时，随本版主配置分发的域名和语音 IP 快照继续分流。更新规则集可获取新增条目，清除过期的内联后备需要刷新主配置。直订域名源的离线快照在维护者复核后更新。[快照与更新分工](../research/subscription-plan.json)
 
-`ROUTE-20261108.1 / AI-DNS-20261108.1` 使用 Stash iOS 3.6+ 的原生 DNS 功能。维护源为 [stash_ai_guard.py](../tools/stash_ai_guard.py)，由整合入口生成器调用；Clash生成时明确移除这层Stash专用配置，Clash入口维持原内容。
+域名规则对同一主机上的全部路径生效。Google AI 搜索与普通搜索共用 `google.com`、`www.google.com`，Copilot 与普通 GitHub 使用 GitHub 主站，X 上的 Grok 与普通 X 使用 X 主站。这些已确认的共享主机均进 AI组。普通业务使用相同登录、支付、验证或 Apple 定位入口时也会共用该出口。[Google AI 搜索](https://support.google.com/websearch/answer/16011537) · [X 上的 Grok](https://help.x.com/en/using-x/about-grok)
 
-- ChatGPT的 `chatgpt.com`、`openai.com`、`oaistatic.com`、`oaiusercontent.com` 及子域名有本地路由保护，位于原系统/LAN例外之后、广告与国内总分类之前；即使远程AI规则集未加载，也不会因该缺失落入国内IP直连。其他AI服务仍使用完整上游分类。
-- 上述四类域名及两份AI集合的**本地真实DNS解析**指定Cloudflare/Google的IP地址DoH，启用 `follow-rule`，对应两个解析器IP在规则首部固定走 `海外AI`。不与国内DNS并发争抢结果，不为AI增加国内回退。`海外AI` 仍须选代理出口；人为选择DIRECT、其他覆写或直连模式可以改变结果。
-- 普通域名保留阿里/腾讯DoH；为两个DNS主机增加固定DIRECT路由。bootstrap和代理节点域名使用独立的、直接连接的国内IP地址DoH，避免“连接代理需要DNS、DNS又需要代理”的循环。国内解析商仍会看到这些bootstrap/节点及普通域名查询，不能把此方案称作全设备零DNS泄露。通过代理按域名建连时，最终解析仍可能由节点侧完成。
-- 当时通过通用延迟判断健康，不能验证 ChatGPT 地区、登录或出口信誉；现在的服务入口检查也不验证账号或模型回复。节点名称也不是出口所在地的证明。
+<a id="stash-ai-dns-与地区报错2026-11-08"></a>
 
-依据：[Stash内置DNS](https://stash.wiki/features/dns-server)、[Stash策略组](https://stash.wiki/proxy-protocols/proxy-groups)。本地生成、路由模型和回归通过不等同于iPhone原生DNS或ChatGPT实测通过。
+## 加密 DNS 与实际出口
 
-手机更新后需这样验收：
+两端为 AI 域名分类及明确主机配置 1.1.1.1、8.8.8.8 的加密 DNS，通过 AI组发起。机场节点自己的域名单独解析，避免连接代理时循环依赖。Stash iOS 3.6+ 使用 `follow-rule`，Clash 绑定具名代理组。语音 IP 规则使用 `no-resolve`。[Stash DNS](https://stash.wiki/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
-1. 刷新**原主配置**，确认版本标记；规则集刷新不能取得DNS、内联规则等结构变化。检查个人覆写是否覆盖 `dns` 或核心规则，并保持规则模式。
-2. 先将 `海外AI` 选到 `手动节点`，再在手动节点中选一条美国节点。关闭ChatGPT后重启Stash连接、再打开App；固定节点用于把自动切换与规则问题分开。不要清除私人订阅、证书或账号数据。
-3. 在Stash连接记录中核对实际 `chatgpt.com` / `auth.openai.com` / `ws.chatgpt.com` 等请求命中 `海外AI`；如产生本地DoH连接，`1.1.1.1:443` / `8.8.8.8:443` 也应走该组。记录时间、规则、最终节点、错误文字即可，不导出聊天、令牌或完整日志。
-4. 同一固定节点分别在Wi-Fi/蜂窝复测，再换另一条固定节点对照。固定某节点持续报地区限制、换节点消失，才支持该出口问题；切回 `AI组` 后复现时记录当时最终节点。普通DNS检测网站出现国内解析商不能单独证明ChatGPT请求直连。
+1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261210.2**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
+2. 等候规则集更新，重新打开 AI 应用并新建连接。旧的长连接可能继续使用原出口。
+3. 在连接记录看业务域名、命中策略与最终节点。例如 ChatGPT 的 `ws.chatgpt.com`、Claude 的 `api.anthropic.com`、Gemini 的 `generativelanguage.googleapis.com` 应当收敛到同一 AI组。若发现香港或直连，先停止该账号会话，再核对规则模式、主配置版本、私人覆写和机场出口。
 
-如果仍报地区限制，不能仅靠公共域名规则确认根因或保证修复；还需上述手机实际出口与请求命中证据。无手机日志时，不将间歇性报错直接归因于DNS泄露，也不把服务端地区判断当作规则已能控制的条件。
-
-## 覆盖与边界
-
-覆盖由上游分类决定，包括ChatGPT、Claude、Gemini、Copilot、Perplexity、Grok、Cursor等服务及上游收录的依赖。本项目不再手工选择25类服务或逐条维护域名；旧 [ai-sources.json](../research/ai-sources.json) 明确标为历史资料，退出当前生成链。
-
-`!cn` 是上游分类名，不等于厂商国籍证明；其中可能包含中国厂商面向海外的服务。共享依赖 `host.livekit.cloud` 本轮按上游分类进入AI组，因此其他使用相同主机的业务也可能走AI出口。此处遵循完整维护集，不再本地挑选排除项。
-
-Sukka源中的一条Gemini跳转 `URL-REGEX` 需要URL层语义，不能等价转换成两端通用域名规则；转换器显式记录该条未采用，保留其余完整域名规则。新增未知规则类型会使维护停止。没有增加Google全域MITM。
-
-AI在普通Microsoft、GitHub及通用海外分类之前。`api.github.com` 按当前AI上游走海外AI，普通GitHub走总代理；`google.com` 由通用海外集走总代理，`microsoft.com` 仍走Microsoft。原系统通知、更新与特定登录直连例外保持更高优先级。
-
-## 更新与检查
-
-GitHub每日北京时间12:17计划检查6份必要转换，平台可能延迟；可直接使用的分类由客户端直订上游。验证通过且有实际变化才提交并推送，电脑旧维护任务已退役。客户端 `海外AI` 规则集每24小时尝试下载；新增provider或顺序变化仍需刷新主配置，见 [更新教程](UPDATES.md)。
-
-```sh
-python tools/community_rules.py
-python tools/build_ads.py
-```
-
-以上验证来源哈希、完整集合合并与生成一致性；不访问真实AI账号。出现地区限制或登录循环时，核对实际选中节点和连接记录中的命中策略。反馈域名、策略与错误文字即可，不发送聊天、Cookie、令牌或完整请求URL。手机逐服务登录及解锁效果仍待验收。
+公开清单无法预知厂商新增的域名、定制企业网关或客户端自行绕过代理的流量。机场也可能依目标服务改变实际出口。名称白名单可限制选线，无法锁定机场此后提供的出口 IP、服务商地区判断或账号风控结果。
