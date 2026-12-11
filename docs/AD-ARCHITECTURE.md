@@ -159,7 +159,7 @@ AD-20261020.5补充：微博增加api/mapi的weibo.cn与weibo.com精确主机，
 | 项目 | 实际值 |
 |---|---|
 | app_modules | 40 |
-| public_main_rules | 1,369 |
+| public_main_rules | 1,357 |
 | basic_ad_payload | 38 |
 | expanded_ad_payload | 38,066 |
 | app_domain_rules | 19 |
@@ -733,7 +733,7 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `c9a32c614426bf354f679c0b906de707f88ea6439a6c3d7c8a86544bbe6c023c` |
+| [config/stash.yaml](../config/stash.yaml) | `d38a37f409fdec307225f13feb120c0cf2e929da7b371a86d101e523f054ce27` |
 | [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `ac5475c1d5a75ee09ccf9d81924a7406d72a5ecba556bf485ca1738b4da0ee2d` |
 | [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `cc01d52f0309bc11fa3a2aa5c5053438a46dbbea9d1f300e6f70e209430fff22` |
 | [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `5b94572903251ccbd62ac5eec8f7c6017aa2a209b138166c39617ec001c6c302` |

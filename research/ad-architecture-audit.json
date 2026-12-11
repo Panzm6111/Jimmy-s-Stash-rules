@@ -5,7 +5,7 @@
   "before_repair_commit": "936fe457b0362d0dc439d769e9fa7faa29d56b5b",
   "counts": {
     "app_modules": 40,
-    "public_main_rules": 1369,
+    "public_main_rules": 1357,
     "basic_ad_payload": 38,
     "expanded_ad_payload": 38066,
     "app_domain_rules": 19,
@@ -21,7 +21,7 @@
     "optional_probe_js": 1
   },
   "input_sha256": {
-    "config/stash.yaml": "c9a32c614426bf354f679c0b906de707f88ea6439a6c3d7c8a86544bbe6c023c",
+    "config/stash.yaml": "d38a37f409fdec307225f13feb120c0cf2e929da7b371a86d101e523f054ce27",
     "templates/stash-main.yaml": "dcf813dcfa62754c2bc1429ff3c1aab6367ae5402cb774e3f8b728fe116ff26b",
     "templates/stash-core.stoverride": "ac5475c1d5a75ee09ccf9d81924a7406d72a5ecba556bf485ca1738b4da0ee2d",
     "rules/ads-basic.yaml": "a75eb10f7c9a52e950b3fb69cd4a45fbf4f59183df13c03a95255ac8db2c7db7",
@@ -116,7 +116,7 @@
   "documentation": {
     "path": "docs/AD-ARCHITECTURE.md",
     "bytes": 158637,
-    "sha256": "b2c96aa30eef76a44fc7ad478310e9eb7bc618b0d58f95584ed0b8d65f482ee4",
+    "sha256": "00d3e5b67fcdf45dbefec6c818c00d7ff89bd71af5775ff5200b50b124eb0782",
     "source_scripts_embedded": 13
   },
   "native_stash_tested": false,
