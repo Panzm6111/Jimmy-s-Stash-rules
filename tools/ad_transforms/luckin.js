@@ -6,5 +6,8 @@
  */
 // Maintained transformation fragment; runtime and diagnostics are generated.
 if (!successful(obj, [0, '0', 200, '200']) || obj.status !== 'SUCCESS') return false;
-for (const key of Object.keys(obj)) if (key !== 'status') delete obj[key];
+// Preserve metadata, coupons and any future non-ad content on this endpoint.
+if (!record(obj.data) || !Array.isArray(obj.data.ads) || !obj.data.ads.length) return false;
+delete obj.data.ads;
+if (!Object.keys(obj.data).length) delete obj.data;
 return true;

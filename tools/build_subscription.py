@@ -4,15 +4,15 @@ import argparse
 import json
 from pathlib import Path
 import yaml
-from config_helpers import flatten, dump, script_references
+from config_helpers import flatten, dump, script_references, config_stamp
 from validate import ROOT, RAW, load, merged, merge_model, route, validate_structure
 from scan_secrets import inspect
 
 from service_health import STASH_ROUTING_VERSION
+from build_ad_scripts import VERSION
 
 OUTPUT = 'config/stash.yaml'
 URL = RAW + OUTPUT
-VERSION = 'AD-20261020.5'
 PROTECTED = 'RULE-SET,东方财富直连,DIRECT'
 ADOBE = 'RULE-SET,Adobe服务,Adobe'
 MOBILE_ADS = '手机广告补充'
@@ -105,9 +105,9 @@ def remote_integrated():
     config['rule-providers'][MOBILE_ADS] = {
         'type':'http','behavior':'classical','url':RAW+'rules/vendor/mobile-ads-awa.yaml','interval':86400}
     config['rules'].insert(-1, f'RULE-SET,{MOBILE_ADS},广告拦截')
-    from provider_sources import apply
+    from provider_sources import apply, protect_domestic
     from stash_ai_guard import apply as guard_ai
-    return guard_ai(apply(config))
+    return guard_ai(apply(protect_domestic(config)))
 
 
 def render():
@@ -126,14 +126,14 @@ def render():
             '# Safari打开https://example.com/jimmy-stash-check可手动开始15分钟排查；默认不记录。\n'
             '# 新增example.com精确MITM仅供自检；自检成功不代表App开屏已去除。\n'
             '# 脚本URL带公开版本参数以区分旧缓存，首次加载仍需联网。\n'
-            '# 请在客户端启用本远程配置的自动更新；规则内容/机场/JS按24小时尝试刷新。\n'
+            '# 机场每 6 小时、规则和脚本每 24 小时尝试刷新。主配置需启用自动更新。\n'
             '# 策略组、匹配顺序、HTTP主机或handler结构的变化仍由主配置刷新取得。\n'
             '# 不需另加App或expanded覆写；停用已额外添加的广告覆写，保留私人订阅/白名单。\n'
             '# 当前需求统一为整合入口，不再要求逐App开关；原模块保留作维护来源与旧安装兼容。\n'
             '# 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md\n'
             '# 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认最优速组，旧设备可能保留手选。\n'
             '# 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。\n'
-            + dump(config))
+            + config_stamp(config) + dump(config))
 
 def verify(text):
     assert text.splitlines()[0] == '#SUBSCRIBED ' + URL
@@ -154,7 +154,7 @@ def verify(text):
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400
-    assert len(config['proxy-groups']) == 22
+    assert len(config['proxy-groups']) == 25
     assert config['proxy-providers']['机场']['url'] == 'https://example.invalid/REPLACE_ON_DEVICE'
     # Compare the complete module model with the optimized published layout.
     # Both reference the current AI sources, including the China AI category.

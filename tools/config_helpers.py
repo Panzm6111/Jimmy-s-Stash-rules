@@ -3,15 +3,23 @@
 This module does not build a second Stash installation or legacy ZIP package.
 """
 import copy
+import hashlib
+import json
 import yaml
 from validate import ROOT, RAW, RULE_KINDS, load, local_public_path
 from build_ad_scripts import VERSION as SCRIPT_VERSION
+from curated_pools import AI_REGIONS
 
 class ConfigDumper(yaml.SafeDumper): pass
 
+def config_stamp(config):
+    """Stable across line endings and key ordering. Sequence order is significant."""
+    raw = json.dumps(config, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+    return '# JIMMY-CONFIG ' + hashlib.sha256(raw.encode('utf-8')).hexdigest()[:16] + '\n'
+
 def pool_tolerance_ms(name):
     """Use the shared, unprefixed pool name for both subscription formats."""
-    return 350 if name == 'AI组' else 50
+    return 350 if name in AI_REGIONS else 50
 
 def dump(data):
     return yaml.dump(data, Dumper=ConfigDumper, allow_unicode=True, sort_keys=False, width=120)

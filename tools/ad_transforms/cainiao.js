@@ -6,5 +6,6 @@
  */
 // Maintained transformation fragment; runtime and diagnostics are generated.
 if (!successful(obj) || !mtopSuccess(obj) || !obj.data || !Array.isArray(obj.data.result)) return false;
-obj.data.result = obj.data.result.filter(item => !(item && item.materialContentMapper && item.materialContentMapper.adItemDetail));
+obj.data.result = obj.data.result.filter(item => !(record(item) && record(item.materialContentMapper)
+  && identifiedAd(item.materialContentMapper.adItemDetail)));
 return true;

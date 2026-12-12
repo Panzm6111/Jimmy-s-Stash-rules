@@ -47,6 +47,7 @@ def self_check_rendered():
     'non-json':'正文不是JSON',
     'parse-error':'JSON解析失败',
     'unsupported-schema':'响应结构未支持',
+    'unsafe-json':'数字可能改写或字段重复，已原样放行',
     'unchanged':'已识别，无需修改',
     'changed':'实际产生修改',
     'exception':'脚本执行异常'

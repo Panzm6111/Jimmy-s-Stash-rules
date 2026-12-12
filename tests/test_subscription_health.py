@@ -1,6 +1,7 @@
 """Fault injection for monitoring, domestic/TikTok conflict and comment exclusions."""
 import copy,json,sys,tempfile,unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 import yaml
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
@@ -10,6 +11,39 @@ import validate as v
 
 
 class HealthChecks(unittest.TestCase):
+    def test_unavailable_source_cannot_pass_via_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            part=dict(name='fixture',url='https://raw.githubusercontent.com/fixture/rules/main/a.yaml',
+                      behavior='classical',snapshot='snapshot.yaml')
+            def unavailable(_):
+                raise TimeoutError()
+            with patch.object(h,'direct_parts',return_value=[part]), \
+                    patch.object(a,'audit_profiles',return_value={'ok':True,'passed':5}) as audit, \
+                    patch.object(h,'os',SimpleNamespace(environ={})):
+                report=h.run(root,unavailable)
+            audit.assert_called_once_with(root)
+            self.assertFalse(report['ok'])
+            self.assertFalse(report['app_routes']['ok'])
+            self.assertTrue(report['offline_diagnostic']['ok'])
+            self.assertEqual(json.loads((root/'.local/direct-source-check.json').read_text()),[])
+
+    def test_native_sources_require_a_complete_healthy_set(self):
+        from validate_direct_native import live_sources
+        good=[dict(url=x['url'],health='ok',status=200) for x in h.direct_parts()]
+        self.assertEqual(len(live_sources(good)),len(good))
+        for wrong in (good[1:],good+good[:1],good[1:]+[dict(good[0],health='review_required')]):
+            with self.assertRaises(ValueError):
+                live_sources(wrong)
+
+    def test_config_stamp_tracks_rule_order_and_published_content(self):
+        from config_helpers import config_stamp
+        self.assertEqual(config_stamp({'a':1,'b':2}),config_stamp({'b':2,'a':1}))
+        self.assertNotEqual(config_stamp({'rules':['a','b']}),config_stamp({'rules':['b','a']}))
+        for path in (ROOT/'config').glob('*.yaml'):
+            raw=path.read_text('utf-8')
+            self.assertIn(config_stamp(yaml.safe_load(raw)),raw)
+
     def test_health_run_reports_overlap_drift_after_loading_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -20,8 +54,10 @@ class HealthChecks(unittest.TestCase):
             overlap = {'ok':False, 'actual':[], 'expected':['DOMAIN-SUFFIX,example.invalid,TikTok']}
             routes = {'ok':False, 'profiles':[{'profile':'Stash', 'tiktok_douyin_overlap':overlap,
                                               'ai_sources':{'ok':True,'destinations':1,'failures':[]}}]}
+            # Restoring all of os.environ via patch.dict drops empty Git
+            # configuration values from child processes on Windows.
             with patch.object(h,'direct_parts',return_value=[part]), patch.object(a,'audit_profiles',return_value=routes), \
-                    patch.dict(h.os.environ, {'GITHUB_STEP_SUMMARY':''}):
+                    patch.object(h,'os',SimpleNamespace(environ={})):
                 report = h.run(root, lambda _:payload)
             self.assertEqual(report['sources'][0]['health'], 'ok')
             self.assertFalse(report['ok'])
@@ -51,6 +87,53 @@ class HealthChecks(unittest.TestCase):
     def test_complete_app_route_and_comment_samples(self):
         report=a.audit_profiles()
         self.assertTrue(report['ok'],[x for p in report['profiles'] for x in p['results'] if not x['ok']])
+        for profile in report['profiles']:
+            guard = profile['domestic_protection']
+            self.assertTrue(guard['ok'], guard['failures'])
+            self.assertGreaterEqual(guard['checks'], 16)
+
+    def test_domestic_protection_survives_cold_cache_and_does_not_broaden(self):
+        sensitive = ('push2.eastmoney.com', 'mobappconfig.securities.eastmoney.com',
+                     'm.1234567.com.cn', 'bdstatic.eastmoney.com', 'jywg.18.cn',
+                     'emcharts.dftzj.com', 'marketing.dfcfs.com', 'api.bilibili.com',
+                     'edith.xiaohongshu.com', 'www.douyin.com', 'api.weixin.qq.com',
+                     'open.weixin.qq.com', 'mobilegw.alipay.com', 'ebsnew.boc.cn')
+        for filename, prefix in [('stash', ''), ('clash-verge-auto', 'Jimmy · ')]:
+            cfg = v.load('config/' + filename + '.yaml')
+            sets = {name: [] for name in cfg['rule-providers']}
+            sets['基础广告'] = ['DOMAIN,' + host for host in sensitive]
+            sets['通用代理'] = sets['基础广告'][:]
+            for host in sensitive:
+                self.assertEqual(a.decision(cfg, sets, host)[:2], ('DIRECT', 'inline'), host)
+            for host in ('eastmoney.com.example.invalid', 'not18.cn', 'other.dftzj.com',
+                         'other.dfcfs.com', 'other.weixin.qq.com', 'other.alipay.com',
+                         'test.mobilegw.alipay.com', 'new.example.cn'):
+                self.assertEqual(a.decision(cfg, sets, host)[0], prefix + '未匹配流量', host)
+            self.assertEqual(a.decision(cfg, sets, 'aweme.snssdk.com')[0], prefix + 'TikTok')
+            self.assertEqual(a.decision(cfg, sets, 'login.live.com')[0], prefix + 'AI组')
+            # Explicit ad-only rules still take priority over domestic fallbacks.
+            sets['TikTok广告'] = ['DOMAIN,ads.eastmoney.com']
+            self.assertEqual(a.decision(cfg, sets, 'ads.eastmoney.com')[0], prefix + '广告拦截')
+            if not prefix:
+                sets['App广告域名'] = ['DOMAIN,ad123.eastmoney.com']
+                self.assertEqual(a.decision(cfg, sets, 'ad123.eastmoney.com')[0], '广告拦截')
+
+    def test_withdrawal_and_unintended_decryption_are_detectable_despite_direct_route(self):
+        cfg = v.load('config/stash.yaml')
+        sets = v.provider_rules(cfg)
+        sets['东方财富直连'].remove('DOMAIN-SUFFIX,eastmoney.com')
+        cfg['http']['mitm'].append('push2.eastmoney.com')
+        self.assertEqual(a.decision(cfg, sets, 'push2.eastmoney.com')[0], 'DIRECT')
+        report = a.audit_domestic_protection(cfg, sets)
+        self.assertFalse(report['ok'])
+        self.assertEqual({x['error'] for x in report['failures']},
+                         {'upstream coverage withdrawn', 'unexpected MITM'})
+        case = dict(app='东方财富', surface='quotes', url='https://push2.eastmoney.com/',
+                    policy='DIRECT', stash_mitm=False, unmodified_http=True)
+        result = a.audit(cfg, sets, [case])[0]
+        self.assertTrue(result['mitm'])
+        self.assertFalse(result['http_handlers'])
+        self.assertFalse(result['ok'])
 
     def test_guard_detects_domestic_capture_and_overbroad_comment_rewrite(self):
         config=v.load('config/stash.yaml');sets=v.provider_rules(config)

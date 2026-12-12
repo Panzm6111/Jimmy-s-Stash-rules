@@ -7,7 +7,7 @@
  */
 // Maintained transformation fragment; runtime and diagnostics are generated.
 if (!successful(obj) || obj.code !== 0 || !record(obj.data)) return false;
-if (/\/splash\//.test(url)) {
+if (/\/splash\//.test(url.split('?',1)[0])) {
   if (!Object.prototype.hasOwnProperty.call(obj.data,'show')) return false;
   delete obj.data.show; return true;
 }

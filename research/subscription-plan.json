@@ -1,6 +1,36 @@
 {
   "schema": 1,
-  "policy": "Direct compatible whole upstream lists; preserve policy targets and order; cloud converts only unsupported syntax. Snapshots are offline validation references, not runtime URLs.",
+  "policy": "Direct compatible whole upstream lists; preserve policy targets and order; cloud converts only unsupported syntax. Reviewed snapshots also supply the inline AI and critical domestic fallback rules.",
+  "domestic_protection": {
+    "scope": "Keep the reviewed Eastmoney snapshot and only these exact hosts for other domestic services ahead of generic ads. Do not promote entire domestic, Tencent, app or CDN lists. Normal upstream subscriptions still refresh independently.",
+    "evidence": [
+      "PROGRESS.md (2026-12-10 Eastmoney routing checks)",
+      "tests/fixtures/app-routes.json",
+      "tools/validate.py (protected payment and banking hosts)",
+      "https://developer.cloud.tencent.com.cn/article/2138933"
+    ],
+    "exact_hosts": {
+      "国内服务": [
+        "emcharts.dftzj.com",
+        "marketing.dfcfs.com",
+        "quote.10jqka.com.cn",
+        "wallet.95516.com",
+        "mobilegw.alipay.com",
+        "www.alipay.com",
+        "ms.jr.jd.com",
+        "ccbj.ccb.com.cn",
+        "ebsnew.boc.cn",
+        "www.cmbchina.com",
+        "www.icbc.com.cn",
+        "api.bilibili.com",
+        "api.weibo.cn",
+        "api.m.jd.com"
+      ],
+      "腾讯服务直连": ["api.weixin.qq.com", "open.weixin.qq.com", "mp.weixin.qq.com"],
+      "小红书直连": ["edith.xiaohongshu.com", "sns-img-qc.xhscdn.com"],
+      "抖音直连": ["www.douyin.com", "api.amemv.com"]
+    }
+  },
   "providers": {
     "YouTube": [
       {

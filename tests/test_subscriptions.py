@@ -33,7 +33,7 @@ class Subscriptions(unittest.TestCase):
         groups={g['name']:g for g in config['proxy-groups']}
         for name in ['美国','日本','台湾']:
             self.assertEqual(groups[name]['proxies'],['REJECT'])
-        self.assertEqual(groups['AI组']['type'],'url-test')
+        self.assertEqual(groups['AI组']['type'],'fallback')
         self.assertFalse(config['ipv6'])
 
     def test_ai_network_and_dns_share_one_restricted_group(self):
@@ -45,15 +45,26 @@ class Subscriptions(unittest.TestCase):
             target = prefix + 'AI组'
             groups = {group['name']: group for group in config['proxy-groups']}
             self.assertTrue({prefix+'海外AI', prefix+'GeminiClaude'}.isdisjoint(groups))
-            pool = groups[target]
-            self.assertEqual(pool['filter'], name_filter(members))
-            self.assertEqual(pool['use'], ['机场'])
-            self.assertFalse(pool.get('include-all', False))
+            pivot = groups[target]
+            self.assertEqual(pivot['type'], 'fallback')
+            self.assertFalse(pivot.get('hidden'))
+            self.assertEqual(pivot['proxies'], [prefix+'AI · '+r for r in ('美国','新加坡','日本')])
+            self.assertFalse(set(pivot) & {'use', 'include-all', 'filter', 'tolerance'})
+            self.assertEqual(pivot['url'], 'https://chatgpt.com/')
             if prefix:
-                self.assertEqual(pool['empty-fallback'], 'REJECT')
-                self.assertFalse(pool.get('proxies'))
-            else:
-                self.assertEqual(pool['proxies'], ['REJECT'])
+                self.assertEqual(pivot['expected-status'], 200)
+            for child in pivot['proxies']:
+                pool = groups[child]
+                region = child.split(' · ')[-1]
+                self.assertEqual(pool['filter'], name_filter(n for n in members if n.startswith(region+' ')))
+                self.assertEqual(pool['use'], ['机场'])
+                self.assertTrue(pool.get('hidden'))
+                self.assertFalse(pool.get('include-all', False))
+                if prefix:
+                    self.assertEqual(pool['empty-fallback'], 'REJECT')
+                    self.assertFalse(pool.get('proxies'))
+                else:
+                    self.assertEqual(pool['proxies'], ['REJECT'])
             resolvers = [url + '#' + target for url in AI_RESOLVERS] if prefix else list(AI_RESOLVERS)
             policy = config['dns']['nameserver-policy']
             for rule in config['rules']:
@@ -82,16 +93,16 @@ class Subscriptions(unittest.TestCase):
                     self.assertIn(expected, inline, msg=f'{filename}: cold-start miss {entry}')
 
     def test_both_published_profiles_use_the_same_pool_tolerances(self):
-        from curated_pools import MEMBERS, MANUAL_DEFAULT
-        expected = dict.fromkeys(('自动节点','美国','日本','香港','台湾','新加坡','其他地区',*MEMBERS,MANUAL_DEFAULT), 50)
-        expected['AI组'] = 350
+        from curated_pools import LEAF_MEMBERS, AI_REGIONS, MANUAL_DEFAULT
+        expected = dict.fromkeys(('自动节点','美国','日本','香港','台湾','新加坡','其他地区',*LEAF_MEMBERS,MANUAL_DEFAULT), 50)
+        expected.update(dict.fromkeys(AI_REGIONS,350))
         for path, prefix in [('config/stash.yaml',''), ('config/clash-verge-auto.yaml','Jimmy · ')]:
             with self.subTest(path=path):
                 groups = v.load(path)['proxy-groups']
                 self.assertEqual({g['name']:g['tolerance'] for g in groups if g['type']=='url-test'},
                                  {prefix + name: ms for name,ms in expected.items()})
                 for group in groups:
-                    if group['name'].removeprefix(prefix) in {*MEMBERS, MANUAL_DEFAULT}:
+                    if group['name'].removeprefix(prefix) in {*LEAF_MEMBERS, MANUAL_DEFAULT, 'AI组'}:
                         self.assertEqual(group['interval'], 60 if prefix else 3)
 
 
@@ -103,7 +114,7 @@ class Subscriptions(unittest.TestCase):
                     continue
                 with self.subTest(profile=filename, group=name):
                     exposes_nodes = bool(group.get('use') or group.get('include-all'))
-                    self.assertEqual(exposes_nodes, name in {prefix+'总代理', prefix+'手动节点', prefix+'AI组', prefix+'TikTok'})
+                    self.assertEqual(exposes_nodes, name in {prefix+'总代理', prefix+'手动节点', prefix+'TikTok'})
                     self.assertTrue(set(group.get('proxies', [])) <= set(groups) | {'DIRECT','REJECT'})
             pool = groups[prefix+'TikTok']
             self.assertEqual(pool['type'], 'url-test')
@@ -115,7 +126,7 @@ class Subscriptions(unittest.TestCase):
         for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','Jimmy · ')]:
             config=v.load('config/'+filename)
             groups={g['name']:g for g in config['proxy-groups']}
-            self.assertEqual(groups[prefix+'AI组']['type'],'url-test')
+            self.assertEqual(groups[prefix+'AI组']['type'],'fallback')
             for name in ('GPT 服务优选','TikTok 服务检测组','ai','AI最速组','Claude','Gemini','GeminiClaude','海外AI'):
                 self.assertNotIn(prefix+name,groups)
             self.assertNotIn('cron',config)
@@ -211,21 +222,25 @@ class Subscriptions(unittest.TestCase):
             cfg = v.load('config/' + filename)
             target = prefix + 'AI组'
             groups = {g['name']: g for g in cfg['proxy-groups']}
-            self.assertEqual(groups[target]['type'], 'url-test')
+            self.assertEqual(groups[target]['type'], 'fallback')
             sets = {name: [] for name in cfg['rule-providers']}
             for host in ('claude.ai', 'portal.anthropic.com', 's-cdn.anthropic.com',
                          'assets-proxy.anthropic.com', 'claude.com', 'files.claudeusercontent.com',
                          'gemini.google.com', 'aistudio.google.com', 'geminiweb-pa.clients.google.com',
-                         'accounts.google.com', 'login.microsoftonline.com', 'login.live.com', 'chatgpt.com'):
+                         'accounts.google.com', 'oauth2.googleapis.com', 'login.microsoftonline.com',
+                         'login.live.com', 'chatgpt.com'):
                 self.assertEqual(decision(cfg, sets, host)[:2], (target, 'inline'))
             for host in ('claude.ai.example.org', 'notanthropic.com', 'accounts.google.com.example.org',
-                         'cdn.jsdelivr.net', 'auth.chatgpt.com.example.org'):
+                         'cdn.jsdelivr.net', 'auth.chatgpt.com.example.org', 'oauth2.googleapis.com.example.org',
+                         'googleapis.com', 'www.googleapis.com', 'sub.oauth2.googleapis.com'):
                 self.assertNotEqual(decision(cfg, sets, host)[0], target)
             for name in ('基础广告', '系统直连例外', '通用代理'):
                 sets[name] = ['DOMAIN,advertisement.claude.ai']
             self.assertEqual(decision(cfg, sets, 'advertisement.claude.ai')[0], target)
             policy = cfg['dns']['nameserver-policy']
-            keys = {'+.' + host for host in domains}
+            keys = {'+.' + host for host in domains} | {'accounts.google.com', 'oauth2.googleapis.com'}
+            self.assertNotIn('+.oauth2.googleapis.com', policy)
+            self.assertNotIn('+.googleapis.com', policy)
             if prefix:
                 self.assertEqual(cfg['dns']['proxy-server-nameserver'], cfg['dns']['nameserver'])
             expected = [r + '#' + target for r in AI_RESOLVERS] if prefix else list(AI_RESOLVERS)

@@ -83,7 +83,22 @@ def run(root=ROOT,fetcher=fetch):
         try:receipt['app_routes']=audit_profiles(root,usable)
         except Exception as error:receipt['app_routes']={'ok':False,'status':'error','error_type':type(error).__name__}
         receipt['ok'] &= receipt['app_routes']['ok']
-    else:receipt['app_routes']={'ok':False,'status':'not_run_incomplete_sources'}
+        if (root/'config/stash.yaml').exists():
+            from route_delta import audit_changes
+            try:
+                receipt['route_delta']=audit_changes(root,usable)
+            except Exception as error:
+                receipt['route_delta']={'error_type':type(error).__name__}
+                receipt['ok']=False
+    else:
+        receipt['app_routes']={'ok':False,'status':'not_run_incomplete_sources'}
+        # Preserve the live failure. A second, strictly offline diagnostic is
+        # useful for telling a broken local rule order from a network outage.
+        from app_route_audit import audit_profiles
+        try:receipt['offline_diagnostic']=audit_profiles(root)
+        except Exception as error:receipt['offline_diagnostic']={'ok':False,'error_type':type(error).__name__}
+    receipt['profiles_sha256']={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
+                                for p in (root/'config').glob('*.yaml')}
     (local/'direct-source-health.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     summary=['## Public subscription health',f'Checked at (UTC): {checked}',
              f'Result: {"PASS" if receipt["ok"] else "FAIL - review required"}',
@@ -91,11 +106,24 @@ def run(root=ROOT,fetcher=fetch):
              'No private subscriptions or device connectivity were tested.',
              '', '| Source | Health | Rules |', '|---|---|---|']
     summary += [f'| {x["name"]} | {x["health"]} | {x.get("rules","unknown")} |' for x in results]
+    for name,digest in receipt['profiles_sha256'].items():
+        summary.append(f'- {name} SHA-256 {digest}')
+    for delta in receipt.get('route_delta',{}).get('profiles',[]):
+        summary.append(f'- {delta["profile"]} changed domain policies {delta["changed"]} / {delta["domains"]}. '
+                       'Compared with the reviewed snapshot, excluding GeoIP and client selections. See JSON for details.')
+    if 'offline_diagnostic' in receipt:
+        summary.append(f'Live audit incomplete. Offline diagnostic only, passed {receipt["offline_diagnostic"].get("passed",0)} checks.')
     summary += ['',f'App routing checks: {receipt["app_routes"].get("passed",0)} passed; '
                 f'{receipt["app_routes"].get("failed",0)} failed.',
                 'Direct client downloads are not gated by this monitor.',
                 'Unchanged is healthy after a successful check. No-run is not success.']
     for profile in receipt['app_routes'].get('profiles', []):
+        domestic=profile.get('domestic_protection')
+        if domestic:
+            summary.append(f'{profile["profile"]} domestic checks with one source missing '
+                           f'{domestic["checks"]}, failures {len(domestic["failures"])}.')
+            for failure in domestic['failures'][:10]:
+                summary.append(f'- {json.dumps(failure, ensure_ascii=False)}')
         ai = profile['ai_sources']
         summary.append(f'{profile["profile"]}: checked {ai["destinations"]} classified AI destinations, '
                        f'{len(ai["failures"])} errors.')

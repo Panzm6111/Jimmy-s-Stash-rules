@@ -27,10 +27,11 @@ HERE = ROOT/'.local/clash-merge-native-check'
 HERE.mkdir(parents=True, exist_ok=True)
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 from build_clash import base_profile,global_merge
+from curated_pools import AI_REGIONS, MANUAL_DEFAULT
 overlay = global_merge(base_profile())
 checks = []
 state = {'rules_version': 1, 'airport_version': 1, 'requests': 0, 'proxy_connects': 0}
-colliding_names = {'台湾', '美国', '日本', 'TikTok', 'ai'}
+colliding_names = {'台湾', '美国', '日本', 'TikTok', 'AI组'}
 def group_name(name): return 'Jimmy · '+name
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -183,12 +184,12 @@ try:
             time.sleep(.25)
         check(len(provider_states) == len(overlay['rule-providers']), 'all remote rule providers loaded')
         check(state['proxy_connects'] >= len(provider_states), 'rule HTTP downloads passed through selected test proxy')
-        check(set(groups[group_name('手动节点')]['all']) == {'US-inline-fixture','HK-inline-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'inline and provider nodes included; quota marker excluded')
-        check(set(groups[group_name('ai')]['all']) == {'REJECT'}, 'no curated names in fixture: reject fallback')
-        check(groups[group_name('总代理')]['now'] == group_name('自动节点'), 'new master group starts with automatic nodes')
-        check(group_name('ai') in groups[group_name('海外AI')]['all'], 'AI exposes curated ai choice')
+        check(set(groups[group_name('手动节点')]['all']) == {group_name(MANUAL_DEFAULT),'US-inline-fixture','HK-inline-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'inline and provider nodes included; quota marker excluded')
+        check(all(groups[group_name(r)]['all']==['REJECT'] for r in AI_REGIONS), 'absent curated regional names reject')
+        check(groups[group_name('总代理')]['now'] == group_name('最优速组'), 'master group starts with the curated speed pool')
+        check(groups[group_name('AI组')]['all']==[group_name(r) for r in AI_REGIONS], 'AI exposes only ordered regions')
         check(groups[group_name('其他地区')]['all'] == ['REJECT'], 'empty region falls back to rejection')
-        check(all(groups[n]['type'] == 'Http' and groups[group_name(n)]['type'] in {'Selector','URLTest'} for n in colliding_names), 'airport nodes and namespaced custom groups coexist')
+        check(all(groups[n]['type'] == 'Http' and groups[group_name(n)]['type'] in {'Selector','URLTest','Fallback'} for n in colliding_names), 'airport nodes and namespaced custom groups coexist')
         state['rules_version'] = 2
         first = next(iter(overlay['rule-providers']))
         api('/providers/rules/'+urllib.parse.quote(first,safe=''), 'PUT')
@@ -197,7 +198,7 @@ try:
         prepare()
         api('/configs', 'PUT', {'path':str(config_path)})
         groups = api('/proxies')['proxies']
-        check(set(groups[group_name('手动节点')]['all']) == {'US-inline-fixture','US-new-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'airport URL refresh plus reload incorporates added and removed nodes')
+        check(set(groups[group_name('手动节点')]['all']) == {group_name(MANUAL_DEFAULT),'US-inline-fixture','US-new-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'airport URL refresh plus reload incorporates added and removed nodes')
         check('old-airport-group' not in groups, 'airport strategy groups replaced')
 finally:
     if process is not None and process.poll() is None:

@@ -1,6 +1,7 @@
 """Current native probe endpoints. Legacy device cron overlays are retired."""
-CLASH_ROUTING_VERSION = 'ROUTE-20261210.2'
-STASH_ROUTING_VERSION = 'ROUTE-20261210.2'
-ENDPOINTS = {'AI组': 'https://chatgpt.com/'}
+from curated_pools import AI_REGIONS
+
+CLASH_ROUTING_VERSION = STASH_ROUTING_VERSION = 'ROUTE-20261212.1'
+ENDPOINTS = dict.fromkeys(('AI组', *AI_REGIONS), 'https://chatgpt.com/')
 # Kept as an empty compatibility export for the local snapshot composer.
 MANAGED = {}

@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import yaml
 from validate import ROOT, provider_rules, matches
-from provider_sources import tiktok_douyin_overlap
+from provider_sources import domestic_fallbacks, tiktok_douyin_overlap
 
 
 def decision(config,sets,host,address=""):
@@ -23,6 +23,9 @@ def decision(config,sets,host,address=""):
 
 
 def audit(config,sets,cases,prefix=''):
+    # A DIRECT route says nothing about Stash decrypting the host or rewriting
+    # a particular path. Keep the two checks separate, including in receipts.
+    mitm = set(config.get('http', {}).get('mitm', []))
     results=[]
     for case in cases:
         host=urlsplit(case['url']).hostname
@@ -34,10 +37,49 @@ def audit(config,sets,cases,prefix=''):
                 if re.search(item.rsplit(' - ',1)[0],case['url']):handlers.append('rewrite')
             for item in config.get('http',{}).get('script',[]):
                 if re.search(item['match'],case['url']):handlers.append(item['name'])
+        expected_mitm = case.get('stash_mitm') if 'http' in config else False
+        mitm_ok = expected_mitm is None or (host in mitm) == expected_mitm
         results.append(dict(app=case['app'],surface=case['surface'],host=host,expected=expected,
                             actual=policy,provider=provider,matched_rule=matched,
-                            http_handlers=handlers,ok=policy==expected and not handlers))
+                            mitm=host in mitm,expected_mitm=expected_mitm,
+                            http_handlers=handlers,ok=policy==expected and not handlers and mitm_ok))
     return results
+
+
+def audit_domestic_protection(config, sets):
+    """Detect withdrawn upstream coverage even when the inline copy still wins."""
+    failures = []
+    checks = 0
+    rules = config['rules']
+    low = rules.index('RULE-SET,东方财富直连,DIRECT')
+    high = next(i for i, r in enumerate(rules) if r.startswith('RULE-SET,基础广告,'))
+    inline = set(rules[low + 1:high])
+    # Only these explicit HTTP modules currently overlap protected app hosts.
+    # Banking, login and payment hosts must never inherit their MITM scope.
+    app_mitm = {'api.m.jd.com', 'api.weibo.cn', 'mp.weixin.qq.com', 'edith.xiaohongshu.com'}
+    mitm = set(config.get('http', {}).get('mitm', [])) - app_mitm
+    for source, entries in domestic_fallbacks().items():
+        live = set(sets[source])
+        absent = {**sets, source: []}
+        for entry in entries:
+            kind, value = entry.split(',')
+            labels = value.split('.')
+            covered = entry in live or (kind == 'DOMAIN' and any(
+                'DOMAIN-SUFFIX,' + '.'.join(labels[i:]) in live for i in range(len(labels))))
+            if not covered:
+                failures.append(dict(source=source, rule=entry, error='upstream coverage withdrawn'))
+            if entry + ',DIRECT' not in inline:
+                failures.append(dict(source=source, rule=entry, error='missing or misplaced inline rule'))
+            if any(matches(entry, host) for host in mitm):
+                failures.append(dict(source=source, rule=entry, error='unexpected MITM'))
+            hosts = [value, 'fixture.' + value] if kind == 'DOMAIN-SUFFIX' else [value]
+            for host in hosts:
+                checks += 1
+                policy, provider, _ = decision(config, absent, host)
+                if policy != 'DIRECT':
+                    failures.append(dict(source=source, host=host, error='single source missing',
+                                         actual=policy, provider=provider))
+    return dict(ok=not failures, checks=checks, failures=failures)
 
 
 def audit_ai_sources(config, sets, prefix):
@@ -93,9 +135,11 @@ def audit_profiles(root=ROOT,live_sources=None):
         overlap=tiktok_douyin_overlap(sets['TikTok'],sets['抖音直连']+sets['抖音补充'])
         expected=[rule+','+prefix+'TikTok' for rule in overlap]
         profiles.append({'profile':filename,'results':results,'ai_sources':audit_ai_sources(config,sets,prefix),
+                         'domestic_protection':audit_domestic_protection(config,sets),
                          'tiktok_douyin_overlap':{'ok':actual==expected,'expected':expected,'actual':actual}})
     flat=[x for profile in profiles for x in profile['results']]
-    return {'ok':all(x['ok'] for x in flat) and all(p['tiktok_douyin_overlap']['ok'] and p['ai_sources']['ok'] for p in profiles),
+    return {'ok':all(x['ok'] for x in flat) and all(p['tiktok_douyin_overlap']['ok'] and p['ai_sources']['ok']
+                                                   and p['domestic_protection']['ok'] for p in profiles),
             'passed':sum(x['ok'] for x in flat),
             'failed':sum(not x['ok'] for x in flat),'profiles':profiles,
             'boundary':'Public host/path samples; no app login, comment loading, posting, IP display or iPhone acceptance.'}

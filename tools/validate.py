@@ -388,7 +388,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_other_and_all_nodes_do_not_hide_connection_candidates(self):
         fixtures = json.loads((ROOT / 'tests/fixtures/regions.json').read_text())
-        self.assertEqual(len(self.groups), 22)
+        self.assertEqual(len(self.groups), 25)
         other = self.groups['其他地区']
         all_nodes = self.groups['自动节点']
         self.assertEqual(other['type'], 'url-test')
@@ -492,8 +492,8 @@ class ProjectChecks(unittest.TestCase):
 
     def test_automatic_pools_probe_and_fail_closed_references(self):
         # Structural evidence only; Stash owns latency selection and failed-probe handling.
-        from curated_pools import MANUAL_DEFAULT, MEMBERS
-        curated = {*MEMBERS, MANUAL_DEFAULT}
+        from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, AI_REGIONS
+        curated = {*LEAF_MEMBERS, MANUAL_DEFAULT}
         pools = {'自动节点', '美国', '日本', '香港', '新加坡', '台湾', '其他地区', *curated}
         self.assertEqual({g['name'] for g in self.groups.values() if g['type'] == 'url-test'}, pools)
         for name in pools:
@@ -510,7 +510,8 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(self.groups['Apple']['proxies'][0], 'DIRECT')
         self.assertEqual(self.groups['Microsoft']['proxies'][0], 'DIRECT')
         self.assertEqual(self.groups['总代理']['proxies'][0], '最优速组')
-        self.assertEqual(self.groups['AI组']['type'],'url-test')
+        self.assertEqual(self.groups['AI组']['type'],'fallback')
+        self.assertEqual(self.groups['AI组']['proxies'],list(AI_REGIONS))
         self.assertEqual(self.groups['AI组']['interval'],3)
 
     def test_independent_software_choices(self):
@@ -651,7 +652,7 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(route(config,'api.github.com'),'AI组')
 
     def test_curated_pools_and_choices(self):
-        from curated_pools import MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, name_filter
+        from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, name_filter
         defaults = {'总代理':'最优速组', '手动节点':MANUAL_DEFAULT,
                     'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组',
                     'Apple':'DIRECT', 'Microsoft':'DIRECT', 'Adobe':'DIRECT',
@@ -661,7 +662,7 @@ class ProjectChecks(unittest.TestCase):
             groups = {g['name']: g for g in config['proxy-groups']}
             self.assertTrue({'AI最速组','GeminiClaude','海外AI','Gemini','Claude','日本+美国'}.isdisjoint(groups))
             self.assertFalse(any(name.startswith('AI稳备 · ') for name in groups))
-            for name, members in {**MEMBERS, MANUAL_DEFAULT:(MANUAL_NODE,)}.items():
+            for name, members in {**LEAF_MEMBERS, MANUAL_DEFAULT:(MANUAL_NODE,)}.items():
                 pool = groups[name]
                 self.assertEqual(pool['type'], 'url-test')
                 self.assertEqual(pool['filter'], name_filter(members))

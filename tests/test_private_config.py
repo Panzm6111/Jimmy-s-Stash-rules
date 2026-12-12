@@ -188,7 +188,11 @@ class PrivateConfigChecks(unittest.TestCase):
             source['proxies'].append(node)
         config, _ = compose(source)
         groups = {g['name']: g for g in config['proxy-groups']}
-        self.assertEqual(groups['AI组']['proxies'], ['美国 D', '新加坡 A', 'REJECT'])
+        self.assertEqual(groups['AI组']['type'], 'fallback')
+        self.assertEqual(groups['AI组']['proxies'], ['AI · 美国', 'AI · 新加坡'])
+        self.assertEqual(groups['AI · 美国']['proxies'], ['美国 D', 'REJECT'])
+        self.assertEqual(groups['AI · 新加坡']['proxies'], ['新加坡 A', 'REJECT'])
+        self.assertEqual(groups['AI · 日本']['proxies'], ['REJECT'])
         self.assertEqual(groups['手动默认 · HKG A']['proxies'], ['HKG A', 'REJECT'])
         self.assertNotIn('GeminiClaude', groups)
         self.assertEqual(groups['最优速组']['proxies'], ['HKG I', 'REJECT'])

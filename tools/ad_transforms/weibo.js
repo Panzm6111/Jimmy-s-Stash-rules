@@ -6,34 +6,36 @@
  */
 // Maintained transformation fragment; runtime and diagnostics are generated.
 if (!successful(obj)) return false;
+const endpoint = url.split('?',1)[0];
 // fmz200 weibo_ads.js page/flowpage/comments branches, narrowed to explicit
 // advertising markers. Do not delete all banners, non-forward rows or tabs.
 function marked(value) {
-  return record(value) ? Object.keys(value).length > 0 :
-    typeof value === 'string' ? value.length > 0 :
-    value === true || typeof value === 'number' && value > 0;
+  return [true, 1, '1', 'true', 'ad', '广告'].includes(value);
 }
-if (/\/2\/page\/?(?:\?|$)/.test(url)) {
+function promoted(value) {
+  return marked(value) || (record(value) && marked(value.ad));
+}
+if (/\/2\/page\/?$/.test(endpoint)) {
   if (!Array.isArray(obj.cards) || !record(obj.cards[0]) || !Array.isArray(obj.cards[0].card_group)) return false;
-  obj.cards[0].card_group = obj.cards[0].card_group.filter(v => !(record(v) && marked(v.promotion)));
+  obj.cards[0].card_group = obj.cards[0].card_group.filter(v => !(record(v) && promoted(v.promotion)));
   return true;
 }
-if (/\/2\/flowpage\/?(?:\?|$)/.test(url)) {
+if (/\/2\/flowpage\/?$/.test(endpoint)) {
   if (!Array.isArray(obj.items)) return false;
   let supported = obj.items.length === 0;
   for (const item of obj.items) if (record(item) && Array.isArray(item.items)) {
     supported = true;
     item.items = item.items.filter(v => !(record(v) && record(v.data) &&
-      (marked(v.data.promotion) || typeof v.data.itemid === 'string' && /(?:^|[|;&,\s])c_type:51(?:$|[|;&,\s])/.test(v.data.itemid))));
+      (promoted(v.data.promotion) || typeof v.data.itemid === 'string' && /(?:^|[|;&,\s])c_type:51(?:$|[|;&,\s])/.test(v.data.itemid))));
   }
   return supported;
 }
-if (/\/comments\/mix_comments\/?(?:\?|$)/.test(url)) {
+if (/\/comments\/mix_comments\/?$/.test(endpoint)) {
   if (!Array.isArray(obj.datas)) return false;
   obj.datas = obj.datas.filter(v => !(record(v) && v.adType === '广告'));
   return true;
 }
-if (/\/statuses\/container_detail_(?:comment|mix)\/?(?:\?|$)/.test(url)) {
+if (/\/statuses\/container_detail_(?:comment|mix)\/?$/.test(endpoint)) {
   if (!Array.isArray(obj.items)) return false;
   obj.items = obj.items.filter(v => !(record(v) && marked(v.commentAdType)));
   return true;
@@ -43,5 +45,5 @@ if (!Array.isArray(obj.items)) return false;
 // lists. Keep recommendations, navigation, profile and comment semantics.
 const ad = item => record(item) && record(item.data) && (item.data.mblogtypename === '广告' || item.data.ad_state === 1 || item.data.is_ad === 1);
 obj.items = obj.items.filter(item => !ad(item));
-if (/\/searchall\/?(?:\?|$)/.test(url)) for (const item of obj.items) if (record(item) && Array.isArray(item.items)) item.items = item.items.filter(v => !ad(v));
+if (/\/searchall\/?$/.test(endpoint)) for (const item of obj.items) if (record(item) && Array.isArray(item.items)) item.items = item.items.filter(v => !ad(v));
 return true;

@@ -4,17 +4,19 @@ import argparse
 import json
 from pathlib import Path
 import yaml
-from build_ad_scripts import VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = 'https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/'
+# Describes the reviewed module declarations. Runtime revisions are managed
+# independently in build_ad_scripts and the public subscription URLs.
+CATALOG_VERSION = 'AD-20261020.5'
 
 def rendered(catalog):
     result = {}
     for item in catalog['modules']:
         source = catalog['sources'][item['source']]
         config = {'name': item['app'] + '广告专项（维护源）',
-                  'desc': VERSION + '；' + item['scope'] + '。已纳入整合入口，无需单独导入；需设备验收。'}
+                  'desc': CATALOG_VERSION + '；' + item['scope'] + '。已纳入整合入口，无需单独导入；需设备验收。'}
         if item['domains']:
             config['rules'] = ['DOMAIN,' + host + ',广告拦截' for host in item['domains']]
         http = {}

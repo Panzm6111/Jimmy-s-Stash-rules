@@ -5,11 +5,20 @@ import yaml
 from provider_sources import ROOT
 from validate import local_public_path
 from build_clash import base_profile
+from verify_subscriptions import direct_parts
+
+def live_sources(verified,root=ROOT):
+    fetched={x['url']:x for x in verified}
+    expected={x['url'] for x in direct_parts(root)}
+    if set(fetched)!=expected or len(verified)!=len(expected) or any(
+            i.get('health')!='ok' or i.get('status')!=200 for i in verified):
+        raise ValueError('Missing, duplicate or unhealthy direct sources. Run verify_subscriptions first.')
+    return fetched
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--mihomo',type=Path,required=True);parser.add_argument('--country-mmdb',type=Path,required=True);args=parser.parse_args()
     verified=json.loads((ROOT/'.local/direct-source-check.json').read_text())
-    fetched={x['url']:x for x in verified};bodies={};results=[]
+    fetched=live_sources(verified);bodies={};results=[]
     class Fixture(http.server.BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def do_GET(self):
@@ -27,12 +36,17 @@ def main():
             with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
             config.update({'external-controller':f'127.0.0.1:{port}','mixed-port':0,'dns':{'enable':False},'tun':{'enable':False},'log-level':'warning'})
             config['proxy-providers']={'机场':{'type':'inline','payload':[{'name':'US-fixture','type':'socks5','server':'127.0.0.1','port':9}]}}
-            expected={}
+            expected={};origins={}
             for index,(name,provider) in enumerate(config['rule-providers'].items()):
                 url=provider['url'];item=fetched.get(url)
                 if item:
-                    body=(ROOT/item['cached_file']).read_bytes();assert hashlib.sha256(body).hexdigest()==item['sha256']
-                else:body=(ROOT/local_public_path(url)).read_bytes()
+                    body=(ROOT/item['cached_file']).read_bytes()
+                    if hashlib.sha256(body).hexdigest()!=item['sha256']:raise ValueError('source bytes changed')
+                    origins[name]='verified-direct'
+                elif url.startswith('https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/'):
+                    body=(ROOT/local_public_path(url)).read_bytes()
+                    origins[name]='repository'
+                else:raise ValueError('Undeclared rule provider')
                 path=f'/rules/{index}';bodies[path]=body;expected[name]=len(yaml.safe_load(body)['payload'])
                 provider.update(url=f'http://127.0.0.1:{server.server_port}{path}',path=f'./rules/{index}.yaml',proxy='DIRECT')
             for group in config['proxy-groups']:
@@ -50,7 +64,7 @@ def main():
                         except (OSError,ValueError,KeyError):pass
                         if process.poll() is not None or time.monotonic()>deadline:raise AssertionError('Real source native load failed; inspect ignored core log')
                         time.sleep(.2)
-                    results.append({'configuration':source,'providers':len(providers),'counts':expected,'source_bytes_verified':True,'current_client_modified':False})
+                    results.append({'configuration':source,'providers':len(providers),'counts':expected,'origins':origins,'direct_source_bytes_verified':True,'current_client_modified':False})
             finally:
                 if process and process.poll() is None:process.terminate();process.wait(timeout=10)
     finally:server.shutdown();server.server_close()

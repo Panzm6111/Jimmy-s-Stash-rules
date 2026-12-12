@@ -24,7 +24,7 @@ function execute(moduleName, url, body, method = 'GET', status = 200, logCapture
   assert.equal(calls, 1);
   for (const values of logs) {
     assert.equal(values.length, 1);
-    assert.match(values[0], /^\[JimmyAds\]\[[a-z0-9-]+\]\[AD-20261020\.5\] [a-z-]+$/);
+    assert.match(values[0], /^\[JimmyAds\]\[[a-z0-9-]+\]\[AD-20261212\.1\] [a-z-]+$/);
   }
   if (logCapture) logCapture.push(...logs.map(values=>values[0]));
   return output;
@@ -198,14 +198,14 @@ test('淘宝/小红书诊断：固定状态区分处理、空广告、未知结�
   for(const [name,url,body,empty] of cases) {
     const logs=[];
     const out=execute(name,url+'?token=EXAMPLE_NOT_A_SECRET',{...body,private:'TEST_BODY_NEVER_LOG'},'GET','200',logs);
-    assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261020.5] changed`]);
+    assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261212.1] changed`]);
     logs.length=0;
     assert.deepEqual(execute(name,url,out.body,'GET',200,logs),{});
-    assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261020.5] unchanged`]);
+    assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261212.1] unchanged`]);
     for(const [payload,status,expected] of [[empty,200,'unchanged'],[{unknown:'TEST_SCHEMA_NEVER_LOG'},200,'unsupported-schema'],['TEST_PARSE_EXCEPTION_NEVER_LOG',200,'non-json'],[body,503,'http-error']]) {
       logs.length=0;
       assert.deepEqual(execute(name,url,payload,'GET',status,logs),{});
-      assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261020.5] ${expected}`]);
+      assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261212.1] ${expected}`]);
     }
   }
 });
@@ -217,14 +217,14 @@ test('三模块诊断：未知路径不记录，URL/请求头/响应头/响应�
     assert.doesNotMatch(logs.join('\n'),/TEST_|EXAMPLE_NOT_A_SECRET|https:|Cookie|token|account/);
     logs.length=0;
     execute(name,'https://unrelated.example/login?token=EXAMPLE_NOT_A_SECRET',body,'GET',200,logs);
-    assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261020.5] url-unmatched`]);
+    assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261212.1] url-unmatched`]);
   }
 });
 test('三模块诊断：日志设施异常不影响完成一次，也不猜测完整HTTP状态行', () => {
   for(const [name,url,body] of [['taobao',tb,taobaoPayload()],['xiaohongshu',xhs,{code:0,data:{ads_groups:[{id:'ad'}]}}],['weibo','https://api.weibo.cn/2/searchall',{items:[{data:{is_ad:1}}]}]]) {
     const logs=[];
     assert.deepEqual(execute(name,url,body,'GET','HTTP/1.1 200 OK',logs),{});
-    assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261020.5] http-error`]);
+    assert.deepEqual(logs,[`[JimmyAds][${name}][AD-20261212.1] http-error`]);
     for(const logger of [undefined,{log:()=>{throw new Error('TEST_LOG_EXCEPTION_NEVER_LOG');}}]) {
       let calls=0,output;
       vm.runInNewContext(fs.readFileSync(path.join(root,'scripts/ads',name+'.js'),'utf8'),{
@@ -295,4 +295,97 @@ test('新增响应：保留平台原生失败状态和未知schema',()=>{
   assert.deepEqual(execute('meituan',added[3].url,{code:0,data:{startpicture:{ad:{newSchema:1},other:'keep'}}}),{});
   assert.deepEqual(execute('luckin',added[4].url,{status:'FAIL',message:'expired'}),{});
   assert.deepEqual(execute('wechat-articles',added[5].url,{...added[5].body,base_resp:{ret:-1}}),{});
+});
+
+test('全部响应脚本遇到裸长整数时原样放行，避免改写未删除的业务内容',()=>{
+  const fixtures=[
+    ...added,
+    {name:'bilibili',url:bili+'splash/list',body:{code:0,data:{show:[1]}}},
+    {name:'tieba',url:tieba,body:{error_code:0,data:{ad:[1]}}},
+    {name:'taobao',url:tb,body:taobaoPayload()},
+    {name:'xiaohongshu',url:xhs,body:{code:0,data:{ads_groups:[{id:'ad'}]}}},
+    {name:'weibo',url:'https://api.weibo.cn/2/statuses/container_detail_comment',body:{items:[{commentAdType:1}]}}
+  ];
+  assert.equal(new Set(fixtures.map(f=>f.name)).size,11);
+  for (const {name,url,body} of fixtures) {
+    assert.equal(typeof execute(name,url,body).body,'string',name);
+    // Construct raw JSON text. Serializing a JS number first would hide the original precision.
+    const raw=JSON.stringify(body).slice(0,-1)+',"page":{"cursor":1234567890123456789}}';
+    const logs=[];
+    assert.deepEqual(execute(name,url,raw,'GET',200,logs),{},name);
+    assert.equal(logs.length,1);
+    assert.match(logs[0],/ unsafe-json$/);
+    assert.doesNotMatch(logs[0],/cursor|123456789/);
+  }
+});
+
+test('评论 ID、分页值、高精度小数和重复字段不能在删广告时失真',()=>{
+  const url='https://api.weibo.cn/2/statuses/container_detail_comment';
+  for (const token of ['1234567890123456789','-9007199254740992','9007199254740992',
+      '0.1234567890123456789','1.00','1e400','1e-400','-0']) {
+    const raw='{"items":[{"id":'+token+'},{"commentAdType":"ad"}],"next":'+token+'}';
+    assert.deepEqual(execute('weibo',url,raw),{});
+  }
+  for(const duplicate of ['"id":1,"id":2','"id":1,"\\u0069d":2']) {
+    const raw='{"items":[{'+duplicate+'},{"commentAdType":"ad"}]}';
+    assert.deepEqual(execute('weibo',url,raw),{});
+  }
+  const keep={id:'1234567890123456789',text:'引号 " 与反斜杠 \\ : 1234567890123456789',
+    nested:[1.25,null,-12,Number.MAX_SAFE_INTEGER]};
+  const raw=JSON.stringify({items:[keep,{commentAdType:'ad'}],next:keep.id});
+  const out=execute('weibo',url,raw);
+  assert.deepEqual(JSON.parse(out.body),{items:[keep],next:keep.id});
+  assert.deepEqual(execute('weibo',url,out.body),{});
+});
+
+test('微博评论保留否定、未知及空标记，并保留正常行顺序与分页',()=>{
+  const markers=[0,'0',false,'false','',null,[],{},'unknown',2,{unknown:1}];
+  const keep=markers.map((commentAdType,id)=>({id,commentAdType}));
+  for(const type of ['comment','mix']){
+    const url='https://api.weibo.cn/2/statuses/container_detail_'+type;
+    const input={items:[{commentAdType:1},...keep,{commentAdType:'ad'}],cursor:'next',page:2};
+    const result=JSON.parse(execute('weibo',url,input).body);
+    assert.deepEqual(result,{items:keep,cursor:'next',page:2});
+  }
+  const cards=markers.map((promotion,id)=>({id,promotion}));
+  const input={cards:[{card_group:[...cards,{promotion:{ad:1}}]}]};
+  assert.deepEqual(JSON.parse(execute('weibo','https://api.weibo.cn/2/page',input).body).cards[0].card_group,cards);
+});
+
+test('存在广告字段不等于整行可删除，空值、未知结构和业务字段保留',()=>{
+  const keep=[null,{},'0','false',{id:0},{ad_id:'0'},{id:'false'},{id:' '},{unknown:1}];
+  const notes=keep.map((ads_info,id)=>({id,ads_info}));
+  const feed={code:0,data:[{ads_info:{ad_id:1}},...notes]};
+  const url='https://edith.xiaohongshu.com/api/sns/v6/homefeed';
+  assert.deepEqual(JSON.parse(execute('xiaohongshu',url,feed).body).data,notes);
+  const parcels=keep.map((adItemDetail,id)=>({id,materialContentMapper:{adItemDetail}}));
+  const data={result:[...parcels,{materialContentMapper:{adItemDetail:{id:'ad'}}}]};
+  assert.deepEqual(JSON.parse(execute('cainiao',added[1].url,{data}).body).data.result,parcels);
+  const other={status:'SUCCESS',code:200,data:{coupon:'keep'},points:40};
+  const ad={...other,data:{...other.data,ads:[1]}};
+  assert.deepEqual(JSON.parse(execute('luckin',added[4].url,ad).body),other);
+  assert.deepEqual(execute('luckin',added[4].url,other),{});
+  assert.deepEqual(execute('tieba',tieba,{error_code:0,data:{ad:[1],news:'keep'}}),{});
+});
+
+test('部分响应和失败标记不会触发脚本修改',()=>{
+  for(const status of [204,205,206,'206']) {
+    assert.deepEqual(execute('bilibili',bili+'splash/list',{code:0,data:{show:[1]}},'GET',status),{});
+  }
+  for(const success of [false,0,'false','0','unknown']){
+    assert.deepEqual(execute('weibo','https://api.weibo.cn/2/searchall',{success,items:[{data:{is_ad:1}}]}),{});
+  }
+});
+
+test('分支只按 URL 路径选择，忽略查询字符串中的其他广告路径',()=>{
+  const cards=[{card_group:[{promotion:{ad:1}}]}];
+  const url='https://api.weibo.cn/2/statuses/container_detail_comment?from=/2/page';
+  const wbOut=execute('weibo',url,{cards,items:[{commentAdType:1},{id:2}]});
+  assert.deepEqual(JSON.parse(wbOut.body),{cards,items:[{id:2}]});
+  const biliOut=execute('bilibili',bili+'feed/index?from=/splash/list',
+    {code:0,data:{show:'keep',items:[{card_type:'cm_v2',card_goto:'ad_av'}]}});
+  assert.deepEqual(JSON.parse(biliOut.body).data,{show:'keep',items:[]});
+  const body={code:0,data:{splash:'keep',ads_groups:[{id:'ad'}]}};
+  const xhsOut=execute('xiaohongshu',xhs+'?from=/system_service/config',body);
+  assert.equal(JSON.parse(xhsOut.body).data.splash,'keep');
 });

@@ -1,134 +1,245 @@
-"""Isolated Mihomo status/tolerance/manual-pin checks using synthetic HTTP proxies."""
-import argparse,copy,http.server,json,socket,subprocess,tempfile,threading,time,urllib.parse,urllib.request
+"""Check the shipped AI regional policy against local HTTP proxies, without TUN."""
+import argparse
+import copy
+import http.server
+import json
 from pathlib import Path
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+import urllib.parse
+import urllib.request
+
 import yaml
-ROOT=Path(__file__).resolve().parents[1]
+from curated_pools import AI, AI_REGIONS, CLASH_CHECK_INTERVAL
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = 'Jimmy · AI组'
+REGIONS = ['Jimmy · ' + name for name in AI_REGIONS]
+PROBE = 'http://probe.example.invalid/ai'
+GENERIC = 'http://probe.example.invalid/generic'
+PROVIDER = '/providers/proxies/' + urllib.parse.quote('机场', safe='')
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        return sock.getsockname()[1]
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--mihomo',type=Path,required=True);args=parser.parse_args()
-    runtime=Path(tempfile.mkdtemp(prefix='selection-',dir=ROOT/'.local'))
-    # Keep initial fastest away from index zero; v1.19.32 has a separate
-    # first-member tolerance boundary, recorded below rather than hidden.
-    state={'新加坡 A':[204,.01],'台湾 E':[200,.43],'台湾 D':[200,.60]}
-    tiktok={name:[200,.25] for name in (*state,'日本 A')}
-    tiktok['日本 A']=[200,.002]
-    servers=[];checks=[]
-    def check(ok,label):
-        if not ok:raise AssertionError(label)
-        checks.append(label)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--mihomo', type=Path, required=True)
+    args = parser.parse_args()
+    (ROOT / '.local').mkdir(exist_ok=True)
+    runtime = Path(tempfile.mkdtemp(prefix='selection-', dir=ROOT / '.local'))
+    cfg = yaml.safe_load((ROOT / 'config/clash-verge-auto.yaml').read_bytes())
+    declarations = {g['name']: g for g in cfg['proxy-groups']}
+    ordered = [copy.deepcopy(declarations[k]) for k in [TARGET, *REGIONS]]
+    assert ordered[0]['proxies'] == REGIONS and ordered[0]['type'] == 'fallback'
+    for group in ordered:
+        assert group['url'] == 'https://chatgpt.com/' and group['expected-status'] == 200
+        assert group['interval'] == CLASH_CHECK_INTERVAL and group['lazy'] is False
+        group['url'] = PROBE
+        # Compress only the scheduling interval so we can exercise several
+        # cascaded regional outages without waiting many real minutes.
+        group['interval'] = 2
+    for group in ordered[1:]:
+        assert group['type'] == 'url-test' and group['tolerance'] == 350
+        assert group['use'] == ['机场'] and group['empty-fallback'] == 'REJECT'
+    health = copy.deepcopy(cfg['proxy-providers']['机场']['health-check'])
+    assert health['expected-status'] == 204
+    health.update(url=GENERIC, interval=2)
+    state = {n: (200, .005) for n in AI}
+    usa, singapore, japan = AI_REGIONS.values()
+    for n in usa:
+        state[n] = (503, .01)
+    state[usa[0]] = (204, .005)   # Wrong for ChatGPT, healthy on generic.
+    state[usa[1]] = (200, .42)
+    state[usa[2]] = (200, .53)
+    servers = []
+    checks = []
+    proc = None
+
+    def record(ok, name):
+        if not ok:
+            raise AssertionError(name)
+        checks.append(name)
+        print('PASS', name, flush=True)
+
     def handler(name):
         class Proxy(http.server.BaseHTTPRequestHandler):
-            def log_message(self,*args):pass
+            def log_message(self, *args):
+                pass
+
+            def handle(self):
+                # Reloading or terminating the fixture cancels in-flight checks.
+                try:
+                    super().handle()
+                except ConnectionError:
+                    pass
+
             def do_CONNECT(self):
-                self.send_response(200,'Connection Established');self.end_headers()
-                self.handle_one_request();self.close_connection=True
-            def do_HEAD(self):self.do_GET()
+                self.send_response(200, 'Connection Established')
+                self.end_headers()
+                self.handle_one_request()
+                self.close_connection = True
+
             def do_GET(self):
-                if self.path.endswith('/gpt'): status,delay=state.get(name,[503,.01])
-                elif self.path.endswith('/tiktok'): status,delay=tiktok.get(name,[503,.01])
-                else: status,delay=204,.01
-                time.sleep(delay)
-                self.send_response(status);self.send_header('Content-Length','0');self.end_headers()
+                payload = b''
+                if self.path.endswith('/ai'):
+                    status, delay = state.get(name, (200, .001))
+                    time.sleep(delay)
+                elif self.path.endswith('/identity'):
+                    status, payload = 200, name.encode('utf-8')
+                else:
+                    status = 204
+                self.send_response(status)
+                self.send_header('Content-Length', str(len(payload)))
+                self.end_headers()
+                if payload:
+                    self.wfile.write(payload)
+            do_HEAD = do_GET
         return Proxy
-    nodes=[]
-    for name in (*tiktok,'HKG A'):
-        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),handler(name));servers.append(server)
-        threading.Thread(target=server.serve_forever,daemon=True).start()
-        nodes.append(dict(name=name,type='http',server='127.0.0.1',port=server.server_port))
-    source=yaml.safe_load((ROOT/'config/clash-verge-auto.yaml').read_text(encoding='utf-8'))
-    groups={g['name']:copy.deepcopy(g) for g in source['proxy-groups']}
-    group=groups['Jimmy · AI组']; social=groups['Jimmy · AI最速组']
-    assert group['url']=='https://chatgpt.com/' and social['url']=='https://www.tiktok.com/foryou'
-    # Three separate paths let one service fail while generic transport stays healthy.
-    generic='http://probe.example.invalid/generic'
-    probe='http://probe.example.invalid/gpt'; social_probe='http://probe.example.invalid/tiktok'
-    group['url']=probe; social['url']=social_probe
-    health=copy.deepcopy(source['proxy-providers']['机场']['health-check']);health['url']=generic
-    with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
-    config={'external-controller':f'127.0.0.1:{port}','mixed-port':0,'ipv6':False,
-            'dns':{'enable':False},'tun':{'enable':False},'log-level':'warning',
-            'profile':{'store-selected':True},
-            'proxy-providers':{'机场':{'type':'inline','payload':nodes,'health-check':health}},
-            'proxy-groups':[group,social],'rules':['MATCH,REJECT']}
-    path=runtime/'config.yaml';path.write_text(yaml.safe_dump(config,allow_unicode=True),encoding='utf-8')
-    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    def api(path,method='GET',body=None):
-        request=urllib.request.Request(f'http://127.0.0.1:{port}'+path,method=method,
-                                      data=json.dumps(body).encode() if body is not None else None,
-                                      headers={'Content-Type':'application/json'})
-        with opener.open(request,timeout=10) as response:
-            raw=response.read();return json.loads(raw) if raw else None
-    group_path='/proxies/'+urllib.parse.quote(group['name'],safe='')
-    social_path='/proxies/'+urllib.parse.quote(social['name'],safe='')
-    provider_path='/providers/proxies/'+urllib.parse.quote('机场',safe='')
-    process=None
+
+    nodes = []
+    for name in (*AI, 'HKG A', '美国 I', '美国 B 双倍', '日本 A'):
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler(name))
+        servers.append(server)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        nodes.append(dict(name=name, type='http', server='127.0.0.1', port=server.server_port))
+    port, mixed = free_port(), free_port()
+    while mixed == port:
+        mixed = free_port()
+    config = {
+        'external-controller': f'127.0.0.1:{port}', 'mixed-port': mixed, 'allow-lan': False,
+        'bind-address': '127.0.0.1', 'ipv6': False, 'mode': 'rule', 'dns': {'enable': False},
+        'tun': {'enable': False}, 'log-level': 'warning', 'profile': {'store-selected': True},
+        'proxy-providers': {'机场': {'type': 'inline', 'payload': nodes, 'health-check': health}},
+        'proxy-groups': ordered, 'rules': ['DOMAIN,app.example.invalid,'+TARGET, 'MATCH,REJECT']}
+    path = runtime / 'config.yaml'
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def api(route, method='GET', body=None):
+        req = urllib.request.Request(f'http://127.0.0.1:{port}' + route, method=method,
+                                     data=json.dumps(body).encode() if body else None,
+                                     headers={'Content-Type':'application/json'})
+        with opener.open(req, timeout=8) as res:
+            data = res.read()
+            return json.loads(data) if data else None
+
+    def save():
+        path.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
+
+    def reload(exits):
+        config['proxy-providers']['机场']['payload'] = [n for n in nodes if n['name'] in exits]
+        save()
+        api('/configs', 'PUT', {'path': str(path)})
+
+    def selected():
+        groups = api('/proxies')['proxies']
+        region = groups[TARGET]['now']
+        assert region in REGIONS
+        return groups[region]['now']
+
+    def fresh_request():
+        # HTTP forward proxy on the isolated loopback listener. This never
+        # uses production connections, a remote airport, or system proxy flags.
+        import http.client
+        proxy = http.client.HTTPConnection('127.0.0.1', mixed, timeout=4)
+        try:
+            proxy.request('GET', 'http://app.example.invalid/identity')
+            r = proxy.getresponse()
+            return r.read().decode() if r.status == 200 else None
+        except (OSError, http.client.HTTPException):
+            return None
+        finally:
+            proxy.close()
+
+    def wait_for(condition, limit=30):
+        end = time.monotonic() + limit
+        while not condition():
+            if proc.poll() is not None or time.monotonic() >= end:
+                groups = api('/proxies')['proxies']
+                print({k: (groups[k]['now'], groups[k]['alive']) for k in (TARGET, *REGIONS)})
+                raise AssertionError('selection did not converge after ' + str(checks[-1:]))
+            time.sleep(.25)
+
+    def expected(allowed, description):
+        wait_for(lambda: selected() in allowed and fresh_request() in allowed)
+        record(True, description)
+
+    def providers():
+        return {p['name']: p.get('extra', {}) for p in api(PROVIDER)['proxies']}
+
+    def started():
+        try:
+            return bool(api('/version'))
+        except OSError:
+            return False
+
+    save()
     try:
-        with (runtime/'core.log').open('w',encoding='utf-8') as log:
-            process=subprocess.Popen([str(args.mihomo),'-d',str(runtime),'-f',str(path)],stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-            deadline=time.monotonic()+20
-            while True:
-                try:api('/version');break
-                except OSError:
-                    if process.poll() is not None or time.monotonic()>deadline:raise
-                    time.sleep(.2)
-            api(provider_path+'/healthcheck')
-            deadline=time.monotonic()+10
-            while True:
-                proxies={p['name']:p for p in api(provider_path)['proxies']}
-                if all(p.get('history') for p in proxies.values()) and all(probe in proxies[n]['extra'] for n in state) and all(social_probe in proxies[n]['extra'] for n in tiktok):break
-                if time.monotonic()>deadline:raise AssertionError('health probe did not finish')
-                time.sleep(.2)
-            check(not proxies['新加坡 A']['extra'][probe]['alive'],'wrong 204 from GPT is rejected while generic transport succeeds')
-            check(proxies['台湾 E']['extra'][probe]['alive'] and proxies['台湾 D']['extra'][probe]['alive'],'HTTP 200 succeeds on both healthy GPT exits')
-            check(all(p['extra'][generic]['alive'] for p in proxies.values()), 'generic provider 204 remains healthy')
-            check(probe not in proxies['日本 A']['extra'] and social_probe not in proxies['HKG A']['extra']
-                  and probe not in proxies['HKG A']['extra'], 'service checks respect the distinct pool filters')
-            check(api(social_path)['now']=='日本 A' and proxies['新加坡 A']['extra'][social_probe]['alive'],
-                  'TikTok uses its own history on shared exits')
-            current=api(group_path)
-            check(current['now']=='台湾 E','healthy lowest-latency node selected automatically')
-            check(current['hidden'] and current['expectedStatus']=='200','hidden and expected-status fields loaded')
-            time.sleep(1.1)
-            state['新加坡 A']=[200,.25];api(provider_path+'/healthcheck');time.sleep(11)
-            measured={p['name']:p['extra'][probe] for p in api(provider_path)['proxies'] if probe in p['extra']}
-            check(measured['新加坡 A']['alive'],'previously invalid node recovers on a new service 200')
-            advantage=measured['台湾 E']['history'][-1]['delay']-measured['新加坡 A']['history'][-1]['delay']
-            check(100<advantage<250,'measured improvement is between the old and new thresholds')
-            check(api(group_path)['now']=='台湾 E','250ms AI tolerance retains the current healthy node')
-            state['新加坡 A']=[200,.01];api(provider_path+'/healthcheck');time.sleep(11)
-            check(api(group_path)['now']=='新加坡 A','improvement greater than tolerance switches automatically')
-            api(group_path,'PUT',{'name':'台湾 D'})
-            check(api(group_path)['fixed']=='台湾 D','hidden is not a hard API manual-selection lock')
-            api(group_path,'DELETE')
-            current=api(group_path)
-            check(not current['fixed'] and current['now']=='新加坡 A','explicit unpin restores automatic selection')
-            state['台湾 E']=[200,.001];api(provider_path+'/healthcheck');time.sleep(11)
-            boundary={'former_first_member':'新加坡 A','selected_after_small_improvement':api(group_path)['now'],
-                      'note':'The tested Mihomo build may ignore tolerance when the current node is the first member; not a hard switching guarantee.'}
-            failed=api(group_path)['now']
-            state[failed]=[503,.01]
-            social_failed=api(social_path)['now']
-            tiktok[social_failed]=[503,.01]
-            started=time.monotonic()
-            while api(group_path)['now']==failed or api(social_path)['now']==social_failed:
-                if time.monotonic()-started>90:raise AssertionError('scheduled health check did not switch')
-                time.sleep(.25)
-            elapsed=round(time.monotonic()-started,2)
-            check(not api(group_path).get('fixed'),'unpinned pool switches after an HTTP 503 without manual probing')
-            readings={p['name']:p['extra'] for p in api(provider_path)['proxies']}
-            check(not readings[failed][probe]['alive'] and readings[failed][generic]['alive']
-                  and readings[failed][social_probe]['alive'], 'GPT outage leaves TikTok and generic health intact on same exit')
-            check(not readings[social_failed][social_probe]['alive'] and readings[social_failed][generic]['alive'],
-                  'TikTok service failure triggers independent automatic selection')
-            result={'both_scheduled_switches_seconds':elapsed,'passed':len(checks),'checks':checks,'retained_at_advantage_ms':advantage,'actual_client_modified':False,'private_nodes_used':False,
-                    'first_member_tolerance_boundary':boundary,
-                    'boundary':'Synthetic Mihomo test; no Clash UI or real AI/TikTok acceptance.'}
-            (runtime/'result.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
-            print(json.dumps(result))
+        with (runtime / 'core.log').open('w', encoding='utf-8') as log:
+            proc = subprocess.Popen([str(args.mihomo.resolve()), '-d', str(runtime), '-f', str(path)],
+                                    stdout=log, stderr=subprocess.STDOUT,
+                                    creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            wait_for(started)
+            wait_for(lambda: all(PROBE in h and GENERIC in h for key, h in providers().items() if key in AI))
+            history = providers()
+            record(not history[usa[0]][PROBE]['alive'] and history[usa[0]][GENERIC]['alive'],
+                   'Generic 204 does not mask an invalid AI response')
+            record(all(PROBE not in h for key, h in history.items() if key not in AI),
+                   'Airport lookalikes outside the eight names do not enter the AI probe')
+            expected([usa[1]], 'A healthy US exit wins despite much lower delays abroad')
+            state[usa[2]] = (200, .23)
+            time.sleep(12)
+            history = providers()
+            advantage = history[usa[1]][PROBE]['history'][-1]['delay'] - history[usa[2]][PROBE]['history'][-1]['delay']
+            record(0 < advantage < 350 and fresh_request() == usa[1], 'Small in-region improvement retains the exit')
+            state[usa[2]] = (200, .005)
+            expected([usa[2]], 'More than 350 ms improvement allows an in-region change')
+            state[usa[2]] = (503, .005)
+            expected([usa[1]], 'One US exit fails and the pool returns to another US exit')
+            state[usa[1]] = (503, .005)
+            expected(singapore, 'All US exits fail and Singapore takes priority over Japan')
+            for n in singapore:
+                state[n] = (503, .005)
+            expected(japan, 'Both preferred regions fail and Japan serves new requests')
+            state[japan[0]] = (503, .005)
+            wait_for(lambda: all(not h[PROBE]['alive'] for k, h in providers().items() if k in AI))
+            # Wrapper 'alive' is not per-URL. Check the individual probe
+            # histories above and verify the actual routed connection below.
+            wait_for(lambda: selected() in usa)
+            # An unhealthy but non-empty fallback can retry its first child.
+            # Only provider absence warrants an assertion of native REJECT.
+            record(selected() in AI and fresh_request() in AI,
+                   'Total AI probe failure stays on the allowlist rather than leaking to a generic exit')
+            state[usa[1]] = (200, .02)
+            expected([usa[1]], 'US service recovery automatically restores regional preference')
+            state[japan[0]] = (200, .005)
+            reload([*japan, 'HKG A', '美国 I'])
+            expected(japan, 'Empty preferred regions cannot mask a remaining Japanese member')
+            reload(['HKG A', '美国 I'])
+            wait_for(lambda: selected() == 'REJECT')
+            record(fresh_request() is None, 'Empty regional sets fail closed with no generic or direct fallback')
+            reload([usa[1], 'HKG A'])
+            expected([usa[1]], 'A reloaded non-empty US pool serves fresh requests')
+            result = dict(passed=len(checks), checks=checks, retained_advantage_ms=advantage,
+                          interval_seconds=2, shipped_interval_seconds=CLASH_CHECK_INTERVAL,
+                          boundary='Synthetic loopback HTTP, accelerated timer; no phone, region or account verification.')
+            (runtime/'result.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+            print(runtime/'result.json')
     finally:
-        if process and process.poll() is None:process.terminate();process.wait(timeout=10)
-        for server in servers:server.shutdown();server.server_close()
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+            proc.wait(timeout=10)
+        for server in servers:
+            server.shutdown()
+            server.server_close()
 
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    main()

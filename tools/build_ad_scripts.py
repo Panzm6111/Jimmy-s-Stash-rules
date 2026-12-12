@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 'AD-20261020.5'
+VERSION = 'AD-20261212.1'
 
 RUNTIME = r'''
 (() => {
@@ -21,8 +21,15 @@ RUNTIME = r'''
 __OBSERVATION__
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -39,6 +46,28 @@ __OBSERVATION__
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -52,7 +81,8 @@ __OBSERVATION__
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -65,7 +95,13 @@ __TRANSFORM__
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {

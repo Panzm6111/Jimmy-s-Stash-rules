@@ -9,7 +9,7 @@ function observeAdState(id, version, state) {
       'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
     const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
       'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-      'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+      'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
     if (!modules.includes(id) || !states.includes(state) ||
         typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
     if (typeof $persistentStore === 'undefined' || !$persistentStore) return;

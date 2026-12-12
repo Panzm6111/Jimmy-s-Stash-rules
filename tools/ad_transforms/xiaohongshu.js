@@ -6,16 +6,17 @@
  */
 // Maintained transformation fragment; runtime and diagnostics are generated.
 if (!successful(obj) || !record(obj.data) && !Array.isArray(obj.data)) return false;
-if (/\/system_service\/config\/?(?:\?|$)/.test(url)) {
+const endpoint = url.split('?',1)[0];
+if (/\/system_service\/config\/?$/.test(endpoint)) {
   if (!record(obj.data)) return false;
   // Only splash is unambiguously advertising. Keep app_theme/store/loading_img.
   if (!Object.prototype.hasOwnProperty.call(obj.data,'splash')) return false;
   delete obj.data.splash; return true;
 }
-if (/\/v6\/homefeed\/?(?:\?|$)/.test(url)) {
+if (/\/v6\/homefeed\/?$/.test(endpoint)) {
   if (!Array.isArray(obj.data)) return false;
   // Do not remove live streams, shopping notes, card icons or related questions.
-  obj.data = obj.data.filter(item => !(record(item) && record(item.ads_info) && Object.keys(item.ads_info).length));
+  obj.data = obj.data.filter(item => !(record(item) && identifiedAd(item.ads_info)));
   return true;
 }
 const groups = obj.data.ads_groups;

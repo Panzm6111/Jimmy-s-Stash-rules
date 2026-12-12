@@ -7,5 +7,7 @@
  */
 // Maintained transformation fragment; runtime and diagnostics are generated.
 if (obj.error_code === 2230209 && obj.data === null) return true;
-if (obj.error_code !== 0 || !Object.prototype.hasOwnProperty.call(obj,'data')) return false;
+// Replacing the full data payload is only safe for a dedicated ad response.
+if (obj.error_code !== 0 || !successful(obj) || !record(obj.data) ||
+    Object.keys(obj.data).length !== 1 || !Array.isArray(obj.data.ad) || !obj.data.ad.length) return false;
 obj.error_code = 2230209; obj.data = null; return true;

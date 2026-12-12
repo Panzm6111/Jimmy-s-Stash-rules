@@ -1,6 +1,6 @@
 # Stash 去广告：当前实现、修复证据与排查规格
 
-当前分流：**ROUTE-20261112.3**，手机补充：**MOBILE-AD-20261102.1**，HTTP/JS：**AD-20261020.5**，继续使用原 `config/stash.yaml` 整合入口。本轮按用户指定的fmz200仓库补齐广告分支，43条原生动作、11份响应JS、1份自检JS，59个精确MITM主机（含自检example.com）。原分流、私人接入和签到暂停状态保留。来源逐项取舍见[fmz200接入明细](FMZ-INTEGRATION.md)，固定源码与哈希见[接入审计](../research/fmz-integration.json)。
+当前分流：**ROUTE-20261212.1**，手机补充：**MOBILE-AD-20261102.1**，HTTP/JS：**AD-20261212.1**，继续使用原 `config/stash.yaml` 整合入口。本轮按用户指定的fmz200仓库补齐广告分支，43条原生动作、11份响应JS、1份自检JS，59个精确MITM主机（含自检example.com）。原分流、私人接入和签到暂停状态保留。来源逐项取舍见[fmz200接入明细](FMZ-INTEGRATION.md)，固定源码与哈希见[接入审计](../research/fmz-integration.json)。
 
 `.4`手机截图显示阿里云盘结构不支持16次、HTTP失败1次，B站正文超限2次/无需修改4次/产生修改1次，菜鸟无需修改11次，京东产生修改1次；其他响应模块无记录。用户表示除贴吧外均打开过，无记录的App仍有广告。这排除了所有JS均未运行的假设；不能区分未命中、未解密、协议和缓存，原生拒绝也不进入响应计数。`.5`没有真机效果通过记录。
 
@@ -25,11 +25,11 @@
 https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
 ```
 
-主配置保留21个策略组、8个测速池、私人“机场”provider、原DNS与分流。**AD-20261020.5整合全部40款已有App专项、11份响应JS、1份手动自检JS及扩展域名规则集。** 36个远程规则集中，“基础广告”provider沿用名称，但其URL直接订阅blackmatrix7的AdvertisingLite扩展规则，本仓库保留离线审查快照，并有真实RULE-SET引用；无需再导入expanded。38条基础包仅保留作维护和旧分层安装兼容。扩展快照的规则数会随维护更新，实际数量见第9节自动生成的清单。扩展包可能误拦，也不能代替开屏接口处理；本次整合不代表效果已通过验收。
+主配置保留25个策略组、13个测速池、私人“机场”provider、原DNS与分流。**AD-20261212.1整合全部40款已有App专项、11份响应JS、1份手动自检JS及扩展域名规则集。** 39个远程规则集中，“基础广告”provider沿用名称，但其URL直接订阅blackmatrix7的AdvertisingLite扩展规则，本仓库保留离线审查快照，并有真实RULE-SET引用；无需再导入expanded。38条基础包仅保留作维护和旧分层安装兼容。扩展快照的规则数会随维护更新，实际数量见第9节自动生成的清单。扩展包可能误拦，也不能代替开屏接口处理；本次整合不代表效果已通过验收。
 
-12份JS通过`script-providers.<name>.url`引用本仓库原路径，并带公开`?v=AD-20261020.5`版本参数以与旧资源缓存区分，`interval: 86400`。刷新主配置取得新URL、主机和handler，脚本正文仍由Stash联网加载；自检页及观察行显示实际运行版本，下载成功不能冒充执行成功。新主机/handler必须刷新主配置。恢复的非空URL声明继续保留，不回到content-only；精确版本URL也加入发布后下载和字节校验。本轮补齐微博广告字段、相关主机与HTTP匹配；逐项范围见接入明细。
+12份JS通过`script-providers.<name>.url`引用本仓库原路径，并带公开`?v=AD-20261212.1`版本参数以与旧资源缓存区分，`interval: 86400`。刷新主配置取得新URL、主机和handler，脚本正文仍由Stash联网加载；自检页及观察行显示实际运行版本，下载成功不能冒充执行成功。新主机/handler必须刷新主配置。恢复的非空URL声明继续保留，不回到content-only；精确版本URL也加入发布后下载和字节校验。本轮补齐微博广告字段、相关主机与HTTP匹配；逐项范围见接入明细。
 
-首次更新：保留已能用的本机私人覆写和证书；停用额外App专项、旧整合“广告增强”、expanded及其同名副本；刷新**原主配置**并确认头部ROUTE-20261112.3、MOBILE-AD-20261102.1及AD-20261020.5，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人URL不写进公共配置，不需要重填已生效的私人接入。
+首次更新：保留已能用的本机私人覆写和证书；停用额外App专项、旧整合“广告增强”、expanded及其同名副本；刷新**原主配置**并确认头部ROUTE-20261212.1、MOBILE-AD-20261102.1及AD-20261212.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人URL不写进公共配置，不需要重填已生效的私人接入。
 
 **当前需求是整合入口，不设置逐App开关，也不另装expanded。** 主配置内的专项随主配置共同启用；额外覆写的启停不能撤销内置处理。“广告拦截→DIRECT”只控制域名路由，暂停HTTPS改写需关闭HTTP/MITM并重建连接。单App模块文件不是手机上的待安装清单。
 
@@ -88,7 +88,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 - try/finally确保本地执行恰好调用一次`$done`。没有异步请求/重试。**原生5秒超时由Stash记录，JS被终止后不能自己补发timeout日志或保证回退**。
 - 当前推荐诊断：使用下节内置自检页开始15分钟观察，无需副本、覆写或修改YAML。原`diagnostic=1`参数日志仅为维护兼容保留；主入口继续为0，避免日常控制台输出。
 
-日志示例：`[JimmyAds][taobao][AD-20261020.5] changed`。状态仅为固定枚举：url-unmatched、unsupported-method、body-unavailable、body-too-large、http-error、unsupported-status、non-json、parse-error、unsupported-schema、unchanged、changed、exception。没有异常详情、账号值、完整URL/查询或正文。默认参数0不输出控制台日志；参数日志开启时每次调用最多一条。页面开启的观察独立于参数日志，最多持续15分钟，失效后不再写入；测试包含私人哨兵、损坏记录和故障存储。并发写入可能覆盖计数，因此只用于命中线索，不是精确流量统计。
+日志示例：`[JimmyAds][taobao][AD-20261212.1] changed`。状态仅为固定枚举：url-unmatched、unsupported-method、body-unavailable、body-too-large、http-error、unsupported-status、non-json、parse-error、unsupported-schema、unsafe-json、unchanged、changed、exception。没有异常详情、账号值、完整URL/查询或正文。默认参数0不输出控制台日志；参数日志开启时每次调用最多一条。页面开启的观察独立于参数日志，最多持续15分钟，失效后不再写入；测试包含私人哨兵、损坏记录和故障存储。并发写入可能覆盖计数，因此只用于命中线索，不是精确流量统计。
 
 <a id="6-临时只读诊断先确定请求有没有进入引擎"></a>
 
@@ -96,7 +96,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 在Stash运行时，用Safari打开 **https://example.com/jimmy-stash-check**。这个页面由本机请求脚本返回，没有远程后台、外部图片、统计或上传。HTTPS页面显示成功只证明这次example.com的HTTP引擎、请求脚本和MITM链工作；不代表淘宝/微博等App已解密、响应已被修改或广告已去除。页面显示实际http/https枚举，避免把Safari自动升级误当明文HTTP验证。
 
-1. 刷新原公共配置至AD-20261020.5，私人覆写与证书沿用。打开上述地址，看到“Jimmy Stash 自检”与新版标记。
+1. 刷新原公共配置至AD-20261212.1，私人覆写与证书沿用。打开上述地址，看到“Jimmy Stash 自检”与新版标记。
 2. 点开始15分钟诊断，再进入结果页。正常使用淘宝、小红书等关注的App，包含冷启动、后台返回及预载后再次启动；不要求重装App。
 3. 回到无查询参数的结果页刷新，仅反馈App名称与页面中文固定状态。不要再次刷新带start=1的地址，否则会开始新会话；页面提供固定返回链接。
 4. 点停止或等15分钟到期。没有后台任务、定时联网或通知；观察只在已经匹配的响应脚本执行时记录。旧计数保留在设备专用键里、开启新会话后不会混用，不含私人请求内容。
@@ -109,7 +109,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 | 观察到的证据 | 可以判断的方向 | 不能直接下的结论 |
 |---|---|---|
-| 主配置或自检页面不是AD-20261020.5，或者观察行显示其他脚本版本 | 检查选中配置和远程脚本加载；新主配置为JS URL添加公开v版本参数以区分旧缓存 | 只刷新机场不能更新本项目；HTTP200下载也不证明执行或App效果 |
+| 主配置或自检页面不是AD-20261212.1，或者观察行显示其他脚本版本 | 检查选中配置和远程脚本加载；新主配置为JS URL添加公开v版本参数以区分旧缓存 | 只刷新机场不能更新本项目；HTTP200下载也不证明执行或App效果 |
 | TCP443连接存在，但没有解密HTTP记录 | 检查实际主机/端口、HTTP/MITM适用范围、证书固定或其他加密；既有CA信任记录保留 | 不先要求重装证书；不关闭TLS验证 |
 | 已解密，探针request-url-unmatched | 请求进入引擎，但不匹配目前专用广告端点，需核对当前App接口 | 不把同主机所有业务请求当广告 |
 | request-url-matched后，正式响应日志body-unavailable/non-json/parse-error | handler进入，但没有可处理的JSON正文/解析失败 | 不自动删未知业务数据 |
@@ -139,7 +139,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 ## 8. 验收、误伤与回退
 
-验证分三层：静态配置/源与生成结果；源代码重建模拟样本；真实iPhone Stash解析、命中及广告效果。已有检查覆盖前两层，**第三层未运行**。官方站403、数字版本缺失、无真实脱敏响应都记录为限制，不用62个模拟测试或38,066条规则替代效果判断。精确运行记录见 [PROGRESS](../PROGRESS.md)。
+验证分三层：静态配置/源与生成结果；源代码重建模拟样本；真实iPhone Stash解析、命中及广告效果。已有检查覆盖前两层，**第三层未运行**。历史核对曾遇到官方站访问受限。现行脚本文档已复核，手机版本和实际业务响应仍未确认。精确运行记录见 [PROGRESS](../PROGRESS.md)。
 
 手机最小验收顺序：整合入口已载入全部已有专项，先依次观察淘宝、微博、小红书，然后美团、京东及其他App；观察顺序不改变整合配置的已启用范围。每款分别检查冷启动、后台返回、正常使用触发预加载后再启动；记录广告是否消失、有无空白页/倒计时/更长加载，并检查登录、搜索、消息、视频、正常领券等业务。广告有频控，至少多次观察并结合命中记录；可与设备原来可用的备份配置对照；当前推荐命中取证使用上述自检页，不要求创建副本。单次没有广告不能判成功。
 
@@ -159,7 +159,7 @@ AD-20261020.5补充：微博增加api/mapi的weibo.cn与weibo.com精确主机，
 | 项目 | 实际值 |
 |---|---|
 | app_modules | 40 |
-| public_main_rules | 1,357 |
+| public_main_rules | 1,387 |
 | basic_ad_payload | 38 |
 | expanded_ad_payload | 38,066 |
 | app_domain_rules | 19 |
@@ -646,40 +646,40 @@ http:
     argument: diagnostic=0
 script-providers:
   jimmy_alipan_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/alipan.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/alipan.js?v=AD-20261212.1
     interval: 86400
   jimmy_bilibili_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/bilibili.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/bilibili.js?v=AD-20261212.1
     interval: 86400
   jimmy_cainiao_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/cainiao.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/cainiao.js?v=AD-20261212.1
     interval: 86400
   jimmy_jingdong_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js?v=AD-20261212.1
     interval: 86400
   jimmy_luckin_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/luckin.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/luckin.js?v=AD-20261212.1
     interval: 86400
   jimmy_meituan_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/meituan.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/meituan.js?v=AD-20261212.1
     interval: 86400
   jimmy_taobao_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/taobao.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/taobao.js?v=AD-20261212.1
     interval: 86400
   jimmy_tieba_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/tieba.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/tieba.js?v=AD-20261212.1
     interval: 86400
   jimmy_wechat_articles_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/wechat-articles.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/wechat-articles.js?v=AD-20261212.1
     interval: 86400
   jimmy_weibo_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/weibo.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/weibo.js?v=AD-20261212.1
     interval: 86400
   jimmy_xiaohongshu_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/xiaohongshu.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/xiaohongshu.js?v=AD-20261212.1
     interval: 86400
   jimmy_ads_self_check:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/self-check.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/self-check.js?v=AD-20261212.1
     interval: 86400
 ```
 
@@ -733,22 +733,22 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `d38a37f409fdec307225f13feb120c0cf2e929da7b371a86d101e523f054ce27` |
-| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `ac5475c1d5a75ee09ccf9d81924a7406d72a5ecba556bf485ca1738b4da0ee2d` |
-| [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `cc01d52f0309bc11fa3a2aa5c5053438a46dbbea9d1f300e6f70e209430fff22` |
-| [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `5b94572903251ccbd62ac5eec8f7c6017aa2a209b138166c39617ec001c6c302` |
-| [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `6b8bb4e703cdfe886f99f098e0c9dcd2c4119812b5284782033d5d99630d7232` |
-| [scripts/ads/cainiao.js](../scripts/ads/cainiao.js) | `08894302f66e98e5b4ff1f48d017dd8727e23c56b2ef139a3d8ccdfc4ed9e9b6` |
-| [scripts/ads/jingdong.js](../scripts/ads/jingdong.js) | `d6ef9c739a5c2abab83d7ae615299452fe8ef96f3db7e7d9a78a52381f245cd3` |
-| [scripts/ads/luckin.js](../scripts/ads/luckin.js) | `3b2f83671bc9b7b0d8c2cb676b6cf99f056757abd7e516cdc9216bd26c2c1d91` |
-| [scripts/ads/meituan.js](../scripts/ads/meituan.js) | `b179202e6813d3d4cdf0768d9e9cf56e6d0b1a7392ddeb3dd4dc3ec76024e40d` |
-| [scripts/ads/probe.js](../scripts/ads/probe.js) | `096c77736d11c7ce8660b59967cc07a0d49212ba349d0fc3b254ac51e114b199` |
-| [scripts/ads/self-check.js](../scripts/ads/self-check.js) | `f2fdf27efda5719e23d00948354c2206674979cdceab693d8047e46fdc61170c` |
-| [scripts/ads/taobao.js](../scripts/ads/taobao.js) | `b42e18518196b86f5f40c2a45fd6e729ffc6dba403e2871ffe2217bd03f7537c` |
-| [scripts/ads/tieba.js](../scripts/ads/tieba.js) | `058007aa16d18f35faf207c6bb22e67e8ea3f1fd31d7c7a400cb6668990dc830` |
-| [scripts/ads/wechat-articles.js](../scripts/ads/wechat-articles.js) | `2002b5684925139744cb89e664e99f79ffa85a0d46a043aea4cd507a2205b8d3` |
-| [scripts/ads/weibo.js](../scripts/ads/weibo.js) | `dff123fedef74faa1487dff0f4653b7b395cf356a00a79a214912928d372ff86` |
-| [scripts/ads/xiaohongshu.js](../scripts/ads/xiaohongshu.js) | `0104308f8d71e4b05201b9b1619ba852b80b4001efa905048f73e7fdffcd8431` |
+| [config/stash.yaml](../config/stash.yaml) | `dc53bc5b190d87ee2003ba340a719b2e490463d255ed998cb5825e37248e005a` |
+| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `8146e768ffcd679a982a1ef2c669413f3a3b62de16bcd4f646acb33736714821` |
+| [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `c1038cd506c632ffd3741c5d11a3a5433ae402723b4d01aef0b2426185de0f4d` |
+| [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `9ad7e93f842004460f1ee8ec1aa1bfc18b4670961b167714be4a597595c4510e` |
+| [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `4b52631eaef2e9ac56cde14d1eccbe5f7b4c2d3f9ea299cca4ee2a0791eea9f0` |
+| [scripts/ads/cainiao.js](../scripts/ads/cainiao.js) | `bcb9f2cb684465e3de5ea25fc093107f780fdf50e85afabd01d3b4f2967b38ae` |
+| [scripts/ads/jingdong.js](../scripts/ads/jingdong.js) | `e5dfa4b34e62e8790e92597fadd65a724486d7932d6f0c6d2b256c35e3f0360e` |
+| [scripts/ads/luckin.js](../scripts/ads/luckin.js) | `fc6026d02c3f36627e205f5db714b646c9a2f14b11cac7600903a2d757cbb04f` |
+| [scripts/ads/meituan.js](../scripts/ads/meituan.js) | `f322d9b66c8b089a0294a2ec2a41cc920cfc72d6cba543fa03687e925e271398` |
+| [scripts/ads/probe.js](../scripts/ads/probe.js) | `d0ca2876b632069c5aee9e35228953c1fcb8d8621b2a4f330e6e4b405fe535ce` |
+| [scripts/ads/self-check.js](../scripts/ads/self-check.js) | `6ff0848f3bbdc3ac8f64a3d4c8833dff87d72a5ee402f49e4dc7fd96f4286d6b` |
+| [scripts/ads/taobao.js](../scripts/ads/taobao.js) | `9f66e609ec9b87c94f58e455131ea3ea7b404ca6466ea1cd337ef288a7f4b324` |
+| [scripts/ads/tieba.js](../scripts/ads/tieba.js) | `4f9d331bbf959ad2045090665f13781aaa8855f4b50e49b0beb5b4027b70f216` |
+| [scripts/ads/wechat-articles.js](../scripts/ads/wechat-articles.js) | `aaee48304bd64dab41e162914882e90b2b84bd680ada253efde1319d6dbbc248` |
+| [scripts/ads/weibo.js](../scripts/ads/weibo.js) | `f2d5113ccddf570800f38464d2b9205ed829cfd6ee49d309bccac030187a88c4` |
+| [scripts/ads/xiaohongshu.js](../scripts/ads/xiaohongshu.js) | `e1bb9b4862778236126c41a0b5cd556a014f0ffc36781af87c1df3a58226ca0e` |
 
 完整输入哈希和结构计数见 [ad-architecture-audit.json](../research/ad-architecture-audit.json)。
 
@@ -768,11 +768,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "alipan";
+  const version = "AD-20261212.1", id = "alipan";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -785,7 +785,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -826,8 +826,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -844,6 +851,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -857,7 +886,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -873,7 +903,13 @@ payload:
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -897,11 +933,11 @@ payload:
  * Copyright (c) 2023 app2smile.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "bilibili";
+  const version = "AD-20261212.1", id = "bilibili";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -914,7 +950,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -955,8 +991,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -973,6 +1016,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -986,7 +1051,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -996,7 +1062,7 @@ payload:
     function transform(obj) {
       // Maintained transformation fragment; runtime and diagnostics are generated.
       if (!successful(obj) || obj.code !== 0 || !record(obj.data)) return false;
-      if (/\/splash\//.test(url)) {
+      if (/\/splash\//.test(url.split('?',1)[0])) {
         if (!Object.prototype.hasOwnProperty.call(obj.data,'show')) return false;
         delete obj.data.show; return true;
       }
@@ -1014,7 +1080,13 @@ payload:
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -1037,11 +1109,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "cainiao";
+  const version = "AD-20261212.1", id = "cainiao";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1054,7 +1126,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -1095,8 +1167,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -1113,6 +1192,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -1126,7 +1227,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -1136,13 +1238,20 @@ payload:
     function transform(obj) {
       // Maintained transformation fragment; runtime and diagnostics are generated.
       if (!successful(obj) || !mtopSuccess(obj) || !obj.data || !Array.isArray(obj.data.result)) return false;
-      obj.data.result = obj.data.result.filter(item => !(item && item.materialContentMapper && item.materialContentMapper.adItemDetail));
+      obj.data.result = obj.data.result.filter(item => !(record(item) && record(item.materialContentMapper)
+        && identifiedAd(item.materialContentMapper.adItemDetail)));
       return true;
     }
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -1165,11 +1274,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "jingdong";
+  const version = "AD-20261212.1", id = "jingdong";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1182,7 +1291,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -1223,8 +1332,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -1241,6 +1357,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -1254,7 +1392,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -1288,7 +1427,13 @@ payload:
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -1311,11 +1456,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "luckin";
+  const version = "AD-20261212.1", id = "luckin";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1328,7 +1473,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -1369,8 +1514,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -1387,6 +1539,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -1400,7 +1574,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -1410,13 +1585,22 @@ payload:
     function transform(obj) {
       // Maintained transformation fragment; runtime and diagnostics are generated.
       if (!successful(obj, [0, '0', 200, '200']) || obj.status !== 'SUCCESS') return false;
-      for (const key of Object.keys(obj)) if (key !== 'status') delete obj[key];
+      // Preserve metadata, coupons and any future non-ad content on this endpoint.
+      if (!record(obj.data) || !Array.isArray(obj.data.ads) || !obj.data.ads.length) return false;
+      delete obj.data.ads;
+      if (!Object.keys(obj.data).length) delete obj.data;
       return true;
     }
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -1439,11 +1623,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "meituan";
+  const version = "AD-20261212.1", id = "meituan";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1456,7 +1640,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -1497,8 +1681,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -1515,6 +1706,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -1528,7 +1741,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -1547,7 +1761,13 @@ payload:
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -1574,8 +1794,8 @@ payload:
     const url = String(req.url || '');
     const routes = [{"id": "58tongcheng", "match": "^https?://app\\.58\\.com/api/home/(?:advertising|appadv)/[^?#]*(?:\\?|$)"}, {"id": "alipan", "match": "^https://member\\.alipan\\.com/v1/users/onboard_list/?(?:\\?|$)"}, {"id": "amap", "match": "^https?://m5\\.amap\\.com/ws/shield/dsp/app/startup/init/?(?:\\?|$)"}, {"id": "amap", "match": "^https?://amap\\-aos\\-info\\-nogw\\.amap\\.com/ws/aos/alimama/splash_screen_rt/?(?:\\?|$)"}, {"id": "baidu-netdisk", "match": "^https?://pan\\.baidu\\.com/rest/\\d+\\.\\d+/pcs/(?:adx|ad)(?:/[^?#]*)?(?:\\?|$)"}, {"id": "bilibili", "match": "^https:\\/\\/app\\.bilibili\\.com\\/x\\/v2\\/(splash\\/(list|show)|feed\\/index)(\\?|$)"}, {"id": "cainiao", "match": "^https://cn-acs\\.m\\.cainiao\\.com/gw/mtop\\.cainiao\\.guoguo\\.nbnetflow\\.ads\\.show\\.cn(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "cmcc", "match": "^https?://client\\.app\\.coc\\.10086\\.cn/biz-orange/DN/explorePage/getAdverList/?(?:\\?|$)"}, {"id": "damai", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.damai\\.wireless\\.home\\.welcome(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "dianping", "match": "^https?://mapi\\.dianping\\.com/mapi/operating/loadsplashconfig/?(?:\\?|$)"}, {"id": "huazhu", "match": "^https?://appapi\\.huazhu\\.com(?::\\d+)?/client/app/getAppStartPage/(?:\\?|$)"}, {"id": "jingdong", "match": "^https://api\\.m\\.jd\\.com/client\\.action\\?(?:[^#&]*&)*functionId=start(?:&|$)"}, {"id": "kfc", "match": "^https?://res\\.kfc\\.com\\.cn/advertisement/[^?#]*(?:\\?|$)"}, {"id": "liepin", "match": "^https?://api\\-ac\\.liepin\\.com/api/com\\.liepin\\.cyclops\\.live\\.get-ad-cards/?(?:\\?|$)"}, {"id": "luckin", "match": "^https://capi\\.lkcoffee\\.com/resource/m/sys/app/adposNew/?(?:\\?|$)"}, {"id": "maimai", "match": "^https://open\\.taou\\.com/maimai/adshow/?(?:\\?|$)"}, {"id": "maimai", "match": "^https://h3\\.open\\.taou\\.com/maimai/adshow/?(?:\\?|$)"}, {"id": "mcdonalds", "match": "^https?://api\\.mcd\\.cn/bff/portal/home/splash/?(?:\\?|$)"}, {"id": "meituan", "match": "^https?://wmapi\\.meituan\\.com/api/v7/(?:openscreen|startpicture)/?(?:\\?|$)"}, {"id": "meituan", "match": "^https?://img\\.meituan\\.net/bizad/bizad_brandCpt_\\d+\\.jpg(?:\\?|$)"}, {"id": "meituan", "match": "^https?://(?:s3plus|flowplus)\\.meituan\\.net/v\\d+/\\w+/linglong/\\w+\\.(?:gif|jpg)(?:\\?|$)"}, {"id": "meituan", "match": "^https?://(?:s3plus|flowplus)\\.meituan\\.net/v\\d+/\\w+/linglong/\\w+\\.mp4(?:\\?|$)"}, {"id": "meituan", "match": "^https?://wmapi\\.meituan\\.com/api/v\\d+/loadInfo/?(?:\\?|$)"}, {"id": "mijia", "match": "^https?://home\\.mi\\.com/cgi-op/api/v1/(?:recommendation|resource/realtime)/openingBanner/?(?:\\?|$)"}, {"id": "netease-mail", "match": "^https?://appconf\\.mail\\.163\\.com/mmad/[^?#]*(?:\\?|$)"}, {"id": "netease-mail", "match": "^https?://client\\.mail\\.163\\.com/apptrack/confinfo/(?:searchMultiAds|showAds)/?(?:\\?|$)"}, {"id": "netease-music", "match": "^https?://interface\\.music\\.163\\.com/e?api/ad(?:/[^?#]*)?(?:\\?|$)"}, {"id": "netease-music", "match": "^https?://interface3\\.music\\.163\\.com/e?api/ad(?:/[^?#]*)?(?:\\?|$)"}, {"id": "netease-music", "match": "^https?://ipv4\\.music\\.163\\.com/e?api/ad(?:/[^?#]*)?(?:\\?|$)"}, {"id": "netease-music", "match": "^https?://interface[124-9]\\.music\\.163\\.com/e?api/ad(?:/[^?#]*)?(?:\\?|$)"}, {"id": "pinduoduo", "match": "^https?://api\\.pinduoduo\\.com/api/cappuccino/splash/?(?:\\?|$)"}, {"id": "pinduoduo", "match": "^https?://api\\.yangkeduo\\.com/api/cappuccino/splash/?(?:\\?|$)"}, {"id": "taobao", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.alibaba\\.advertisementservice\\.getadv(?:/\\d+(?:\\.\\d+)*/?)?(?:\\?|$)"}, {"id": "taobao", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.etao\\.noah\\.query/(?:[0-9.]+/?)?\\?[^#]*(?:%22|%27|[^A-Za-z0-9_])tao_splash(?:%22|%27|[^A-Za-z0-9_]|$)[^#]*$"}, {"id": "taobao", "match": "^https?:\\/\\/guide-acs\\.m\\.taobao\\.com\\/gw\\/mtop\\.taobao\\.wireless\\.home\\.splash\\.awesome\\.get(\\/\\d+(\\.\\d+)*\\/?)?(\\?|$)"}, {"id": "taopiaopiao", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.film\\.mtopadvertiseapi\\.queryloadingbanner(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "tieba", "match": "^https:\\/\\/tiebac\\.baidu\\.com\\/c\\/f\\/ad\\/getSplashAd(\\?|$)"}, {"id": "umetrip", "match": "^https://oss\\.umetrip\\.com/fs/advert/polite(?:/[^?#]*)?(?:\\?|$)"}, {"id": "unicom", "match": "^https?://m\\.client\\.10010\\.com/mobileService/(?:activity|customer)/(?:get_client_adv|get_startadv)(?:\\.htm)?/?(?:\\?|$)"}, {"id": "unicom", "match": "^https?://m\\.client\\.10010\\.com/uniAdmsInterface/(?:getHomePageAd|getWelcomeAd)/?(?:\\?|$)"}, {"id": "wechat-articles", "match": "^https://mp\\.weixin\\.qq\\.com/mp/getappmsgad/?(?:\\?|$)"}, {"id": "weibo", "match": "^https?://bootrealtime\\.uve\\.weibo\\.com/v\\d+/ad/realtime/?(?:\\?|$)"}, {"id": "weibo", "match": "^https?://bootpreload\\.uve\\.weibo\\.com/v\\d+/ad/preload/?(?:\\?|$)"}, {"id": "weibo", "match": "^https?://m?api\\.weibo\\.c(?:n|om)/2/(?:searchall|page|flowpage|comments/mix_comments|statuses/container_(?:timeline_topic(?:page)?|detail_comment|detail_mix))/?(?:\\?|$)"}, {"id": "wps", "match": "^https?://ios\\.wps\\.cn/ad-statistics-service(?:/[^?#]*)?(?:\\?|$)"}, {"id": "wps", "match": "^https?://mobile\\-pic\\.cache\\.iciba\\.com/feeds_ad/[^?#]*(?:\\?|$)"}, {"id": "xiachufang", "match": "^https?://api\\.xiachufang\\.com/v\\d+/ad/[^?#]*(?:\\?|$)"}, {"id": "xianyu", "match": "^https://acs\\.m\\.goofish\\.com/gw/mtop\\.taobao\\.idlecommerce\\.splash\\.ads(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "xiaohongshu", "match": "^https?://www\\.xiaohongshu\\.com/api/sns/v\\d+/ads/resource/?(?:\\?|$)"}, {"id": "xiaohongshu", "match": "^https?://(?:edith\\.xiaohongshu\\.com/api/sns/v\\d+/system_service/(?:splash_config|config)|(?:edith|rec|www)\\.xiaohongshu\\.com/api/sns/v6/homefeed)/?(?:\\?|$)"}, {"id": "xiaoyuzhou", "match": "^https?://api\\.xiaoyuzhoufm\\.com/v\\d+/flash/?(?:\\?|$)"}, {"id": "zhihu", "match": "^https://api\\.zhihu\\.com/commercial_api/(?:launch_v2|real_time_launch_v2|banners_v3/app_topstory_banner)/?(?:\\?|$)"}, {"id": "zhihu", "match": "^https://api\\.zhihu\\.com/ad-style-service/request/?(?:\\?|$)"}, {"id": "zhihu", "match": "^https://api\\.zhihu\\.com/commercial_api/(?:answer|article)/\\d+/bottom-v2/?(?:\\?|$)"}];
     const hit = routes.find(r => new RegExp(r.match).test(url));
-    console.log('[JimmyAds][' + (hit ? hit.id : 'probe') + '][AD-20261020.5] ' + (hit ? 'request-url-matched' : 'request-url-unmatched'));
-  } catch (_) { try { console.log('[JimmyAds][probe][AD-20261020.5] exception'); } catch (_) {} }
+    console.log('[JimmyAds][' + (hit ? hit.id : 'probe') + '][AD-20261212.1] ' + (hit ? 'request-url-matched' : 'request-url-unmatched'));
+  } catch (_) { try { console.log('[JimmyAds][probe][AD-20261212.1] exception'); } catch (_) {} }
   finally { $done({}); }
 })();
 ```
@@ -1597,7 +1817,7 @@ payload:
  */
 (() => {
   let output = {};
-  const version = 'AD-20261020.5', key = 'jimmy.ads.diag.session.v1';
+  const version = 'AD-20261212.1', key = 'jimmy.ads.diag.session.v1';
   const modules = [{"id": "alipan", "name": "阿里云盘广告专项"}, {"id": "bilibili", "name": "哔哩哔哩广告处理"}, {"id": "cainiao", "name": "菜鸟广告专项"}, {"id": "jingdong", "name": "京东广告专项"}, {"id": "luckin", "name": "瑞幸咖啡广告专项"}, {"id": "meituan", "name": "美团广告专项"}, {"id": "taobao", "name": "淘宝开屏广告处理"}, {"id": "tieba", "name": "贴吧开屏广告处理"}, {"id": "wechat-articles", "name": "微信广告专项"}, {"id": "weibo", "name": "微博开屏广告处理"}, {"id": "xiaohongshu", "name": "小红书开屏广告处理"}];
   const labels = {
     'url-unmatched':'脚本已进入，但URL未匹配',
@@ -1609,6 +1829,7 @@ payload:
     'non-json':'正文不是JSON',
     'parse-error':'JSON解析失败',
     'unsupported-schema':'响应结构未支持',
+    'unsafe-json':'数字可能改写或字段重复，已原样放行',
     'unchanged':'已识别，无需修改',
     'changed':'实际产生修改',
     'exception':'脚本执行异常'
@@ -1756,11 +1977,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "taobao";
+  const version = "AD-20261212.1", id = "taobao";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1773,7 +1994,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -1814,8 +2035,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -1832,6 +2060,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -1845,7 +2095,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -1884,7 +2135,13 @@ payload:
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -1908,11 +2165,11 @@ payload:
  * Copyright (c) 2023 app2smile.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "tieba";
+  const version = "AD-20261212.1", id = "tieba";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1925,7 +2182,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -1966,8 +2223,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -1984,6 +2248,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -1997,7 +2283,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -2007,13 +2294,21 @@ payload:
     function transform(obj) {
       // Maintained transformation fragment; runtime and diagnostics are generated.
       if (obj.error_code === 2230209 && obj.data === null) return true;
-      if (obj.error_code !== 0 || !Object.prototype.hasOwnProperty.call(obj,'data')) return false;
+      // Replacing the full data payload is only safe for a dedicated ad response.
+      if (obj.error_code !== 0 || !successful(obj) || !record(obj.data) ||
+          Object.keys(obj.data).length !== 1 || !Array.isArray(obj.data.ad) || !obj.data.ad.length) return false;
       obj.error_code = 2230209; obj.data = null; return true;
     }
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -2036,11 +2331,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "wechat-articles";
+  const version = "AD-20261212.1", id = "wechat-articles";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -2053,7 +2348,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -2094,8 +2389,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -2112,6 +2414,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -2125,7 +2449,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -2141,7 +2466,13 @@ payload:
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -2164,11 +2495,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "weibo";
+  const version = "AD-20261212.1", id = "weibo";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -2181,7 +2512,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -2222,8 +2553,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -2240,6 +2578,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -2253,7 +2613,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -2263,34 +2624,36 @@ payload:
     function transform(obj) {
       // Maintained transformation fragment; runtime and diagnostics are generated.
       if (!successful(obj)) return false;
+      const endpoint = url.split('?',1)[0];
       // fmz200 weibo_ads.js page/flowpage/comments branches, narrowed to explicit
       // advertising markers. Do not delete all banners, non-forward rows or tabs.
       function marked(value) {
-        return record(value) ? Object.keys(value).length > 0 :
-          typeof value === 'string' ? value.length > 0 :
-          value === true || typeof value === 'number' && value > 0;
+        return [true, 1, '1', 'true', 'ad', '广告'].includes(value);
       }
-      if (/\/2\/page\/?(?:\?|$)/.test(url)) {
+      function promoted(value) {
+        return marked(value) || (record(value) && marked(value.ad));
+      }
+      if (/\/2\/page\/?$/.test(endpoint)) {
         if (!Array.isArray(obj.cards) || !record(obj.cards[0]) || !Array.isArray(obj.cards[0].card_group)) return false;
-        obj.cards[0].card_group = obj.cards[0].card_group.filter(v => !(record(v) && marked(v.promotion)));
+        obj.cards[0].card_group = obj.cards[0].card_group.filter(v => !(record(v) && promoted(v.promotion)));
         return true;
       }
-      if (/\/2\/flowpage\/?(?:\?|$)/.test(url)) {
+      if (/\/2\/flowpage\/?$/.test(endpoint)) {
         if (!Array.isArray(obj.items)) return false;
         let supported = obj.items.length === 0;
         for (const item of obj.items) if (record(item) && Array.isArray(item.items)) {
           supported = true;
           item.items = item.items.filter(v => !(record(v) && record(v.data) &&
-            (marked(v.data.promotion) || typeof v.data.itemid === 'string' && /(?:^|[|;&,\s])c_type:51(?:$|[|;&,\s])/.test(v.data.itemid))));
+            (promoted(v.data.promotion) || typeof v.data.itemid === 'string' && /(?:^|[|;&,\s])c_type:51(?:$|[|;&,\s])/.test(v.data.itemid))));
         }
         return supported;
       }
-      if (/\/comments\/mix_comments\/?(?:\?|$)/.test(url)) {
+      if (/\/comments\/mix_comments\/?$/.test(endpoint)) {
         if (!Array.isArray(obj.datas)) return false;
         obj.datas = obj.datas.filter(v => !(record(v) && v.adType === '广告'));
         return true;
       }
-      if (/\/statuses\/container_detail_(?:comment|mix)\/?(?:\?|$)/.test(url)) {
+      if (/\/statuses\/container_detail_(?:comment|mix)\/?$/.test(endpoint)) {
         if (!Array.isArray(obj.items)) return false;
         obj.items = obj.items.filter(v => !(record(v) && marked(v.commentAdType)));
         return true;
@@ -2300,13 +2663,19 @@ payload:
       // lists. Keep recommendations, navigation, profile and comment semantics.
       const ad = item => record(item) && record(item.data) && (item.data.mblogtypename === '广告' || item.data.ad_state === 1 || item.data.is_ad === 1);
       obj.items = obj.items.filter(item => !ad(item));
-      if (/\/searchall\/?(?:\?|$)/.test(url)) for (const item of obj.items) if (record(item) && Array.isArray(item.items)) item.items = item.items.filter(v => !ad(v));
+      if (/\/searchall\/?$/.test(endpoint)) for (const item of obj.items) if (record(item) && Array.isArray(item.items)) item.items = item.items.filter(v => !ad(v));
       return true;
     }
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {
@@ -2329,11 +2698,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261020.5
+// Generated by tools/build_ad_scripts.py; version AD-20261212.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261020.5", id = "xiaohongshu";
+  const version = "AD-20261212.1", id = "xiaohongshu";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -2346,7 +2715,7 @@ payload:
         'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
       const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
         'body-too-large', 'http-error', 'unsupported-status', 'non-json',
-        'parse-error', 'unsupported-schema', 'unchanged', 'changed', 'exception'];
+        'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];
       if (!modules.includes(id) || !states.includes(state) ||
           typeof version !== 'string' || !/^AD-\d{8}\.\d+$/.test(version)) return;
       if (typeof $persistentStore === 'undefined' || !$persistentStore) return;
@@ -2387,8 +2756,15 @@ payload:
   }
   function record(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function successful(x, codes = [0, '0']) {
-    return record(x) && x.success !== false && !x.error && !x.error_code &&
+    return record(x) && (!Object.prototype.hasOwnProperty.call(x,'success') ||
+      [true, 1, '1', 'true'].includes(x.success)) && !x.error && !x.error_code &&
       (!Object.prototype.hasOwnProperty.call(x,'code') || codes.includes(x.code));
+  }
+  function identifiedAd(info) {
+    if (!record(info)) return false;
+    return [info.ad_id, info.adId, info.id].some(id =>
+      Number.isSafeInteger(id) && id > 0 ||
+      typeof id === 'string' && !/^(?:0+|false|null|none|undefined)?$/i.test(id.trim()));
   }
   function mtopSuccess(x) {
     return !Object.prototype.hasOwnProperty.call(x,'ret') || (Array.isArray(x.ret) && x.ret.length > 0 && x.ret.every(v => typeof v === 'string' && /^SUCCESS(?:::|$)/.test(v)));
@@ -2405,6 +2781,28 @@ payload:
     }
     return false;
   }
+  // Only called on validated JSON when an edit would be returned. Count
+  // object members outside strings to detect duplicate keys lost by parse.
+  // Inspect original numeric tokens: JSON.parse may already have rounded a
+  // cursor, price or ID by the time a reviver sees the value.
+  function fieldCount(text, checkNumbers) {
+    let fields = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        while (++i < text.length && text[i] !== '"') if (text[i] === '\\') i++;
+      } else if (ch === ':') {
+        fields++;
+      } else if (checkNumbers && (ch === '-' || (ch >= '0' && ch <= '9'))) {
+        const start = i;
+        while (i + 1 < text.length && /[0-9eE+.\-]/.test(text[i+1])) i++;
+        const token = text.slice(start, i+1), value = Number(token);
+        if ((Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+            JSON.stringify(value) !== token) return -1;
+      }
+    }
+    return fields;
+  }
   try {
     const req = typeof $request === 'object' && $request ? $request : {};
     const resp = typeof $response === 'object' && $response ? $response : {};
@@ -2418,7 +2816,8 @@ payload:
     state = 'http-error';
     // Stash native examples use status. Do not silently accept malformed status
     // or guess that a response with statusCode alone is a successful response.
-    if (resp.status !== undefined && !/^2\d\d$/.test(String(resp.status))) return;
+    if (resp.status !== undefined && (!/^2\d\d$/.test(String(resp.status)) ||
+        ['204','205','206'].includes(String(resp.status)))) return;
     if (resp.status === undefined && resp.statusCode !== undefined) { state = 'unsupported-status'; return; }
     state = 'non-json';
     if (!/^[\s]*[\[{]/.test(resp.body)) return;
@@ -2428,16 +2827,17 @@ payload:
     function transform(obj) {
       // Maintained transformation fragment; runtime and diagnostics are generated.
       if (!successful(obj) || !record(obj.data) && !Array.isArray(obj.data)) return false;
-      if (/\/system_service\/config\/?(?:\?|$)/.test(url)) {
+      const endpoint = url.split('?',1)[0];
+      if (/\/system_service\/config\/?$/.test(endpoint)) {
         if (!record(obj.data)) return false;
         // Only splash is unambiguously advertising. Keep app_theme/store/loading_img.
         if (!Object.prototype.hasOwnProperty.call(obj.data,'splash')) return false;
         delete obj.data.splash; return true;
       }
-      if (/\/v6\/homefeed\/?(?:\?|$)/.test(url)) {
+      if (/\/v6\/homefeed\/?$/.test(endpoint)) {
         if (!Array.isArray(obj.data)) return false;
         // Do not remove live streams, shopping notes, card icons or related questions.
-        obj.data = obj.data.filter(item => !(record(item) && record(item.ads_info) && Object.keys(item.ads_info).length));
+        obj.data = obj.data.filter(item => !(record(item) && identifiedAd(item.ads_info)));
         return true;
       }
       const groups = obj.data.ads_groups;
@@ -2458,7 +2858,13 @@ payload:
     if (!transform(obj)) return;
     const body = JSON.stringify(obj);
     state = body === before ? 'unchanged' : 'changed';
-    if (state === 'changed') result = {body};
+    if (state === 'changed') {
+      if (fieldCount(resp.body, true) !== fieldCount(before, false)) {
+        state = 'unsafe-json';
+        return;
+      }
+      result = {body};
+    }
   } catch (_) {
     if (state !== 'parse-error') state = 'exception';
   } finally {

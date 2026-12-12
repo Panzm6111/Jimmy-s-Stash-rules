@@ -21,10 +21,10 @@ import yaml
 
 from config_helpers import dump, flatten
 from service_health import MANAGED
-from curated_pools import MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, CHECK_INTERVAL
+from curated_pools import MEMBERS, AI_REGIONS, LEAF_MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, CHECK_INTERVAL
 from validate import BUILTINS, RAW, ROOT, UniqueLoader, load, route
 
-CURATED = {**MEMBERS, MANUAL_DEFAULT: (MANUAL_NODE,)}
+CURATED = {**LEAF_MEMBERS, MANUAL_DEFAULT: (MANUAL_NODE,)}
 REGIONS = ('美国', '日本', '香港', '新加坡', '台湾')
 AUTO_POOLS = ('自动节点', *REGIONS, '其他地区', *CURATED)
 PROBE_SETTINGS = {'url': 'https://chatgpt.com/', 'interval': 1800}
@@ -129,6 +129,10 @@ def verify(config, template, expected_nodes):
     require(set(by_name['自动节点']['proxies']) - {'REJECT'} == node_names, '自动节点有遗漏。')
     for name, members in CURATED.items():
         require(by_name[name]['proxies'] == [n for n in members if n in node_names]+['REJECT'], '精选池成员不符。')
+    active_regions = [name for name, members in AI_REGIONS.items() if node_names.intersection(members)]
+    expected_ai = dict(template_groups['AI组'], proxies=active_regions) if active_regions else {
+        'name': 'AI组', 'type': 'select', 'proxies': ['REJECT']}
+    require(by_name['AI组'] == expected_ai, 'AI 地区优先级或空池拒绝设置发生变化。')
     require(by_name['手动节点']['type'] == 'select' and
             by_name['手动节点']['proxies'][0] == MANUAL_DEFAULT and
             set(by_name['手动节点']['proxies']) - {'REJECT', MANUAL_DEFAULT} == node_names, '手动节点默认项或候选错误。')
@@ -210,6 +214,12 @@ def compose(source, template=None):
             group['proxies'] = pool_nodes[name] + ['REJECT']
             if not pool_nodes[name]:
                 group['type'] = 'select'
+                for key in PROBE_FIELDS:
+                    group.pop(key, None)
+        elif name == 'AI组':
+            group['proxies'] = [region for region in AI_REGIONS if pool_nodes[region]]
+            if not group['proxies']:
+                group.update(type='select', proxies=['REJECT'])
                 for key in PROBE_FIELDS:
                     group.pop(key, None)
         elif name in MANAGED:

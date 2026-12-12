@@ -83,7 +83,7 @@ def render():
              '各维护源可引用相同MITM主机，整合生成器会去重，不重复挂载同一路径handler。不要再叠加另一整包重写或同款覆写；未知第三方模块优先级不在项目验证范围。', '',
              '## 更新和维护', '',
              '新增模块从人工审核的 `research/ad-catalog.json` 生成；修改原条目后运行 `python tools/generate_ad_modules.py --write`，再运行 `python tools/validate.py`。不要直接编辑生成文件造成下次回写丢失。清单文字由 `python tools/render_app_research.py --write` 同步。原5款保持原模块路径维护；所有JS由`tools/ad_transforms/`和`tools/build_ad_scripts.py`生成，只发布当前Stash和Clash主订阅，不再构建旧离线包。', '',
-             '新增/调整端点前重读源代码、许可、正常权益影响和设备反馈；固定SHA更新，保留脚本失败放行和无外联约束。公共更新不改设备私人订阅。规则集与机场代理集按24小时尝试刷新；Stash托管主配置默认12小时检查，Clash主订阅1440分钟，发布修复时可主动刷新。JS按24小时尝试更新；新增主机或handler须更新主配置。客户端间隔并非北京时间固定时刻，也不保证断网更新；完整机制见[更新教程](UPDATES.md)。', '']
+             '新增/调整端点前重读源代码、许可、正常权益影响和设备反馈；固定SHA更新，保留脚本失败放行和无外联约束。公共更新不改设备私人订阅。规则集每 24 小时、机场代理集每 6 小时尝试刷新；Stash托管主配置默认12小时检查，Clash主订阅1440分钟，发布修复时可主动刷新。JS按24小时尝试更新；新增主机或handler须更新主配置。客户端间隔并非北京时间固定时刻，也不保证断网更新；完整机制见[更新教程](UPDATES.md)。', '']
     return {'docs/APP-INVENTORY.md':'\n'.join(out), 'docs/AD-MODULES.md':'\n'.join(out2)}
 
 def main():

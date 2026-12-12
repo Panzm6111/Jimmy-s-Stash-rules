@@ -1,26 +1,27 @@
 #SUBSCRIBED https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
 # Jimmy Stash 公共订阅入口；由 tools/build_subscription.py 生成。
 # 固定地址：https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
-# JIMMY-STASH AD-20261020.5；精选组使用原生自动测速。
-# JIMMY-ROUTING ROUTE-20261210.2；AI 业务和专用加密 DNS 使用 AI组；39 个远程规则集。
+# JIMMY-STASH AD-20261212.1；精选组使用原生自动测速。
+# JIMMY-ROUTING ROUTE-20261212.1；AI 业务和专用加密 DNS 使用 AI组；39 个远程规则集。
 # AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。
 # JIMMY-MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。
 # 已整合40款现有专项，11份响应JS使用原生URL加载；扩展域名规则默认启用。
 # Safari打开https://example.com/jimmy-stash-check可手动开始15分钟排查；默认不记录。
 # 新增example.com精确MITM仅供自检；自检成功不代表App开屏已去除。
 # 脚本URL带公开版本参数以区分旧缓存，首次加载仍需联网。
-# 请在客户端启用本远程配置的自动更新；规则内容/机场/JS按24小时尝试刷新。
+# 机场每 6 小时、规则和脚本每 24 小时尝试刷新。主配置需启用自动更新。
 # 策略组、匹配顺序、HTTP主机或handler结构的变化仍由主配置刷新取得。
 # 不需另加App或expanded覆写；停用已额外添加的广告覆写，保留私人订阅/白名单。
 # 当前需求统一为整合入口，不再要求逐App开关；原模块保留作维护来源与旧安装兼容。
 # 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md
 # 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认最优速组，旧设备可能保留手选。
 # 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。
+# JIMMY-CONFIG 5b40e028245c74e4
 proxy-providers:
   机场:
     type: http
     url: https://example.invalid/REPLACE_ON_DEVICE
-    interval: 86400
+    interval: 21600
     health-check:
       enable: true
       url: https://chatgpt.com/
@@ -75,6 +76,7 @@ dns:
     www.x.com: *id001
     api.x.com: *id001
     accounts.google.com: *id001
+    oauth2.googleapis.com: *id001
     login.live.com: *id001
     login.microsoftonline.com: *id001
     appleid.apple.com: *id001
@@ -565,6 +567,15 @@ proxy-groups:
   hidden: true
   tolerance: 50
 - name: AI组
+  type: fallback
+  url: https://chatgpt.com/
+  interval: 3
+  lazy: false
+  proxies:
+  - AI · 美国
+  - AI · 新加坡
+  - AI · 日本
+- name: AI · 美国
   type: url-test
   url: https://chatgpt.com/
   interval: 3
@@ -573,7 +584,32 @@ proxy-groups:
   - REJECT
   use:
   - 机场
-  filter: ^(美国 C|美国 B|美国 D|美国 A|美国 E|新加坡 B|日本 B|新加坡 A|REJECT)$
+  filter: ^(美国 C|美国 B|美国 D|美国 A|美国 E|REJECT)$
+  hidden: true
+  tolerance: 350
+- name: AI · 新加坡
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 3
+  lazy: false
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(新加坡 B|新加坡 A|REJECT)$
+  hidden: true
+  tolerance: 350
+- name: AI · 日本
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 3
+  lazy: false
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(日本 B|REJECT)$
+  hidden: true
   tolerance: 350
 - name: 最优速组
   type: url-test
@@ -809,6 +845,7 @@ rules:
 - DOMAIN,www.x.com,AI组
 - DOMAIN,api.x.com,AI组
 - DOMAIN,accounts.google.com,AI组
+- DOMAIN,oauth2.googleapis.com,AI组
 - DOMAIN,login.live.com,AI组
 - DOMAIN,login.microsoftonline.com,AI组
 - DOMAIN,appleid.apple.com,AI组
@@ -2092,6 +2129,35 @@ rules:
 - RULE-SET,抖音直连,DIRECT
 - RULE-SET,抖音补充,DIRECT
 - RULE-SET,东方财富直连,DIRECT
+- DOMAIN-SUFFIX,18.cn,DIRECT
+- DOMAIN-SUFFIX,dfcfw.com,DIRECT
+- DOMAIN-SUFFIX,eastmoney.com,DIRECT
+- DOMAIN-SUFFIX,eastmoneyfutures.com,DIRECT
+- DOMAIN-SUFFIX,1234567.com.cn,DIRECT
+- DOMAIN-SUFFIX,18.com.cn,DIRECT
+- DOMAIN-SUFFIX,guba.com.cn,DIRECT
+- DOMAIN-SUFFIX,emsec.hk,DIRECT
+- DOMAIN,emcharts.dftzj.com,DIRECT
+- DOMAIN,marketing.dfcfs.com,DIRECT
+- DOMAIN,quote.10jqka.com.cn,DIRECT
+- DOMAIN,wallet.95516.com,DIRECT
+- DOMAIN,mobilegw.alipay.com,DIRECT
+- DOMAIN,www.alipay.com,DIRECT
+- DOMAIN,ms.jr.jd.com,DIRECT
+- DOMAIN,ccbj.ccb.com.cn,DIRECT
+- DOMAIN,ebsnew.boc.cn,DIRECT
+- DOMAIN,www.cmbchina.com,DIRECT
+- DOMAIN,www.icbc.com.cn,DIRECT
+- DOMAIN,api.bilibili.com,DIRECT
+- DOMAIN,api.weibo.cn,DIRECT
+- DOMAIN,api.m.jd.com,DIRECT
+- DOMAIN,api.weixin.qq.com,DIRECT
+- DOMAIN,open.weixin.qq.com,DIRECT
+- DOMAIN,mp.weixin.qq.com,DIRECT
+- DOMAIN,edith.xiaohongshu.com,DIRECT
+- DOMAIN,sns-img-qc.xhscdn.com,DIRECT
+- DOMAIN,www.douyin.com,DIRECT
+- DOMAIN,api.amemv.com,DIRECT
 - RULE-SET,国内游戏直连,DIRECT
 - RULE-SET,国服游戏平台,DIRECT
 - RULE-SET,Adobe服务,Adobe
@@ -2528,38 +2594,38 @@ http:
     argument: diagnostic=0
 script-providers:
   jimmy_alipan_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/alipan.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/alipan.js?v=AD-20261212.1
     interval: 86400
   jimmy_bilibili_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/bilibili.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/bilibili.js?v=AD-20261212.1
     interval: 86400
   jimmy_cainiao_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/cainiao.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/cainiao.js?v=AD-20261212.1
     interval: 86400
   jimmy_jingdong_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js?v=AD-20261212.1
     interval: 86400
   jimmy_luckin_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/luckin.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/luckin.js?v=AD-20261212.1
     interval: 86400
   jimmy_meituan_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/meituan.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/meituan.js?v=AD-20261212.1
     interval: 86400
   jimmy_taobao_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/taobao.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/taobao.js?v=AD-20261212.1
     interval: 86400
   jimmy_tieba_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/tieba.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/tieba.js?v=AD-20261212.1
     interval: 86400
   jimmy_wechat_articles_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/wechat-articles.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/wechat-articles.js?v=AD-20261212.1
     interval: 86400
   jimmy_weibo_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/weibo.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/weibo.js?v=AD-20261212.1
     interval: 86400
   jimmy_xiaohongshu_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/xiaohongshu.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/xiaohongshu.js?v=AD-20261212.1
     interval: 86400
   jimmy_ads_self_check:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/self-check.js?v=AD-20261020.5
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/self-check.js?v=AD-20261212.1
     interval: 86400

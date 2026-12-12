@@ -79,6 +79,15 @@ proxy-groups:
   filter: (?i)(日本|东京|東京|大阪|🇯🇵|japan|tokyo|osaka|(^|[^a-z])jp([^a-z]|$)|^REJECT$)
   hidden: true
 - name: AI组
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 3
+  lazy: false
+  proxies:
+  - AI · 美国
+  - AI · 新加坡
+  - AI · 日本
+- name: AI · 美国
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 3
@@ -87,7 +96,30 @@ proxy-groups:
   - REJECT
   use:
   - 机场
-  filter: ^(美国 C|美国 B|美国 D|美国 A|美国 E|新加坡 B|日本 B|新加坡 A|REJECT)$
+  filter: ^(美国 C|美国 B|美国 D|美国 A|美国 E|REJECT)$
+  hidden: true
+- name: AI · 新加坡
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 3
+  lazy: false
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(新加坡 B|新加坡 A|REJECT)$
+  hidden: true
+- name: AI · 日本
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 3
+  lazy: false
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(日本 B|REJECT)$
+  hidden: true
 - name: 最优速组
   type: url-test
   url: https://www.gstatic.com/generate_204
@@ -404,6 +436,7 @@ rules:
 - DOMAIN,www.x.com,AI组
 - DOMAIN,api.x.com,AI组
 - DOMAIN,accounts.google.com,AI组
+- DOMAIN,oauth2.googleapis.com,AI组
 - DOMAIN,login.live.com,AI组
 - DOMAIN,login.microsoftonline.com,AI组
 - DOMAIN,appleid.apple.com,AI组
