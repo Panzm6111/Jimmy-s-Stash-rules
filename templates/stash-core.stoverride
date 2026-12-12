@@ -437,6 +437,7 @@ rules:
 - DOMAIN,api.x.com,AI组
 - DOMAIN,accounts.google.com,AI组
 - DOMAIN,oauth2.googleapis.com,AI组
+- DOMAIN-SUFFIX,openai.azure.com,AI组
 - DOMAIN,login.live.com,AI组
 - DOMAIN,login.microsoftonline.com,AI组
 - DOMAIN,appleid.apple.com,AI组

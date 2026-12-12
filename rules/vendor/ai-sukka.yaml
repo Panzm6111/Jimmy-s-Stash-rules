@@ -8,7 +8,6 @@ payload:
 - DOMAIN-SUFFIX,chatgpt.site
 - DOMAIN-SUFFIX,chat.com
 - DOMAIN-SUFFIX,ai.com
-- DOMAIN-KEYWORD,openai
 - DOMAIN-SUFFIX,perplexity.ai
 - DOMAIN-SUFFIX,anthropic.com
 - DOMAIN-SUFFIX,claude.ai
@@ -32,7 +31,6 @@ payload:
 - DOMAIN-SUFFIX,aistudio.google.com
 - DOMAIN-SUFFIX,makersuite.google.com
 - DOMAIN,alkalicore-pa.clients6.google.com
-- DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com
 - DOMAIN-SUFFIX,generativeai.google
 - DOMAIN-SUFFIX,notebooklm.google
 - DOMAIN-SUFFIX,notebooklm.google.com

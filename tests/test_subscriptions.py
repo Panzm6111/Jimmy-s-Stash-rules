@@ -92,7 +92,7 @@ class Subscriptions(unittest.TestCase):
                     expected = ','.join([kind, value, target, *options])
                     self.assertIn(expected, inline, msg=f'{filename}: cold-start miss {entry}')
 
-    def test_both_published_profiles_use_the_same_pool_tolerances(self):
+    def test_pool_tolerances_and_clash_ordered_ai(self):
         from curated_pools import LEAF_MEMBERS, AI_REGIONS, MANUAL_DEFAULT
         expected = dict.fromkeys(('自动节点','美国','日本','香港','台湾','新加坡','其他地区',*LEAF_MEMBERS,MANUAL_DEFAULT), 50)
         expected.update(dict.fromkeys(AI_REGIONS,350))
@@ -100,8 +100,11 @@ class Subscriptions(unittest.TestCase):
             with self.subTest(path=path):
                 groups = v.load(path)['proxy-groups']
                 self.assertEqual({g['name']:g['tolerance'] for g in groups if g['type']=='url-test'},
-                                 {prefix + name: ms for name,ms in expected.items()})
+                                 {prefix + name: ms for name,ms in expected.items() if not prefix or name not in AI_REGIONS})
                 for group in groups:
+                    if prefix and group['name'].removeprefix(prefix) in AI_REGIONS:
+                        self.assertEqual(group['type'],'fallback')
+                        self.assertNotIn('tolerance',group)
                     if group['name'].removeprefix(prefix) in {*LEAF_MEMBERS, MANUAL_DEFAULT, 'AI组'}:
                         self.assertEqual(group['interval'], 60 if prefix else 3)
 

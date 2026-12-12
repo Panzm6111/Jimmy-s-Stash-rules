@@ -208,7 +208,9 @@ class ClashChecks(unittest.TestCase):
         pools=[g for g in full['proxy-groups'] if g['type']=='url-test']
         from curated_pools import LEAF_MEMBERS, AI_REGIONS, MANUAL_DEFAULT
         from service_health import ENDPOINTS
-        self.assertEqual(len(pools), 13)
+        self.assertEqual(len(pools), 10)
+        pools.extend(g for g in full['proxy-groups'] if g['name'].removeprefix('Jimmy · ') in AI_REGIONS)
+        self.assertEqual(len(pools),13)
         for group in pools:
             name = group['name'].removeprefix('Jimmy · ')
             self.assertEqual(group['hidden'], name not in ('AI组','TikTok'))
@@ -218,7 +220,11 @@ class ClashChecks(unittest.TestCase):
                 self.assertEqual(group['interval'], 60)
             else:
                 self.assertTrue(group['include-all'])
-            self.assertEqual(group['tolerance'], 350 if name in AI_REGIONS else 50)
+            if name in AI_REGIONS:
+                self.assertEqual(group['type'],'fallback')
+                self.assertNotIn('tolerance',group)
+            else:
+                self.assertEqual(group['tolerance'],50)
             self.assertEqual(group['expected-status'], 200 if name in ENDPOINTS else 204)
             self.assertEqual(group['url'], ENDPOINTS.get(name, 'https://www.gstatic.com/generate_204'))
         for g in full['proxy-groups']:

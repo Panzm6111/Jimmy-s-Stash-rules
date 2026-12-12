@@ -11,6 +11,29 @@ import validate as v
 
 
 class HealthChecks(unittest.TestCase):
+    def test_sukka_ai_conversion_and_empty_cache_keep_exact_scope(self):
+        from cloud_update import convert
+        raw=(b'DOMAIN-SUFFIX,openai.com\nDOMAIN-KEYWORD,openai\n'
+             b'DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com\n')
+        kept,omitted=convert(raw,'sukka_ai_text')
+        self.assertEqual(kept,['DOMAIN-SUFFIX,openai.com'])
+        self.assertEqual(len(omitted),2)
+        self.assertEqual(len(convert(raw,'classical_text')[0]),3)
+        with self.assertRaises(ValueError):
+            convert(raw+b'DOMAIN-KEYWORD,newai\n','sukka_ai_text')
+        for filename,prefix in [('stash',''),('clash-verge-auto','Jimmy · ')]:
+            cfg=v.load('config/'+filename+'.yaml')
+            for sets in (v.provider_rules(cfg),{name:[] for name in cfg['rule-providers']}):
+                for host in ('openai-hub.com','openai.wf','openailab.com','not-openai.example',
+                             'alkalimakersuite-pa.clients6.google.com.example'):
+                    self.assertNotEqual(a.decision(cfg,sets,host)[0],prefix+'AI组',host)
+                for host in ('api.openai.com','cdn.openaimerge.com','example.openai.azure.com',
+                             'alkalimakersuite-pa.clients6.google.com',
+                             'webchannel-alkalimakersuite-pa.clients6.google.com'):
+                    self.assertEqual(a.decision(cfg,sets,host)[0],prefix+'AI组',host)
+                    self.assertTrue(any(k==host or k.startswith('+.') and host.endswith(k[1:])
+                                        for k in cfg['dns']['nameserver-policy']),host)
+
     def test_unavailable_source_cannot_pass_via_snapshot(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

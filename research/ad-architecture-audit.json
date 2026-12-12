@@ -5,7 +5,7 @@
   "before_repair_commit": "936fe457b0362d0dc439d769e9fa7faa29d56b5b",
   "counts": {
     "app_modules": 40,
-    "public_main_rules": 1387,
+    "public_main_rules": 1386,
     "basic_ad_payload": 38,
     "expanded_ad_payload": 38066,
     "app_domain_rules": 19,
@@ -21,9 +21,9 @@
     "optional_probe_js": 1
   },
   "input_sha256": {
-    "config/stash.yaml": "dc53bc5b190d87ee2003ba340a719b2e490463d255ed998cb5825e37248e005a",
+    "config/stash.yaml": "a2f9dab1fef0e02f6f8479787c7f3138175f1a8626657c8746b3e03c07beab68",
     "templates/stash-main.yaml": "1b4868bd61affd717dc4add0a6601fb1a4ecc4c4d90ddfc38757e032b422e1ff",
-    "templates/stash-core.stoverride": "8146e768ffcd679a982a1ef2c669413f3a3b62de16bcd4f646acb33736714821",
+    "templates/stash-core.stoverride": "d6cc906cfbead42bd7d0840b768d958d19298e19a1e93d7edebb8fa9e32744df",
     "rules/ads-basic.yaml": "a75eb10f7c9a52e950b3fb69cd4a45fbf4f59183df13c03a95255ac8db2c7db7",
     "rules/vendor/ads-expanded.yaml": "61152563d635df552bf3ad608cffbc86449474382f917acc655fb928ddb4d604",
     "rules/system-direct.yaml": "6dec5e154721f9f6bf0a8c1d62465a38fe3e486e60beb20565e5367f153c101f",
@@ -39,7 +39,7 @@
     "tools/ad_observation_runtime.js": "5cadcc6ed56fd52e4bf980fc9a4e259b56960d98b3855fa69fa9eaca2c72d266",
     "tools/build_subscription.py": "1bbcb22797ce77ce9e09e3682fa1e8bbc35234655efaf6a287c5a21da5c425bf",
     "tools/stash_ai_guard.py": "1508952dbd57e078b46e997564a2642a9a8166b33427feab4b0f2fad75938381",
-    "tools/service_health.py": "a2be435284b22a978088350c5ab96c726c6577da124758955bb3558a5ea5dd2a",
+    "tools/service_health.py": "88e8bb91d52e3e5bb0a40e86ef7dca706050937f7fd535d2f8dff78108720417",
     "tools/config_helpers.py": "797ea36bd3b459fc5a80675ee2d67d2dd9828e16a2a07c4990966d9697aa7b16",
     "tools/build_private_config.py": "58f06bcbe4308d02869e38fd0d5e0683d559cdbb8b36810226edb342fd4c4ce6",
     "tools/render_ad_architecture.py": "06a5018a4d05984318c1a698e7a92db53fd906f9c5acf4bfbeccbac7f7c1d9bf",
@@ -112,11 +112,11 @@
     "tools/ad_transforms/weibo.js": "34aa94f55d0bd6a5b80dff3e745af78a6efb5a0ed6e3f48dc5357bb899c1ec2f",
     "tools/ad_transforms/xiaohongshu.js": "12cb94dd8b05e1ca915a26ae930e7f18e62d152c6596fca56437a67f1851a24d"
   },
-  "prose_prefix_sha256": "93561627f66af5f15b8074c9b61cd6373415f569551dd903551899df3c0e895a",
+  "prose_prefix_sha256": "d503ca36399cc35d09e7842d70267afa10e6c3c99cce81e77e9d61fb43563cb0",
   "documentation": {
     "path": "docs/AD-ARCHITECTURE.md",
     "bytes": 176223,
-    "sha256": "b92fc80d445213477a49015ee47301fb0d74c4ecf91b1905e62cae675f46fe24",
+    "sha256": "0312893f9674b2c41e095eb40afcebd9e71e0b37d7c0542532c1fe8288117e7f",
     "source_scripts_embedded": 13
   },
   "native_stash_tested": false,

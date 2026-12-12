@@ -2,7 +2,7 @@
 # Jimmy Stash 公共订阅入口；由 tools/build_subscription.py 生成。
 # 固定地址：https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
 # JIMMY-STASH AD-20261212.1；精选组使用原生自动测速。
-# JIMMY-ROUTING ROUTE-20261212.1；AI 业务和专用加密 DNS 使用 AI组；39 个远程规则集。
+# JIMMY-ROUTING ROUTE-20261212.2；AI 业务和专用加密 DNS 使用 AI组；39 个远程规则集。
 # AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。
 # JIMMY-MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。
 # 已整合40款现有专项，11份响应JS使用原生URL加载；扩展域名规则默认启用。
@@ -16,7 +16,7 @@
 # 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md
 # 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认最优速组，旧设备可能保留手选。
 # 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。
-# JIMMY-CONFIG 5b40e028245c74e4
+# JIMMY-CONFIG 853e04231bea5bb8
 proxy-providers:
   机场:
     type: http
@@ -77,6 +77,7 @@ dns:
     api.x.com: *id001
     accounts.google.com: *id001
     oauth2.googleapis.com: *id001
+    +.openai.azure.com: *id001
     login.live.com: *id001
     login.microsoftonline.com: *id001
     appleid.apple.com: *id001
@@ -846,6 +847,7 @@ rules:
 - DOMAIN,api.x.com,AI组
 - DOMAIN,accounts.google.com,AI组
 - DOMAIN,oauth2.googleapis.com,AI组
+- DOMAIN-SUFFIX,openai.azure.com,AI组
 - DOMAIN,login.live.com,AI组
 - DOMAIN,login.microsoftonline.com,AI组
 - DOMAIN,appleid.apple.com,AI组
@@ -1099,13 +1101,11 @@ rules:
 - DOMAIN,o33249.ingest.us.sentry.io,AI组
 - DOMAIN,openai.qualtrics.com,AI组
 - DOMAIN-SUFFIX,ai.com,AI组
-- DOMAIN-KEYWORD,openai,AI组
 - DOMAIN,bridge.claudeusercontent.com,AI组
 - DOMAIN,claude.site,AI组
 - DOMAIN,aisandbox-pa.googleapis.com,AI组
 - DOMAIN,robinfrontend-pa.googleapis.com,AI组
 - DOMAIN-SUFFIX,g.ai,AI组
-- DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com,AI组
 - DOMAIN,jules.google.com,AI组
 - DOMAIN,aida.googleapis.com,AI组
 - DOMAIN,antigravity.google,AI组

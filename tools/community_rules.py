@@ -29,12 +29,16 @@ def parse(raw, fmt):
         rules=value['payload']
         if any(not isinstance(rule,str) or rule.split(',')[0] not in KINDS for rule in rules):
             raise ValueError('unreviewed maintained rule kind')
-    elif fmt=='classical_text':
+    elif fmt in {'classical_text','sukka_ai_text'}:
         rules=[]
         for line in raw.decode('utf-8-sig').splitlines():
             line=line.split('#',1)[0].strip()
             if not line:continue
-            if line.split(',')[0] in KINDS:rules.append(line)
+            if fmt=='sukka_ai_text' and line.startswith('DOMAIN-KEYWORD,'):
+                if line not in {'DOMAIN-KEYWORD,openai','DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com'}:
+                    raise ValueError('New AI substring rule requires review')
+                omitted.append(line)
+            elif line.split(',')[0] in KINDS:rules.append(line)
             elif line.startswith('URL-REGEX,'):omitted.append(line)
             else:raise ValueError('unreviewed maintained rule kind')
     else:raise ValueError('unknown maintained format')
@@ -69,6 +73,10 @@ def verify(root=ROOT):
     root=Path(root);m=json.loads((root/MANIFEST).read_text(encoding='utf-8'))
     for item in m['resources']:
         assert hashlib.sha256((root/item['output']).read_bytes()).hexdigest()==item['output_sha256'],item['id']
+        if item['id']=='ai-sukka':
+            assert item['source_format']=='sukka_ai_text'
+            assert not any(rule.startswith('DOMAIN-KEYWORD,') for rule in
+                           yaml.safe_load((root/item['output']).read_bytes())['payload'])
     for license in m['licenses']:
         assert hashlib.sha256((root/license['file']).read_bytes()).hexdigest()==license['sha256']
     for file,body in generated_documents(root,m).items():

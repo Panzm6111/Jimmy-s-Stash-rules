@@ -7,7 +7,7 @@
 | Stash | [config/stash.yaml](config/stash.yaml) |
 | Clash Verge | [config/clash-verge-auto.yaml](config/clash-verge-auto.yaml) |
 
-Stash 与 Clash 当前版本均为 ROUTE-20261212.1。AI 业务统一使用 AI组，原八条按美国、新加坡、日本顺序优先，同区容差 350 毫秒。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。[节点与规则顺序](docs/ROUTING.md)
+Stash 与 Clash 当前版本均为 ROUTE-20261212.2。AI 业务统一使用 AI组，原八条按美国、新加坡、日本顺序优先，Clash 在同区按机场顺序选首条健康线路，Stash 在同区用 350 毫秒容差。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。[节点与规则顺序](docs/ROUTING.md)
 
 ChatGPT、Gemini、Claude、国产 AI、Apple 智能和已确认的登录依赖共用该组。Google 搜索、GitHub 和 X 的共享主站也走 AI组。[覆盖范围与设备核对](docs/AI-COVERAGE.md)
 

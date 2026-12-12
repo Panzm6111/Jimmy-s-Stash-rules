@@ -21,6 +21,6 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads
 https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/weibo.stoverride
 ```
 
-主配置更新精确主机、脚本匹配条件和资源地址，脚本正文由 Stash 联网获取。远程脚本、广告规则集及机场节点每 24 小时尝试刷新。新增主机、处理条件或脚本版本参数时需刷新主配置，详见[更新教程](UPDATES.md)。MITM 解密范围是列出的整个主机，即使脚本只处理指定路径。不要解密银行或支付主域、安装他人 CA 或关闭 TLS 验证。
+主配置更新精确主机、脚本匹配条件和资源地址，脚本正文由 Stash 联网获取。远程脚本与广告规则集每 24 小时、机场节点每 6 小时尝试刷新。新增主机、处理条件或脚本版本参数时需刷新主配置，详见[更新教程](UPDATES.md)。MITM 解密范围是列出的整个主机，即使脚本只处理指定路径。不要解密银行或支付主域、安装他人 CA 或关闭 TLS 验证。
 
 App 可在本地缓存预加载素材，即使没有新请求也可能显示广告。若日常遇到异常可查看[去广告排查说明](ADBLOCKING.md)，无需为此登录、清空数据或逐款测试。自动签到继续暂停。

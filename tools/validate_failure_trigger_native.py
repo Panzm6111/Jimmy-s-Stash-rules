@@ -1,4 +1,4 @@
-"""Isolated business-dial failures, distinct from waiting for scheduled probes."""
+"""Historical ROUTE-20261123.1 only. Use validate_selection_native.py for the current pools."""
 import argparse
 import copy
 import http.server

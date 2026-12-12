@@ -129,13 +129,15 @@
       "ref": "HEAD",
       "path": "Source/non_ip/ai.conf",
       "url": "https://raw.githubusercontent.com/SukkaW/Surge/571b4fd8098ce05a44e1d897d6f0356a524faf9a/Source/non_ip/ai.conf",
-      "source_format": "classical_text",
+      "source_format": "sukka_ai_text",
       "source_sha256": "34a1deffab45dbd893d6e345d3f9ba8691abde56adcc7e4235e671b952b0b534",
       "output": "rules/vendor/ai-sukka.yaml",
-      "output_sha256": "d478ed77c1d577c6d02ddc689b15f6aa9ad9f3b22b9efda789022869e3ee6140",
-      "retained": 60,
+      "output_sha256": "54078112df4d14367182a2d823715681842eca8ccfbad81d2c5b5bb1a306fb15",
+      "retained": 58,
       "omitted": [
-        "URL-REGEX,https://www\\.google\\.com/.*continue=https://gemini\\.google\\.com.+"
+        "DOMAIN-KEYWORD,openai",
+        "URL-REGEX,https://www\\.google\\.com/.*continue=https://gemini\\.google\\.com.+",
+        "DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com"
       ],
       "license": "AGPL-3.0"
     },

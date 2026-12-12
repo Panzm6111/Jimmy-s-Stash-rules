@@ -55,4 +55,4 @@
 
 [research/projects.json](../research/projects.json) 与 [sources.lock.json](../research/sources.lock.json) 可以复查已读原生模块和脚本，而不是用另一个代理客户端代替 Stash。
 
-现行分流版本为 `ROUTE-20261212.1`，手机补充为 `MOBILE-AD-20261102.1`，HTTP/JS 为 `AD-20261212.1`。规则集、机场和脚本每 24 小时尝试刷新，主配置按托管订阅设置更新。测速、订阅更新和脚本更新各自独立。详见[更新说明](UPDATES.md)和[广告技术规格](AD-ARCHITECTURE.md)。自动签到继续暂停。
+现行分流版本为 `ROUTE-20261212.2`，手机补充为 `MOBILE-AD-20261102.1`，HTTP/JS 为 `AD-20261212.1`。规则集与脚本每 24 小时、机场每 6 小时尝试刷新，主配置按托管订阅设置更新。测速、订阅更新和脚本更新各自独立。详见[更新说明](UPDATES.md)和[广告技术规格](AD-ARCHITECTURE.md)。自动签到继续暂停。

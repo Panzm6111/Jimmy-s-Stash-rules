@@ -1,6 +1,6 @@
 # Stash 去广告：当前实现、修复证据与排查规格
 
-当前分流：**ROUTE-20261212.1**，手机补充：**MOBILE-AD-20261102.1**，HTTP/JS：**AD-20261212.1**，继续使用原 `config/stash.yaml` 整合入口。本轮按用户指定的fmz200仓库补齐广告分支，43条原生动作、11份响应JS、1份自检JS，59个精确MITM主机（含自检example.com）。原分流、私人接入和签到暂停状态保留。来源逐项取舍见[fmz200接入明细](FMZ-INTEGRATION.md)，固定源码与哈希见[接入审计](../research/fmz-integration.json)。
+当前分流：**ROUTE-20261212.2**，手机补充：**MOBILE-AD-20261102.1**，HTTP/JS：**AD-20261212.1**，继续使用原 `config/stash.yaml` 整合入口。本轮按用户指定的fmz200仓库补齐广告分支，43条原生动作、11份响应JS、1份自检JS，59个精确MITM主机（含自检example.com）。原分流、私人接入和签到暂停状态保留。来源逐项取舍见[fmz200接入明细](FMZ-INTEGRATION.md)，固定源码与哈希见[接入审计](../research/fmz-integration.json)。
 
 `.4`手机截图显示阿里云盘结构不支持16次、HTTP失败1次，B站正文超限2次/无需修改4次/产生修改1次，菜鸟无需修改11次，京东产生修改1次；其他响应模块无记录。用户表示除贴吧外均打开过，无记录的App仍有广告。这排除了所有JS均未运行的假设；不能区分未命中、未解密、协议和缓存，原生拒绝也不进入响应计数。`.5`没有真机效果通过记录。
 
@@ -29,7 +29,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 12份JS通过`script-providers.<name>.url`引用本仓库原路径，并带公开`?v=AD-20261212.1`版本参数以与旧资源缓存区分，`interval: 86400`。刷新主配置取得新URL、主机和handler，脚本正文仍由Stash联网加载；自检页及观察行显示实际运行版本，下载成功不能冒充执行成功。新主机/handler必须刷新主配置。恢复的非空URL声明继续保留，不回到content-only；精确版本URL也加入发布后下载和字节校验。本轮补齐微博广告字段、相关主机与HTTP匹配；逐项范围见接入明细。
 
-首次更新：保留已能用的本机私人覆写和证书；停用额外App专项、旧整合“广告增强”、expanded及其同名副本；刷新**原主配置**并确认头部ROUTE-20261212.1、MOBILE-AD-20261102.1及AD-20261212.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人URL不写进公共配置，不需要重填已生效的私人接入。
+首次更新：保留已能用的本机私人覆写和证书；停用额外App专项、旧整合“广告增强”、expanded及其同名副本；刷新**原主配置**并确认头部ROUTE-20261212.2、MOBILE-AD-20261102.1及AD-20261212.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人URL不写进公共配置，不需要重填已生效的私人接入。
 
 **当前需求是整合入口，不设置逐App开关，也不另装expanded。** 主配置内的专项随主配置共同启用；额外覆写的启停不能撤销内置处理。“广告拦截→DIRECT”只控制域名路由，暂停HTTPS改写需关闭HTTP/MITM并重建连接。单App模块文件不是手机上的待安装清单。
 
@@ -159,7 +159,7 @@ AD-20261020.5补充：微博增加api/mapi的weibo.cn与weibo.com精确主机，
 | 项目 | 实际值 |
 |---|---|
 | app_modules | 40 |
-| public_main_rules | 1,387 |
+| public_main_rules | 1,386 |
 | basic_ad_payload | 38 |
 | expanded_ad_payload | 38,066 |
 | app_domain_rules | 19 |
@@ -733,8 +733,8 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `dc53bc5b190d87ee2003ba340a719b2e490463d255ed998cb5825e37248e005a` |
-| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `8146e768ffcd679a982a1ef2c669413f3a3b62de16bcd4f646acb33736714821` |
+| [config/stash.yaml](../config/stash.yaml) | `a2f9dab1fef0e02f6f8479787c7f3138175f1a8626657c8746b3e03c07beab68` |
+| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `d6cc906cfbead42bd7d0840b768d958d19298e19a1e93d7edebb8fa9e32744df` |
 | [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `c1038cd506c632ffd3741c5d11a3a5433ae402723b4d01aef0b2426185de0f4d` |
 | [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `9ad7e93f842004460f1ee8ec1aa1bfc18b4670961b167714be4a597595c4510e` |
 | [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `4b52631eaef2e9ac56cde14d1eccbe5f7b4c2d3f9ea299cca4ee2a0791eea9f0` |

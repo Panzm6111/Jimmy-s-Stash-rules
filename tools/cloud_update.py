@@ -37,7 +37,7 @@ def git(root,*args):
     return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.PIPE).decode().strip()
 
 def convert(raw,fmt):
-    if fmt=='classical_text':return c.parse(raw,fmt)
+    if fmt in {'classical_text','sukka_ai_text'}:return c.parse(raw,fmt)
     obj=yaml.load(raw,Loader=m.UniqueLoader)
     if not isinstance(obj,dict) or set(obj)!={'payload'} or not isinstance(obj['payload'],list):raise ValueError('Invalid source payload')
     retained=[];omitted=[]
@@ -72,6 +72,8 @@ def refresh(root=ROOT,fetcher=m.fetch_public,resolver=m.resolve_head,voice_fetch
             continue
         manifest=manifests.setdefault(spec['manifest'],m.read_json(root/spec['manifest']))
         src=next(x for x in manifest['resources'] if x['output']==spec['output'])
+        if spec['output']=='rules/vendor/ai-sukka.yaml' and (src['source_format']!=spec['format'] or spec['format']!='sukka_ai_text'):
+            raise ValueError('AI supplement requires the reviewed conversion')
         primary=spec['manifest'].endswith('sources.lock.json') and not spec['manifest'].endswith('community-sources.json')
         repo='blackmatrix7/ios_rule_script' if primary else src['repository']
         ref='refs/heads/master' if primary else src.get('ref','HEAD')

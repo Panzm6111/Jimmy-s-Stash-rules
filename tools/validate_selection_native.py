@@ -47,7 +47,7 @@ def main():
         # cascaded regional outages without waiting many real minutes.
         group['interval'] = 2
     for group in ordered[1:]:
-        assert group['type'] == 'url-test' and group['tolerance'] == 350
+        assert group['type'] == 'fallback' and 'tolerance' not in group
         assert group['use'] == ['机场'] and group['empty-fallback'] == 'REJECT'
     health = copy.deepcopy(cfg['proxy-providers']['机场']['health-check'])
     assert health['expected-status'] == 204
@@ -200,7 +200,12 @@ def main():
             advantage = history[usa[1]][PROBE]['history'][-1]['delay'] - history[usa[2]][PROBE]['history'][-1]['delay']
             record(0 < advantage < 350 and fresh_request() == usa[1], 'Small in-region improvement retains the exit')
             state[usa[2]] = (200, .005)
-            expected([usa[2]], 'More than 350 ms improvement allows an in-region change')
+            wait_for(lambda: 0 < providers()[usa[2]][PROBE]['history'][-1]['delay'] < 50)
+            expected([usa[1]], 'A faster US alternate does not move a healthy connection')
+            state[usa[1]] = (503, .005)
+            expected([usa[2]], 'Unhealthy preferred US exit switches within the US')
+            state[usa[1]] = (200, .02)
+            expected([usa[1]], 'Recovered higher priority exit serves new requests')
             state[usa[2]] = (503, .005)
             expected([usa[1]], 'One US exit fails and the pool returns to another US exit')
             state[usa[1]] = (503, .005)

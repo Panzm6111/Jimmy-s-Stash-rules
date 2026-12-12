@@ -328,7 +328,7 @@
     {
       "manifest": "research/community-sources.json",
       "output": "rules/vendor/ai-sukka.yaml",
-      "format": "classical_text"
+      "format": "sukka_ai_text"
     },
     {
       "format": "openai_voice_json",

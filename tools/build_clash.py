@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 from config_helpers import pool_tolerance_ms, config_stamp
 from service_health import ENDPOINTS, CLASH_ROUTING_VERSION
-from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, CLASH_CHECK_INTERVAL
+from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, CLASH_CHECK_INTERVAL, AI_REGIONS
 from stash_ai_guard import AI_RESOLVERS, paired_ai_dns_policy
 ROOT=Path(__file__).resolve().parents[1]
 AIRPORT_INFO_EXCLUDE=r'(?i)(请勿连接|跳转域名)'
@@ -83,6 +83,11 @@ def global_merge(source):
         if original in ENDPOINTS:
             group.update(url=ENDPOINTS[original], timeout=6000,
                          **{'expected-status':200}, **{'max-failed-times':1})
+        # Mihomo 1.19.33 can reselect the first URLTest member on small
+        # latency changes. Prefer the first healthy provider member for AI.
+        if original in AI_REGIONS:
+            group['type']='fallback'
+            group.pop('tolerance',None)
         group['name']=names[original]
         if 'proxies' in group:group['proxies']=[names.get(name,name) for name in group['proxies']]
     for index,rule in enumerate(overlay['rules']):

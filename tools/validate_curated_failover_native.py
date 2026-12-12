@@ -1,4 +1,4 @@
-"""Real isolated Mihomo, synthetic loopback exits, production failover intervals."""
+"""Historical ROUTE-20261123.1 only. Use validate_selection_native.py for the current pools."""
 import argparse
 import copy
 import http.server
