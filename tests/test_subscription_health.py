@@ -11,6 +11,32 @@ import validate as v
 
 
 class HealthChecks(unittest.TestCase):
+    def test_reviewed_domain_ads_both_clients_and_clock_order(self):
+        expected = set(v.load('rules/app-ads.yaml')['payload'])
+        self.assertEqual(len(expected), 38)
+        for file, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
+            cfg = v.load('config/' + file)
+            sets = v.provider_rules(cfg)
+            self.assertEqual(set(sets['App广告域名']), expected)
+            for item in expected:
+                kind, host = item.split(',')
+                self.assertEqual(kind, 'DOMAIN')
+                self.assertNotIn(host, cfg.get('http', {}).get('mitm', []))
+                self.assertEqual(a.decision(cfg, sets, host)[:2], (prefix+'广告拦截', 'App广告域名'), host)
+                self.assertFalse(v.matches(item, 'www.'+host))
+                self.assertFalse(v.matches(item, host+'.example.invalid'))
+            self.assertEqual(v.route(cfg, 'sdk.beizi.biz', country='CN'), prefix+'广告拦截')
+            self.assertEqual(v.route(cfg, 'mores.toponad.com', country='CN'), prefix+'广告拦截')
+            self.assertEqual(v.route(cfg, 'optimus-ads-ykx.amap.com', address='192.168.0.5'), 'DIRECT')
+            self.assertEqual(a.decision(cfg, sets, 'time.apple.com')[0], prefix+'Apple')
+            self.assertEqual(a.decision(cfg, sets, 'time.nist.gov')[:2], ('DIRECT', '网络校时'))
+            sets['网络校时'] = []
+            for host in ('0.asia.pool.ntp.org', 'ntp.nasa.gov'):
+                self.assertEqual(a.decision(cfg, sets, host)[0], 'DIRECT')
+            self.assertNotEqual(a.decision(cfg, sets, 'pool.ntp.org.example.invalid')[0], 'DIRECT')
+            self.assertNotEqual(a.decision(cfg, sets, 'www.nasa.gov')[0], 'DIRECT')
+            self.assertFalse(any(rule.startswith(('DST-PORT,123,','NETWORK,UDP,')) for rule in cfg['rules']))
+
     def test_sukka_ai_conversion_and_empty_cache_keep_exact_scope(self):
         from cloud_update import convert
         raw=(b'DOMAIN-SUFFIX,openai.com\nDOMAIN-KEYWORD,openai\n'

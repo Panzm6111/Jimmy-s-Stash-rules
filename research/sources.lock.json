@@ -201,7 +201,7 @@
       "output": "scripts/ads/bilibili.js",
       "license": "MIT",
       "native_reference": "module/bilibili.stoverride",
-      "output_sha256": "4b52631eaef2e9ac56cde14d1eccbe5f7b4c2d3f9ea299cca4ee2a0791eea9f0"
+      "output_sha256": "dc16f5c28e969bbac660ee02b87ca5a2c83fb462b4c1f893ea35219ffc2fb93c"
     },
     {
       "repository": "app2smile/rules",
@@ -212,7 +212,7 @@
       "output": "scripts/ads/tieba.js",
       "license": "MIT",
       "native_reference": "module/tieba.stoverride",
-      "output_sha256": "4f9d331bbf959ad2045090665f13781aaa8855f4b50e49b0beb5b4027b70f216"
+      "output_sha256": "ed4986a45cbaf0c2bbeb1393d6adc85930530feca2553deb9388b02567b7c826"
     },
     {
       "repository": "fmz200/wool_scripts",
@@ -221,7 +221,7 @@
       "source_url": "https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/Scripts/xiaohongshu/xiaohongshu.js",
       "source_sha256": "318d89bce1117edb26a93b383804e195649ec4674a04efa9e3ddb4ef7f34b498",
       "output": "scripts/ads/xiaohongshu.js",
-      "output_sha256": "e1bb9b4862778236126c41a0b5cd556a014f0ffc36781af87c1df3a58226ca0e",
+      "output_sha256": "5cde8d13f4eef43d43562f7006cdcd734e7ee3c9a3b257d8bcf3f7242a3b7b99",
       "license": "GPL-3.0-only",
       "license_file": "licenses/fmz200-GPL-3.0.txt",
       "native_reference": null,
@@ -234,7 +234,7 @@
       "source_url": "https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/Scripts/myBlockAds.js",
       "source_sha256": "4cf62100424886068a5470daecec319e93ccd034c647d79a9daaa72bbbc341bb",
       "output": "scripts/ads/taobao.js",
-      "output_sha256": "9f66e609ec9b87c94f58e455131ea3ea7b404ca6466ea1cd337ef288a7f4b324",
+      "output_sha256": "670fe146ea2e305462f05b51fa0751036cff866658e4f025905c5ed5ae78bdd4",
       "license": "GPL-3.0-only",
       "license_file": "licenses/fmz200-GPL-3.0.txt",
       "native_reference": null,
@@ -247,11 +247,11 @@
       "source_url": "https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/Scripts/weibo/weibo_ads.js",
       "source_sha256": "0f1f3eba5b2c96f4f089525ad033b578b6a18a2fd99eb95409e5b0816f4a4b34",
       "output": "scripts/ads/weibo.js",
-      "output_sha256": "f2d5113ccddf570800f38464d2b9205ed829cfd6ee49d309bccac030187a88c4",
+      "output_sha256": "b168ec161a63816a112335abf91c3d744e1aaf077951ac52225014ae60295c3f",
       "license": "GPL-3.0-only",
       "license_file": "licenses/fmz200-GPL-3.0.txt",
       "native_reference": null,
-      "adaptation": "AD-20261020.5：话题/搜索、page/flowpage热搜及mix_comments/container_detail_comment/container_detail_mix的明确广告标记；四个api/mapi精确主机与HTTP/HTTPS；原生开屏空JSON保留。不复制上游正文日志、导航/账号/会员修改；诊断仅记录本机限时固定状态。"
+      "adaptation": "AD-20261020.5：话题/搜索、page/flowpage热搜及mix_comments/container_detail_comment/container_detail_mix的明确广告标记；四个api/mapi精确主机与HTTP/HTTPS；原生开屏空JSON保留。不复制上游正文日志、导航/账号/会员修改；诊断仅记录本机限时固定状态。 AD-20261215.1 变更依据及边界见 research/ad-routing-review.json。"
     },
     {
       "repository": "fmz200/wool_scripts",
@@ -260,7 +260,7 @@
       "source_url": "https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/Scripts/adrive/adrive.js",
       "source_sha256": "9d31582028a31ea605e69d09aa9e33949e57050006a8e0f3deb79b1c89933acd",
       "output": "scripts/ads/alipan.js",
-      "output_sha256": "9ad7e93f842004460f1ee8ec1aa1bfc18b4670961b167714be4a597595c4510e",
+      "output_sha256": "a4a574b8dc007ed12500348ae4986218f9628784f619e492e6f6de41a016db4a",
       "license": "GPL-3.0-only",
       "license_file": "licenses/fmz200-GPL-3.0.txt",
       "native_reference": null,
@@ -273,7 +273,7 @@
       "source_url": "https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/Scripts/cainiao/cainiao.js",
       "source_sha256": "76fe899db1e045aaff2d71d6ff3c58cb665bac52a5996ff20e56079a02a6451c",
       "output": "scripts/ads/cainiao.js",
-      "output_sha256": "bcb9f2cb684465e3de5ea25fc093107f780fdf50e85afabd01d3b4f2967b38ae",
+      "output_sha256": "d76e0f196323ae14cf47fb52c690d049b33c32568c29927997a3403fff0681f3",
       "license": "GPL-3.0-only",
       "license_file": "licenses/fmz200-GPL-3.0.txt",
       "native_reference": null,
@@ -286,11 +286,11 @@
       "source_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/7dd06b44f5093dd5404e1e5f3bca5452d97146ef/script/startup/startup.js",
       "source_sha256": "431801d369b495d34b7a1c1d6cc43abdb1d159dd0d82491ee756c0ae834b625c",
       "output": "scripts/ads/jingdong.js",
-      "output_sha256": "e5dfa4b34e62e8790e92597fadd65a724486d7932d6f0c6d2b256c35e3f0360e",
+      "output_sha256": "c50800cf736fd588ff97e4617d77e2d7e6740ac37fa986e7a2dff9f4ae00fefe",
       "license": "GPL-2.0",
       "license_file": "licenses/blackmatrix7-GPL-2.0.txt",
       "native_reference": "script/startup/startup.stoverride",
-      "adaptation": "仅URL唯一functionId=start的二维/平铺已知广告展示控制；正常订单、券、倒计时保留，POST正文函数和未知结构不猜测。"
+      "adaptation": "仅URL唯一functionId=start的二维/平铺已知广告展示控制；正常订单、券、倒计时保留，POST正文函数和未知结构不猜测。 AD-20261215.1 变更依据及边界见 research/ad-routing-review.json。"
     },
     {
       "repository": "blackmatrix7/ios_rule_script",
@@ -299,7 +299,7 @@
       "source_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/7dd06b44f5093dd5404e1e5f3bca5452d97146ef/script/startup/startup.js",
       "source_sha256": "431801d369b495d34b7a1c1d6cc43abdb1d159dd0d82491ee756c0ae834b625c",
       "output": "scripts/ads/meituan.js",
-      "output_sha256": "f322d9b66c8b089a0294a2ec2a41cc920cfc72d6cba543fa03687e925e271398",
+      "output_sha256": "a96df861e1055682cb9a1c0de99d8cec90133abba935018764a77c28c18898c9",
       "license": "GPL-2.0",
       "license_file": "licenses/blackmatrix7-GPL-2.0.txt",
       "native_reference": "script/startup/startup.stoverride",
@@ -312,7 +312,7 @@
       "source_url": "https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet",
       "source_sha256": "45e06775655eebba32a2a816b9c44c5b11175e57ebcd2984d39a7b618a78243d",
       "output": "scripts/ads/luckin.js",
-      "output_sha256": "fc6026d02c3f36627e205f5db714b646c9a2f14b11cac7600903a2d757cbb04f",
+      "output_sha256": "a4ca6aae29d45899b3c2dcc8fc7992a859e10f84e4ff53497181930acf6a7b79",
       "license": "GPL-3.0-only",
       "license_file": "licenses/fmz200-GPL-3.0.txt",
       "native_reference": null,
@@ -325,11 +325,23 @@
       "source_url": "https://raw.githubusercontent.com/NobyDa/Script/0b8d083d444f4476700cb9d5d059c07b42da85eb/QuantumultX/File/Wechat.js",
       "source_sha256": "f661257b7bdedf5de63c6a9272f4e646829d8b95607f60faecd9ced39afa2c24",
       "output": "scripts/ads/wechat-articles.js",
-      "output_sha256": "aaee48304bd64dab41e162914882e90b2b84bd680ada253efde1319d6dbbc248",
+      "output_sha256": "7ba2f044beaf69eba799e681699f257261506757659e2a1d0b911573d0b7785d",
       "license": "GPL-3.0-only",
       "license_file": "licenses/NobyDa-GPL-3.0.txt",
       "native_reference": null,
       "adaptation": "仅公众号 getappmsgad 的广告数组/数量；不改朋友圈、视频号、好友聊天或安全链接"
+    },
+    {
+      "repository": "app2smile/rules",
+      "revision": "df6366a7024e0b3f0aa3510c5b791eea6f3cba89",
+      "source_path": "js/zhihu.js",
+      "source_url": "https://raw.githubusercontent.com/app2smile/rules/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/js/zhihu.js",
+      "source_sha256": "f37f82608f476d08652035f4a0c2ec5576923962f554e69f5f53ec9f1b80fa4d",
+      "output": "scripts/ads/zhihu.js",
+      "license": "MIT",
+      "native_reference": null,
+      "output_sha256": "8cb9db2297560a1ce969852807104881857aebb97202e8ccc6473350bfdf93ee",
+      "adaptation": "AD-20261215.1：仅 GET 推荐流 data 中明确 type=feed_advert 的整项，保留 ID 原文和分页。不取上游日志、通知、视频标识和网络设置修改。"
     }
   ],
   "ad_supporting_sources": [

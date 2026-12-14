@@ -117,8 +117,8 @@ class ClashChecks(unittest.TestCase):
         self.assertNotIn('http', clash)
         self.assertNotIn('script-providers', clash)
         self.assertEqual(clash['rule-providers']['基础广告']['url'], stash['rule-providers']['基础广告']['url'])
-        self.assertEqual(len(clash['rule-providers']),39)
-        self.assertEqual(len({p['path'] for p in clash['rule-providers'].values()}),39)
+        self.assertEqual(len(clash['rule-providers']),40)
+        self.assertEqual(len({p['path'] for p in clash['rule-providers'].values()}),40)
         self.assertTrue(all(p['type']=='http' and p['behavior'] in {'classical','domain'} and p['interval']==86400 for p in clash['rule-providers'].values()))
         self.assertTrue(all(r.split(',')[0] in {'RULE-SET','GEOIP','MATCH','DOMAIN','DOMAIN-SUFFIX','DOMAIN-KEYWORD','IP-CIDR','IP-CIDR6'} for r in clash['rules']))
 
@@ -186,8 +186,8 @@ class ClashChecks(unittest.TestCase):
         self.assertFalse(download['lazy'])
         self.assertEqual(download['use'],['机场'])
         self.assertNotIn('proxies',download)
-        self.assertEqual(len(full['rule-providers']),36)
-        removed={'广告路径例外','App广告域名','手机广告补充'}
+        self.assertEqual(len(full['rule-providers']),38)
+        removed={'广告路径例外','手机广告补充'}
         expected=[r for r in overlay['rules'] if not (r.startswith('RULE-SET,') and r.split(',')[1] in removed)]
         self.assertEqual(full['rules'],expected)
         self.assertNotIn('http',full);self.assertNotIn('script-providers',full)

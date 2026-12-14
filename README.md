@@ -7,7 +7,7 @@
 | Stash | [config/stash.yaml](config/stash.yaml) |
 | Clash Verge | [config/clash-verge-auto.yaml](config/clash-verge-auto.yaml) |
 
-Stash 与 Clash 当前版本均为 ROUTE-20261212.2。AI 业务统一使用 AI组，原八条按美国、新加坡、日本顺序优先，Clash 在同区按机场顺序选首条健康线路，Stash 在同区用 350 毫秒容差。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。[节点与规则顺序](docs/ROUTING.md)
+Stash 与 Clash 当前版本均为 ROUTE-20261215.1。AI 业务统一使用 AI组，原八条按美国、新加坡、日本顺序优先，Clash 在同区按机场顺序选首条健康线路，Stash 在同区用 350 毫秒容差。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。[节点与规则顺序](docs/ROUTING.md)
 
 ChatGPT、Gemini、Claude、国产 AI、Apple 智能和已确认的登录依赖共用该组。Google 搜索、GitHub 和 X 的共享主站也走 AI组。[覆盖范围与设备核对](docs/AI-COVERAGE.md)
 
@@ -27,11 +27,11 @@ Clash Verge 导入完整远程配置，开启1440分钟自动更新：
 https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/clash-verge-auto.yaml
 ```
 
-私人机场和启动后备仅留在设备的私人Merge；全局Merge不再粘贴Jimmy规则快照。规则、策略组和顺序随主订阅更新，机场节点也独立更新。Clash只使用基础域名去广告，见[Clash使用说明](docs/CLASH-VERGE.md)。
+私人机场和启动后备仅留在设备的私人Merge；全局Merge不再粘贴Jimmy规则快照。规则、策略组和顺序随主订阅更新，机场节点也独立更新。Clash 使用基础广告集和共享的精确广告域名表，见[Clash使用说明](docs/CLASH-VERGE.md)。
 
 ## 自动更新
 
-Stash 直订 28 份上游规则，Clash 直订 27 份。客户端每 24 小时尝试刷新。另有 7 份来源由 GitHub 每天北京时间 12:17 计划转换，有变化并通过检查后发布。策略组、内联后备和规则顺序随主配置更新。[更新说明](docs/UPDATES.md)
+Stash 直订 29 份上游规则，Clash 直订 28 份。客户端每 24 小时尝试刷新。另有 7 份来源由 GitHub 每天北京时间 12:17 计划转换，有变化并通过检查后发布。策略组、内联后备和规则顺序随主配置更新。[更新说明](docs/UPDATES.md)
 
 ## 需求、沟通和维护源
 

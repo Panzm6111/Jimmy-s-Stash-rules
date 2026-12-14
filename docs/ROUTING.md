@@ -1,10 +1,16 @@
 # 分流与地区节点池
 
-## 当前分流（Stash / Clash ROUTE-20261212.2）
+## 当前分流（Stash / Clash ROUTE-20261215.1）
 
 AI组按美国、新加坡、日本的顺序使用首个可用地区。地区内按机场全名精确筛选，美国 C、B、D、A、E 共五条，新加坡 B、A 两条，日本 B 一条。只要美国仍有可用节点，新加坡或日本更快也不触发跨区。最优速组和 TikTok 延续原名单。[AI 选线记录](../PROGRESS.md#route-20261204-1)
 
 Clash 同区按机场顺序使用首条健康线路，优先线路恢复时可能回切。Stash 同区测速容差为 350 ms，其余测速池为 50 ms。Stash 精选池每 3 秒检查 ChatGPT 入口并共享结果。Clash 每 60 秒检查，AI组要求 ChatGPT 返回 HTTP 200。原节点可用且差距较小时继续使用，没有定时换线。节点失效、Stash 同区明显提速、优先地区恢复或订阅变化时，新连接仍可能换节点。登录和使用期间无法按账号锁定出口。
+
+### 校时、广告和未匹配流量
+
+两端共享网络校时分类，按 [MetaCubeX category-ntp](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/category-ntp.yaml) 整集直订。专用业务和国内规则优先，之后校时走 DIRECT，再检查通用代理。另保留 `pool.ntp.org` 后缀与精确的 `ntp.nasa.gov`，避免规则集未加载时这些主机绕行。没有按端口放行，也没有把 NASA 或全部 UDP 设为直连。
+
+App 广告域名仅含审核过的完整主机，沿用广告策略组。仅凭 IP、名称或并发时间无法确定用途的流量继续按原规则和未匹配流量组选线。私人白名单仍可优先。规则集、广告动作和脚本版本的完整变更需要刷新主订阅。
 
 <a id="claude-web"></a>
 
@@ -27,7 +33,7 @@ Clash 同区按机场顺序使用首条健康线路，优先线路恢复时可�
 GPT/TikTok 私有服务检测覆写继续停用。AI 业务直接进入 AI组，TikTok 使用原自动组。
 
 1. 先在手机覆写列表停用并删除 **GPT 与 TikTok 服务检测私人本地版**（名称可能带 iOS365）。保留私人机场与 Stash MitM 两条覆写，并确认机场来源为 NCloud；本次精选名单不匹配 ADSL 名称。无需为删除而导出含控制密钥的旧覆写。
-2. 刷新原主配置，确认文件头为 **ROUTE-20261212.2**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
+2. 刷新原主配置，确认文件头为 **ROUTE-20261215.1**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
 3. 新配置不需要外部控制端口/密钥。若外部访问仅为旧脚本开启且没有其他用途，可在设备设置关闭。电脑无法代替用户操作此手机步骤，也不能据本地文件已退役宣称手机条目已删除。
 4. 当前没有故障时可直接删除旧覆写，不必为删除复现掉线。有故障时先记下北京时间、Wi-Fi/蜂窝、前台/后台与 App 报错，先保留现场再手动测速或重连。
 
@@ -37,7 +43,7 @@ GPT/TikTok 私有服务检测覆写继续停用。AI 业务直接进入 AI组，
 
 依据：[Stash 有序 fallback](https://stash.wiki/proxy-protocols/proxy-groups)、[共享测速与限时](https://stash.wiki/proxy-protocols/proxy-benchmark)、[provider 测速参数](https://stash.wiki/proxy-protocols/proxy-providers)、[Mihomo fallback](https://wiki.metacubex.one/config/proxy-groups/fallback/)。
 
-手机补充采用秋风 Only.Ads 整集，排在全部既有分流和 `GEOIP,CN,DIRECT` 之后、`MATCH` 之前。命中原规则的请求仍按原策略处理；即使因此保留部分广告，也不提高新广告集的优先级。仅 Stash 接入，Clash 使用基础域名广告集。详见[去广告边界](ADBLOCKING.md#手机补充与现有规则优先级2026-11-02)。
+手机补充采用秋风 Only.Ads 整集，排在全部既有分流和 `GEOIP,CN,DIRECT` 之后、`MATCH` 之前。命中原规则的请求仍按原策略处理；即使因此保留部分广告，也不提高新广告集的优先级。仅 Stash 接入，Clash 使用基础广告集和共享的精确广告域名表。详见[去广告边界](ADBLOCKING.md#手机补充与现有规则优先级2026-11-02)。
 
 TikTok 专属广告和功能分类优先匹配。两端在抖音直连分类之前，将抖音与 TikTok 上游明确共用的域名送往 TikTok 策略组。目前交集为 `snssdk.com` 后缀，含 `aweme.snssdk.com` 和 `aweme-eagle.snssdk.com`。抖音访问这些共享主机时也会使用所选代理。抖音专用域名、普通国内服务、国内游戏继续按各自分类直连。Stash 的明确 App 广告仍在这一交集之前，TikTok 通用补充仍在原位置。小红书和抖音继续直订 MetaCubeX 分类，抖音另直订 blackmatrix7 的 DouYin 分类。
 

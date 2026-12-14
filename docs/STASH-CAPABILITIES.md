@@ -35,7 +35,7 @@
 | 手动自检页与本机临时记录 | 整合入口增加example.com精确MITM及单独路径request handler，`$done({response:{status,headers,body}})`返回本机页面。`$persistentStore.read/write`仅存15分钟内的固定状态、计数和时间 | 已核对NobyDa锁定原生Stash IPA-Installer模块及其JS：request响应包装和read/write调用均存在；仅作API用法依据，不复制安装器业务。来源哈希见[SOURCES](SOURCES.md)。没有新增真机成功结论；HTTPS页只证明测试主机的执行，不证明App命中 |
 | HTTP/3 | 按既有调查，HTTP/3 可能绕过现有改写处理 | 当前无真实 QUIC 证据。未添加全局 UDP 阻断，也不根据主机名猜测传输协议 |
 | 整合入口的脚本来源 | `script-providers.<name>.url` 指向本仓库原JS文件，`interval: 86400`；不再生成仅含content的provider | 用户实机报`provider: url,payload, path are all empty`；出错的旧配置中11个content-only脚本声明没有这些来源字段。恢复项目既有app2smile原生Stash覆写使用的URL写法；不据报错猜测payload正文类型或最低版本 |
-| 脚本更新 | 整合主入口通过 `?v=AD-20261212.1` 区分资源请求。新增主机、匹配条件或版本参数时需刷新主配置 | 版本参数不能固定提交。Stash 实际缓存和刷新时机未做手机测试 |
+| 脚本更新 | 整合主入口通过 `?v=AD-20261215.1` 区分资源请求。新增主机、匹配条件或版本参数时需刷新主配置 | 版本参数不能固定提交。Stash 实际缓存和刷新时机未做手机测试 |
 | 响应内容保护 | 所有响应脚本在回写前检查不安全数字和重复字段。保护触发时保留原文，手动诊断中显示 `unsafe-json` | [离线回归](../tests/ads.test.cjs) 使用合成数据，未采集私人响应。具体保护与可能漏拦的情况见[接入明细](FMZ-INTEGRATION.md) |
 | 策略选择保留 | 固定配置名称、策略组名、provider 名；不写未经核实的 profile.store-selected | native 持久化行为未验证。普通 YAML 合并不能保存 UI 的运行时选择；更新前记下选择，更新后核对，必要时重选 |
 | 定时签到（已暂停，仅备忘） | **不生成 cron**，用户已暂停此项 | 官方当前 cron 字段、时区、前后台语义、错过补跑及最低版本尚未查实；不能把 Surge cron 原样复制，也不承诺后台准点 |
@@ -55,4 +55,4 @@
 
 [research/projects.json](../research/projects.json) 与 [sources.lock.json](../research/sources.lock.json) 可以复查已读原生模块和脚本，而不是用另一个代理客户端代替 Stash。
 
-现行分流版本为 `ROUTE-20261212.2`，手机补充为 `MOBILE-AD-20261102.1`，HTTP/JS 为 `AD-20261212.1`。规则集与脚本每 24 小时、机场每 6 小时尝试刷新，主配置按托管订阅设置更新。测速、订阅更新和脚本更新各自独立。详见[更新说明](UPDATES.md)和[广告技术规格](AD-ARCHITECTURE.md)。自动签到继续暂停。
+现行分流版本为 `ROUTE-20261215.1`，手机补充为 `MOBILE-AD-20261102.1`，HTTP/JS 为 `AD-20261215.1`。规则集与脚本每 24 小时、机场每 6 小时尝试刷新，主配置按托管订阅设置更新。测速、订阅更新和脚本更新各自独立。详见[更新说明](UPDATES.md)和[广告技术规格](AD-ARCHITECTURE.md)。自动签到继续暂停。

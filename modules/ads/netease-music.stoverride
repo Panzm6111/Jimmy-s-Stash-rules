@@ -3,7 +3,11 @@
 # License: licenses/fmz200-GPL-3.0.txt
 # Generated from research/ad-catalog.json; edit the catalog, then regenerate.
 name: 网易云音乐广告专项（维护源）
-desc: AD-20261020.5；interface、interface1–9及ipv4精确主机的api/ad和eapi/ad；不解密EAPI正文。已纳入整合入口，无需单独导入；需设备验收。
+desc: AD-20261215.1；仅 api、eapi、xeapi 的 ad 和 ocpc/ad 路径及广告素材主机，保留歌曲、会员和播放。已纳入整合入口，无需单独导入；需设备验收。
+rules:
+- DOMAIN,iadmat.nosdn.127.net,广告拦截
+- DOMAIN,iadmusicmat.music.126.net,广告拦截
+- DOMAIN,iadmusicmatvideo.music.126.net,广告拦截
 http:
   mitm:
   - interface.music.163.com
@@ -18,7 +22,7 @@ http:
   - interface8.music.163.com
   - interface9.music.163.com
   url-rewrite:
-  - ^https?://interface\.music\.163\.com/e?api/ad(?:/[^?#]*)?(?:\?|$) - reject-dict
-  - ^https?://interface3\.music\.163\.com/e?api/ad(?:/[^?#]*)?(?:\?|$) - reject-dict
-  - ^https?://ipv4\.music\.163\.com/e?api/ad(?:/[^?#]*)?(?:\?|$) - reject-dict
-  - ^https?://interface[124-9]\.music\.163\.com/e?api/ad(?:/[^?#]*)?(?:\?|$) - reject-dict
+  - ^https?://interface\.music\.163\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\?|$) - reject-dict
+  - ^https?://interface3\.music\.163\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\?|$) - reject-dict
+  - ^https?://ipv4\.music\.163\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\?|$) - reject-dict
+  - ^https?://interface[124-9]\.music\.163\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\?|$) - reject-dict

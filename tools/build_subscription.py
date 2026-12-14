@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render the stable public Stash URL from the maintained project; no private input."""
 import argparse
+import re
 import json
 from pathlib import Path
 import yaml
@@ -17,6 +18,21 @@ PROTECTED = 'RULE-SET,东方财富直连,DIRECT'
 ADOBE = 'RULE-SET,Adobe服务,Adobe'
 MOBILE_ADS = '手机广告补充'
 
+def app_ad_routes():
+    """Shared exact ad hosts. Never import phone-only HTTP rules into Clash."""
+    routes = []
+    for path in sorted((ROOT/'modules/ads').glob('*.stoverride')):
+        if path.stem != 'expanded':
+            routes.extend(load(path.relative_to(ROOT)).get('rules', []))
+    review = json.loads((ROOT/'research/ad-routing-review.json').read_text(encoding='utf-8'))
+    for group in review['platforms']:
+        routes.extend(f'DOMAIN,{host},广告拦截' for host in group['hosts'])
+    if any(not re.fullmatch(r'DOMAIN,(?:[a-z0-9-]+\.)+[a-z]{2,},广告拦截', rule)
+           for rule in routes):
+        raise ValueError('Shared app ads must be exact hosts')
+    return list(dict.fromkeys(routes))
+
+
 def integrated():
     """The user-facing integrated entry; module files remain maintained sources."""
     modules = sorted(p.relative_to(ROOT) for p in (ROOT / 'modules/ads').glob('*.stoverride')
@@ -24,7 +40,7 @@ def integrated():
     config = merged(*modules, 'modules/ads/expanded.stoverride', 'modules/diagnostics/self-check.stoverride')
     # Keep LAN/system exceptions ahead of all ad routes. The module merge model
     # prepends routes; place those reviewed ad-only domains at the core ad slot.
-    special = list(dict.fromkeys(r for p in modules for r in load(p).get('rules', [])))
+    special = app_ad_routes()
     core_rules = merged()['rules']
     slot = core_rules.index('RULE-SET,基础广告,广告拦截')
     # The expanded snapshot lists these hosts as whole-domain ads. Keep shared
@@ -38,8 +54,7 @@ def remote_payload_documents():
     core = merged()
     slot = core['rules'].index('RULE-SET,基础广告,广告拦截')
     exceptions = load('modules/ads/expanded.stoverride').get('rules', [])
-    special = list(dict.fromkeys(r for p in sorted((ROOT/'modules/ads').glob('*.stoverride'))
-                               if p.stem != 'expanded' for r in load(p.relative_to(ROOT)).get('rules', [])))
+    special = app_ad_routes()
     def payload(rules, policy):
         result = []
         for rule in rules:
@@ -122,7 +137,7 @@ def render():
             f'# JIMMY-ROUTING {STASH_ROUTING_VERSION}；AI 业务和专用加密 DNS 使用 AI组；{len(config["rule-providers"])} 个远程规则集。\n'
             '# AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。\n'
             '# JIMMY-MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。\n'
-            '# 已整合40款现有专项，11份响应JS使用原生URL加载；扩展域名规则默认启用。\n'
+            '# 已整合40款现有专项，12份响应JS使用原生URL加载；扩展域名规则默认启用。\n'
             '# Safari打开https://example.com/jimmy-stash-check可手动开始15分钟排查；默认不记录。\n'
             '# 新增example.com精确MITM仅供自检；自检成功不代表App开屏已去除。\n'
             '# 脚本URL带公开版本参数以区分旧缓存，首次加载仍需联网。\n'
@@ -146,11 +161,11 @@ def verify(text):
     assert config['rules'].count('RULE-SET,基础广告,广告拦截') == 1
     from provider_sources import plan
     assert config['rule-providers']['基础广告']['url'] == plan()['providers']['基础广告'][0]['url']
-    assert len(config['http']['url-rewrite']) == 43
-    assert len(config['http']['script']) == 12
-    assert sum(h['type'] == 'response' for h in config['http']['script']) == 11
+    assert len(config['http']['url-rewrite']) == 48
+    assert len(config['http']['script']) == 13
+    assert sum(h['type'] == 'response' for h in config['http']['script']) == 12
     assert len(config['http']['mitm']) == 59
-    assert len(config['script-providers']) == 12
+    assert len(config['script-providers']) == 13
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400

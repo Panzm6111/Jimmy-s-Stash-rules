@@ -3,7 +3,7 @@
 # License: licenses/blackmatrix7-GPL-2.0.txt
 # Generated from research/ad-catalog.json; edit the catalog, then regenerate.
 name: 京东广告专项（维护源）
-desc: AD-20261020.5；仅 URL 中 functionId=start 的历史开屏展示字段；不包含全部京东广告。已纳入整合入口，无需单独导入；需设备验收。
+desc: AD-20261215.1；启动展示字段和独立 queryMaterialAdverts 请求，保留购物车、订单、支付与领券。已纳入整合入口，无需单独导入；需设备验收。
 script-providers:
   jimmy_jingdong_ads:
     url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js
@@ -11,6 +11,9 @@ script-providers:
 http:
   mitm:
   - api.m.jd.com
+  url-rewrite:
+  - ^https://api\.m\.jd\.com/client\.action\?functionId=queryMaterialAdverts(?:&(?:client|clientVersion|body|appid|uuid|t|sign|st|sv|build|partner|networkType|osVersion|screen|d_brand|d_model|lang|area|uts|h5st)=[^&#]*)*$
+    - reject-dict
   script:
   - match: ^https://api\.m\.jd\.com/client\.action\?(?:[^#&]*&)*functionId=start(?:&|$)
     name: jimmy_jingdong_ads

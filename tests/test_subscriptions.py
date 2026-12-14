@@ -283,8 +283,8 @@ class Subscriptions(unittest.TestCase):
     def test_runtime_upstreams_are_mutable_but_offline_reference_is_explicit(self):
         config=v.load('config/clash-verge-auto.yaml')
         direct=[x for x in config['rule-providers'].values() if 'Panzm6111/' not in x['url']]
-        self.assertEqual(len(direct),27)
-        self.assertEqual(len(config['rule-providers']),36)
+        self.assertEqual(len(direct),28)
+        self.assertEqual(len(config['rule-providers']),38)
         for part in direct:
             self.assertIn(part['behavior'],{'domain','classical'})
             self.assertTrue((ROOT/p.reference_path(part['url'])).is_file())

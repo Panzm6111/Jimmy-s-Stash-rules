@@ -450,7 +450,7 @@ class ProjectChecks(unittest.TestCase):
         expected = integrated()
         self.assertEqual(config['http'], {
             **expected['http'], 'mitm': list(dict.fromkeys(expected['http']['mitm']))})
-        self.assertEqual(len(config['script-providers']), 12)
+        self.assertEqual(len(config['script-providers']), 13)
         # A LAN destination keeps the earlier direct exception even with an ad
         # hostname; private whitelist prepends and can override public ads.
         self.assertEqual(route(config, 'ads-img-al.xhscdn.com', '192.168.17.1'), 'DIRECT')

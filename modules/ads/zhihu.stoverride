@@ -3,7 +3,11 @@
 # License: licenses/fmz200-GPL-3.0.txt
 # Generated from research/ad-catalog.json; edit the catalog, then regenerate.
 name: 知乎广告专项（维护源）
-desc: AD-20261020.5；开屏、顶部横幅、回答/文章底部commercial_api广告与ad-style-service；不包含全部信息流广告。已纳入整合入口，无需单独导入；需设备验收。
+desc: AD-20261215.1；商业开屏、横幅、底部广告和问答广告卡，推荐流仅移除 feed_advert。已纳入整合入口，无需单独导入；需设备验收。
+script-providers:
+  jimmy_zhihu_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/zhihu.js
+    interval: 86400
 http:
   mitm:
   - api.zhihu.com
@@ -11,3 +15,11 @@ http:
   - ^https://api\.zhihu\.com/commercial_api/(?:launch_v2|real_time_launch_v2|banners_v3/app_topstory_banner)/?(?:\?|$) - reject-dict
   - ^https://api\.zhihu\.com/ad-style-service/request/?(?:\?|$) - reject-dict
   - ^https://api\.zhihu\.com/commercial_api/(?:answer|article)/\d+/bottom-v2/?(?:\?|$) - reject-dict
+  - ^https://api\.zhihu\.com/distribute/rhea/qa_ad_card/h5/recommendation/?(?:\?|$) - reject-dict
+  script:
+  - match: ^https://api\.zhihu\.com/topstory/recommend/?(?:\?|$)
+    name: jimmy_zhihu_ads
+    type: response
+    require-body: true
+    timeout: 5
+    argument: diagnostic=0

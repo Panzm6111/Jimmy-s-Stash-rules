@@ -290,6 +290,15 @@
         "format": "yaml",
         "snapshot": "rules/vendor/ai-openai-voice.yaml"
       }
+    ],
+    "网络校时": [
+      {
+        "name": "网络校时",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ntp.yaml",
+        "behavior": "domain",
+        "format": "yaml",
+        "snapshot": "rules/vendor/ntp-community.yaml"
+      }
     ]
   },
   "clash_basic_ads": {

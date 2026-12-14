@@ -16,7 +16,7 @@ def rendered(catalog):
     for item in catalog['modules']:
         source = catalog['sources'][item['source']]
         config = {'name': item['app'] + '广告专项（维护源）',
-                  'desc': CATALOG_VERSION + '；' + item['scope'] + '。已纳入整合入口，无需单独导入；需设备验收。'}
+                  'desc': item.get('version', CATALOG_VERSION) + '；' + item['scope'] + '。已纳入整合入口，无需单独导入；需设备验收。'}
         if item['domains']:
             config['rules'] = ['DOMAIN,' + host + ',广告拦截' for host in item['domains']]
         http = {}

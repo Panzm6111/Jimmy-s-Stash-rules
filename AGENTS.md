@@ -15,7 +15,7 @@
 - Git只纳入交付、复现和接续必要文件；逐项核对再暂存，禁止无差别全量添加。提交、推送、发布、替换Hook或新增定时任务须符合当次任务及既有授权范围，整理文档不自动触发这些操作。
 - 结束回执说明实际变更、验证结果、主文件是否更新、提交/推送状态和下一步。
 
-- 已确认扩展：Clash Verge沿用完整分流，去广告仅域名规则；生成器tools/build_clash.py。两端共享精选 AI组、最优速组、TikTok，具体成员以维护模板及 PROGRESS.md 为准，各业务select组可选；Clash前缀入口显示Jimmy · AI组，TikTok组覆盖TikTok/Instagram及X未被AI规则收录的业务。当前Stash 28份、Clash 27份规则直订上游，7份必要转换由GitHub refresh-rules.yml每日北京时间12:17计划执行（平台调度可能延迟）；有实际变化且验证通过才提交推送main，无变化零提交。用户已授权云端验收后停用电脑任务，Windows旧任务已于2026-10-29先禁用备份、再按用户要求移除系统登记（XML备份保留）；不擅自重装或启用。旧Windows脚本与auto_update.py已退役，云端所需主文档写入逻辑已迁入cloud_update.py；保护其他会话内容。
+- 已确认扩展：Clash Verge沿用完整分流，去广告仅域名规则；生成器tools/build_clash.py。两端共享精选 AI组、最优速组、TikTok，具体成员以维护模板及 PROGRESS.md 为准，各业务select组可选；Clash前缀入口显示Jimmy · AI组，TikTok组覆盖TikTok/Instagram及X未被AI规则收录的业务。当前Stash 29份、Clash 28份规则直订上游，7份必要转换由GitHub refresh-rules.yml每日北京时间12:17计划执行（平台调度可能延迟）；有实际变化且验证通过才提交推送main，无变化零提交。用户已授权云端验收后停用电脑任务，Windows旧任务已于2026-10-29先禁用备份、再按用户要求移除系统登记（XML备份保留）；不擅自重装或启用。旧Windows脚本与auto_update.py已退役，云端所需主文档写入逻辑已迁入cloud_update.py；保护其他会话内容。
 
 - 2026-11-02用户明确要求只保留Stash/Clash各一个最新发布入口，并确认清空旧Git提交历史。config/只保留stash.yaml与clash-verge-auto.yaml；启动维护源移到templates/。保留需求、沟通过程、研究证据、许可证及最新生成/验证所需源码；不再生成旧Merge、扩展脚本、独立Clash或离线ZIP，不重新添加旧电脑任务。
 

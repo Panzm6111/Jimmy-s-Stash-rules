@@ -159,3 +159,37 @@ test('legacy diagnostic argument still emits exactly its fixed log without requi
     assert.deepEqual(execute(store, 'diagnostic=1'), [`[JimmyAds][${moduleId}][${version}] changed`]);
   }
 });
+
+test('all maintained response transforms can report during a manual session', () => {
+  const files = fs.readdirSync(path.join(root, 'tools/ad_transforms')).filter(n => n.endsWith('.js'));
+  assert.equal(files.length, 12);
+  for (const file of files) {
+    const id = path.basename(file, '.js');
+    const store = storage({[sessionKey]: JSON.stringify(session)});
+    observe(store, {id, state: 'unchanged'});
+    assert.equal(store.writes.length, 1, id);
+    assert.equal(store.writes[0].key, 'jimmy.ads.diag.' + id + '.v1');
+    assert.deepEqual(JSON.parse(store.writes[0].value).counts, {unchanged: 1});
+  }
+});
+
+test('generated Zhihu recommendation filter records changes only with explicit observation', () => {
+  const code = fs.readFileSync(path.join(root, 'scripts/ads/zhihu.js'), 'utf8');
+  const store = storage();
+  for (const active of [false, true]) {
+    if (active) store.data.set(sessionKey, JSON.stringify(session));
+    const done = [];
+    vm.runInNewContext(code, {
+      Date: {now: () => now}, $persistentStore: store,
+      $request: {url: 'https://api.zhihu.com/topstory/recommend', method: 'GET'},
+      $response: {status: 200, body: '{"data":[{"type":"feed_advert"},{"id":9876543210987654321}]}'},
+      $done: value => done.push(value)
+    }, {timeout: 1000});
+    assert.equal(done.length, 1);
+    assert.equal(done[0].body, '{"data":[{"id":9876543210987654321}]}');
+    assert.equal(store.writes.length, Number(active));
+  }
+  assert.equal(store.writes[0].key, 'jimmy.ads.diag.zhihu.v1');
+  assert.deepEqual(JSON.parse(store.writes[0].value).counts, {changed: 1});
+  assert.doesNotMatch(store.writes[0].value, /987654321|feed_advert|zhihu.com/);
+});

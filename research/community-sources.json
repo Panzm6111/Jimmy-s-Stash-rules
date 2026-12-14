@@ -383,6 +383,21 @@
       "retained": 5,
       "omitted": [],
       "license": "GPL-3.0"
+    },
+    {
+      "id": "ntp-meta",
+      "repository": "MetaCubeX/meta-rules-dat",
+      "revision": "7f884e9a477d37cc3b913c72d71ad0e29da674d7",
+      "ref": "refs/heads/meta",
+      "path": "geo/geosite/category-ntp.yaml",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/7f884e9a477d37cc3b913c72d71ad0e29da674d7/geo/geosite/category-ntp.yaml",
+      "source_format": "domain_yaml",
+      "source_sha256": "38f152f015ac2e46b6ab1f993476bf1c2ea10426516448367261fa631c8dbb3f",
+      "output": "rules/vendor/ntp-community.yaml",
+      "output_sha256": "e0a3d9fcec16e962570b23e626a65d7a507cf23d2c0c92423432fc5b7f3fdba6",
+      "retained": 113,
+      "omitted": [],
+      "license": "GPL-3.0"
     }
   ],
   "licenses": [

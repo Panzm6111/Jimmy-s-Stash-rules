@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Source pins and independent licenses: docs/SOURCES.md
 name: 微博开屏广告处理（维护源）
-desc: AD-20261020.5；实时/预载空JSON、专用SDK与素材主机、话题/搜索/热搜/评论明确广告项；不是首页全部信息流覆盖。已纳入整合入口，无需单独导入；待真机验收。
+desc: AD-20261215.1；开屏与预取、时间线、发现页及搜索评论中的明确广告，保留热推、普通内容和导航。需设备验收。
 http:
   mitm:
   - bootrealtime.uve.weibo.com
@@ -11,13 +11,14 @@ http:
   - api.weibo.com
   - mapi.weibo.com
   script:
-  - match: ^https?://m?api\.weibo\.c(?:n|om)/2/(?:searchall|page|flowpage|comments/mix_comments|statuses/container_(?:timeline_topic(?:page)?|detail_comment|detail_mix))/?(?:\?|$)
+  - match: ^https?://m?api\.weibo\.c(?:n|om)/2/(?:searchall|page|flowpage|comments/mix_comments|search/container_(?:timeline|discover)|groups/timeline|statuses/(?:unread_(?:hot|friends)_timeline|friends[/_]timeline|container_(?:timeline(?:_topic(?:page)?)?|detail_comment|detail_mix)))/?(?:\?|$)
     name: jimmy_weibo_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   url-rewrite:
+  - ^https?://m?api\.weibo\.c(?:n|om)/2/ad/preload/?(?:\?|$) - reject-dict
   - ^https?://bootrealtime\.uve\.weibo\.com/v\d+/ad/realtime/?(?:\?|$) - reject-dict
   - ^https?://bootpreload\.uve\.weibo\.com/v\d+/ad/preload/?(?:\?|$) - reject-dict
 script-providers:

@@ -185,7 +185,7 @@
       "id": "dianping",
       "app": "大众点评",
       "file": "modules/ads/dianping.stoverride",
-      "scope": "仅 loadsplashconfig 开屏配置；不删普通首页、优惠或评价",
+      "scope": "仅 loadsplashconfig 和独立 adshopping 端点，保留首页、评价、团购和商户图片",
       "license": "GPL-3.0-only",
       "source": "fmz-rewrite",
       "mitm": [
@@ -201,6 +201,15 @@
             "https://mapi.dianping.com/mapi/operating/loadsplashconfigExtra"
           ],
           "upstream_action": "reject"
+        },
+        {
+          "match": "^https?://mapi\\.dianping\\.com/adshopping/?(?:\\?|$)",
+          "positive": "https://mapi.dianping.com/adshopping?x=1",
+          "negative": [
+            "https://mapi.dianping.com/adshoppingcart",
+            "https://mapi.dianping.com/shop"
+          ],
+          "upstream_action": "reject"
         }
       ],
       "domains": [],
@@ -212,14 +221,19 @@
         {
           "line": 1299,
           "text": "^https?:\\/\\/mapi\\.dianping\\.com\\/mapi\\/operating\\/(?>indexopsmodules|loadsplashconfig) url reject"
+        },
+        {
+          "line": 1302,
+          "text": "^https?:\\/\\/mapi\\.dianping\\.com\\/adshopping url reject"
         }
-      ]
+      ],
+      "version": "AD-20261215.1"
     },
     {
       "id": "amap",
       "app": "高德地图",
       "file": "modules/ads/amap.stoverride",
-      "scope": "两个独立启动广告接口及 optimus 广告域名；保留路线、定位和普通地图图片",
+      "scope": "启动广告初始化、两种开屏路径和精确 Optimus 素材主机，保留定位、搜地点与导航",
       "license": "GPL-3.0-only",
       "source": "fmz-rewrite",
       "mitm": [
@@ -237,7 +251,7 @@
           "upstream_action": "reject-dict"
         },
         {
-          "match": "^https?://amap\\-aos\\-info\\-nogw\\.amap\\.com/ws/aos/alimama/splash_screen_rt/?(?:\\?|$)",
+          "match": "^https?://amap\\-aos\\-info\\-nogw\\.amap\\.com/ws/aos/alimama/splash_screen(?:_rt)?/?(?:\\?|$)",
           "positive": "https://amap-aos-info-nogw.amap.com/ws/aos/alimama/splash_screen_rt?x=1",
           "negative": [
             "https://amap-aos-info-nogw.amap.com/ws/aos/route",
@@ -248,10 +262,11 @@
       ],
       "domains": [
         "optimus-ads.amap.com",
-        "optimus-ads.amap.com.w.alikunlun.com"
+        "optimus-ads.amap.com.w.alikunlun.com",
+        "optimus-ads-ykx.amap.com"
       ],
       "script": null,
-      "notes": "",
+      "notes": "补充同一精确主机的 splash_screen。依据 bm-native 第 206 行，仅匹配完整路径。素材域名另见 research/ad-routing-review.json。",
       "device_tested": false,
       "default_enabled": false,
       "source_evidence": [
@@ -271,7 +286,8 @@
           "line": 1824,
           "text": "^https?:\\/\\/amap-aos-info-nogw\\.amap\\.com\\/ws\\/aos\\/alimama\\/splash_screen_rt url reject"
         }
-      ]
+      ],
+      "version": "AD-20261215.1"
     },
     {
       "id": "umetrip",
@@ -572,7 +588,7 @@
       "id": "taopiaopiao",
       "app": "淘票票",
       "file": "modules/ads/taopiaopiao.stoverride",
-      "scope": "仅 queryloadingbanner 启动广告；保留普通活动、选座和购票",
+      "scope": "启动横幅和独立广告查询，保留普通活动、选座、票价及下单",
       "license": "GPL-3.0-only",
       "source": "fmz-rewrite",
       "mitm": [
@@ -583,10 +599,19 @@
           "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.film\\.mtopadvertiseapi\\.queryloadingbanner(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)",
           "positive": "https://acs.m.taobao.com/gw/mtop.film.mtopadvertiseapi.queryloadingbanner/1.0/?x=1",
           "negative": [
-            "https://acs.m.taobao.com/gw/mtop.film.mtopadvertiseapi.queryadvertise/1.0/",
+            "https://acs.m.taobao.com/gw/mtop.film.mtopadvertiseapi.queryadvertiseInfo/1.0/",
             "https://acs.m.taobao.com/gw/mtop.film.order.create/1.0/"
           ],
           "upstream_action": "reject"
+        },
+        {
+          "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.film\\.mtopadvertiseapi\\.queryadvertise(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)",
+          "positive": "https://acs.m.taobao.com/gw/mtop.film.mtopadvertiseapi.queryadvertise/1.0/?x=1",
+          "negative": [
+            "https://acs.m.taobao.com/gw/mtop.film.mtopadvertiseapi.queryadvertiseInfo/1.0/",
+            "https://acs.m.taobao.com/gw/mtop.film.order.create/1.0/"
+          ],
+          "upstream_action": "reject-dict"
         }
       ],
       "domains": [],
@@ -598,8 +623,13 @@
         {
           "line": 4442,
           "text": "^https?:\\/\\/acs\\.m\\.taobao\\.com\\/gw\\/mtop\\.film\\.mtopadvertiseapi\\.(queryadvertise|queryloadingbanner)\\/ url reject"
+        },
+        {
+          "line": 4432,
+          "text": "^https?:\\/\\/acs\\.m\\.taobao\\.com\\/gw\\/mtop\\.film\\.mtopadvertiseapi\\.queryadvertise url reject-dict"
         }
-      ]
+      ],
+      "version": "AD-20261215.1"
     },
     {
       "id": "netease-mail",
@@ -652,7 +682,7 @@
       "id": "netease-music",
       "app": "网易云音乐",
       "file": "modules/ads/netease-music.stoverride",
-      "scope": "interface、interface1–9及ipv4精确主机的api/ad和eapi/ad；不解密EAPI正文",
+      "scope": "仅 api、eapi、xeapi 的 ad 和 ocpc/ad 路径及广告素材主机，保留歌曲、会员和播放",
       "license": "GPL-3.0-only",
       "source": "fmz-rewrite",
       "mitm": [
@@ -670,7 +700,7 @@
       ],
       "rewrite": [
         {
-          "match": "^https?://interface\\.music\\.163\\.com/e?api/ad(?:/[^?#]*)?(?:\\?|$)",
+          "match": "^https?://interface\\.music\\.163\\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\\?|$)",
           "positive": "https://interface.music.163.com/eapi/ad/get?x=1",
           "negative": [
             "https://interface.music.163.com/eapi/song/enhance/player/url",
@@ -680,7 +710,7 @@
           "upstream_action": "reject-dict"
         },
         {
-          "match": "^https?://interface3\\.music\\.163\\.com/e?api/ad(?:/[^?#]*)?(?:\\?|$)",
+          "match": "^https?://interface3\\.music\\.163\\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\\?|$)",
           "positive": "https://interface3.music.163.com/eapi/ad/get?x=1",
           "negative": [
             "https://interface3.music.163.com/eapi/song/enhance/player/url",
@@ -690,7 +720,7 @@
           "upstream_action": "reject-dict"
         },
         {
-          "match": "^https?://ipv4\\.music\\.163\\.com/e?api/ad(?:/[^?#]*)?(?:\\?|$)",
+          "match": "^https?://ipv4\\.music\\.163\\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\\?|$)",
           "positive": "https://ipv4.music.163.com/eapi/ad/get?x=1",
           "negative": [
             "https://ipv4.music.163.com/eapi/song/enhance/player/url",
@@ -700,7 +730,7 @@
           "upstream_action": "reject-dict"
         },
         {
-          "match": "^https?://interface[124-9]\\.music\\.163\\.com/e?api/ad(?:/[^?#]*)?(?:\\?|$)",
+          "match": "^https?://interface[124-9]\\.music\\.163\\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\\?|$)",
           "positive": "https://interface2.music.163.com/eapi/ad/get?x=1",
           "negative": [
             "https://interface2.music.163.com/eapi/address",
@@ -710,7 +740,11 @@
           "upstream_action": "reject-dict"
         }
       ],
-      "domains": [],
+      "domains": [
+        "iadmat.nosdn.127.net",
+        "iadmusicmat.music.126.net",
+        "iadmusicmatvideo.music.126.net"
+      ],
       "script": null,
       "notes": "按上游interface加一位数字补齐1–9，使用精确MITM主机。EAPI加密正文不能假定接受空JSON；效果待设备确认。不改音乐权限、云贝或会员状态。",
       "device_tested": false,
@@ -723,8 +757,21 @@
         {
           "line": 5188,
           "text": "https?:\\/\\/(ipv4|interface\\d?)\\.music\\.163.com\\/e?api\\/ad url reject-dict"
+        },
+        {
+          "line": 5019,
+          "text": "host, iadmat.nosdn.127.net, reject"
+        },
+        {
+          "line": 5020,
+          "text": "host, iadmusicmat.music.126.net, reject"
+        },
+        {
+          "line": 5021,
+          "text": "host, iadmusicmatvideo.music.126.net, reject"
         }
-      ]
+      ],
+      "version": "AD-20261215.1"
     },
     {
       "id": "xiachufang",
@@ -1157,7 +1204,7 @@
       "id": "zhihu",
       "app": "知乎",
       "file": "modules/ads/zhihu.stoverride",
-      "scope": "开屏、顶部横幅、回答/文章底部commercial_api广告与ad-style-service；不包含全部信息流广告",
+      "scope": "商业开屏、横幅、底部广告和问答广告卡，推荐流仅移除 feed_advert",
       "license": "GPL-3.0-only",
       "source": "fmz-rewrite",
       "mitm": [
@@ -1168,7 +1215,7 @@
           "match": "^https://api\\.zhihu\\.com/commercial_api/(?:launch_v2|real_time_launch_v2|banners_v3/app_topstory_banner)/?(?:\\?|$)",
           "positive": "https://api.zhihu.com/commercial_api/real_time_launch_v2?x=1",
           "negative": [
-            "https://api.zhihu.com/topstory/recommend",
+            "https://api.zhihu.com/topstory/recommendations",
             "https://api.zhihu.com/commercial_api/real_time_launch_v2Extra",
             "https://api.zhihu.com/answers/123"
           ],
@@ -1190,11 +1237,31 @@
             "https://api.zhihu.com/commercial_api/article/123/bottom-v2Extra"
           ],
           "upstream_action": "reject-dict"
+        },
+        {
+          "match": "^https://api\\.zhihu\\.com/distribute/rhea/qa_ad_card/h5/recommendation/?(?:\\?|$)",
+          "positive": "https://api.zhihu.com/distribute/rhea/qa_ad_card/h5/recommendation?x=1",
+          "negative": [
+            "https://api.zhihu.com/distribute/rhea/qa_card/h5/recommendation",
+            "https://api.zhihu.com/answers/123"
+          ],
+          "upstream_action": "reject-dict"
         }
       ],
       "domains": [],
-      "script": null,
-      "notes": "新增回答/文章底部商业广告专用接口；不拦正常answers/articles内容与推荐流。上游其他界面净化及会员相关修改不导入。",
+      "script": {
+        "name": "jimmy_zhihu_ads",
+        "path": "scripts/ads/zhihu.js",
+        "match": "^https://api\\.zhihu\\.com/topstory/recommend/?(?:\\?|$)",
+        "positive": "https://api.zhihu.com/topstory/recommend?limit=10",
+        "negative": [
+          "https://api.zhihu.com/topstory/recommendation",
+          "https://api.zhihu.com/questions/123/answers",
+          "https://api.zhihu.com/search"
+        ],
+        "argument": "diagnostic=0"
+      },
+      "notes": "原生路径规则沿用 fmz200。推荐流响应逻辑单独采用 app2smile/rules 的 MIT 来源，锁文件记录版本。保留普通条目、回答与分页，跳过未知结构。",
       "device_tested": false,
       "default_enabled": false,
       "source_evidence": [
@@ -1209,8 +1276,13 @@
         {
           "line": 6565,
           "text": "^https:\\/\\/api\\.zhihu\\.com\\/commercial_api\\/(answer\\/\\d+\\/bottom-v2|article\\/\\d+\\/bottom-v2|banners_v3\\/app_topstory_banner|launch_v2|real_time_launch_v2) url reject-dict"
+        },
+        {
+          "line": 6597,
+          "text": "^https:\\/\\/api\\.zhihu\\.com\\/distribute\\/rhea\\/qa_ad_card\\/h5\\/recommendation\\? url reject-dict"
         }
-      ]
+      ],
+      "version": "AD-20261215.1"
     },
     {
       "id": "alipan",
@@ -1302,13 +1374,24 @@
       "id": "jingdong",
       "app": "京东",
       "file": "modules/ads/jingdong.stoverride",
-      "scope": "仅 URL 中 functionId=start 的历史开屏展示字段；不包含全部京东广告",
+      "scope": "启动展示字段和独立 queryMaterialAdverts 请求，保留购物车、订单、支付与领券",
       "license": "GPL-2.0",
       "source": "bm-startup",
       "mitm": [
         "api.m.jd.com"
       ],
-      "rewrite": [],
+      "rewrite": [
+        {
+          "match": "^https://api\\.m\\.jd\\.com/client\\.action\\?functionId=queryMaterialAdverts(?:&(?:client|clientVersion|body|appid|uuid|t|sign|st|sv|build|partner|networkType|osVersion|screen|d_brand|d_model|lang|area|uts|h5st)=[^&#]*)*$",
+          "positive": "https://api.m.jd.com/client.action?functionId=queryMaterialAdverts&client=apple&body=sample",
+          "negative": [
+            "https://api.m.jd.com/client.action?functionId=queryMaterialAdvertsExtra",
+            "https://api.m.jd.com/client.action?functionId=queryMaterialAdverts&functionId=order",
+            "https://api.m.jd.com/client.action?functionId=cart"
+          ],
+          "upstream_action": "reject-dict"
+        }
+      ],
       "domains": [],
       "script": {
         "name": "jimmy_jingdong_ads",
@@ -1321,7 +1404,7 @@
         ],
         "argument": "diagnostic=0"
       },
-      "notes": "已核对源码实际 images/showTimes/showTimesDaily 分支；原证据摘录曾错误指向其他App，现已更正。POST正文中的 functionId 不捕获；未知结构放行，不拦整个 client.action，也不处理订单、京豆和券。",
+      "notes": "已核对源码实际 images/showTimes/showTimesDaily 分支；原证据摘录曾错误指向其他App，现已更正。POST正文中的 functionId 不捕获；未知结构放行，不拦整个 client.action，也不处理订单、京豆和券。 仅拦截首参数精确且后续参数类型已核对的独立广告物料查询，未知参数、重复 functionId 和普通业务函数均不拦截。",
       "device_tested": false,
       "default_enabled": false,
       "source_evidence": [
@@ -1357,7 +1440,8 @@
           "line": 126,
           "text": "          obj.showTimesDaily = 0;"
         }
-      ]
+      ],
+      "version": "AD-20261215.1"
     },
     {
       "id": "meituan",

@@ -6,7 +6,7 @@
 function observeAdState(id, version, state) {
   try {
     const modules = ['alipan', 'bilibili', 'cainiao', 'jingdong', 'luckin',
-      'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu'];
+      'meituan', 'taobao', 'tieba', 'wechat-articles', 'weibo', 'xiaohongshu', 'zhihu'];
     const states = ['url-unmatched', 'unsupported-method', 'body-unavailable',
       'body-too-large', 'http-error', 'unsupported-status', 'non-json',
       'parse-error', 'unsupported-schema', 'unsafe-json', 'unchanged', 'changed', 'exception'];

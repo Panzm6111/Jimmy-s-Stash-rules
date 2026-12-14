@@ -2,10 +2,14 @@
 payload:
 - DOMAIN,optimus-ads.amap.com
 - DOMAIN,optimus-ads.amap.com.w.alikunlun.com
+- DOMAIN,optimus-ads-ykx.amap.com
 - DOMAIN,ma-adx.ctrip.com
 - DOMAIN,emdcadvertise.eastmoney.com
 - DOMAIN,bdsp-x.jd.com
 - DOMAIN,dsp-x.jd.com
+- DOMAIN,iadmat.nosdn.127.net
+- DOMAIN,iadmusicmat.music.126.net
+- DOMAIN,iadmusicmatvideo.music.126.net
 - DOMAIN,ad.12306.cn
 - DOMAIN,ads.uc.cn
 - DOMAIN,adslot.uc.cn
@@ -19,3 +23,18 @@ payload:
 - DOMAIN,ads-img-al.xhscdn.com
 - DOMAIN,ads-video-al.xhscdn.com
 - DOMAIN,ads-video-qc.xhscdn.com
+- DOMAIN,api.bridgeoos.com
+- DOMAIN,da.bridgeoos.com
+- DOMAIN,tk.bridgeoos.com
+- DOMAIN,ad-api.adn-plus.com.cn
+- DOMAIN,c3.gdt.qq.com
+- DOMAIN,ipv4.gdt.qq.com
+- DOMAIN,v2mi.gdt.qq.com
+- DOMAIN,v3.gdt.qq.com
+- DOMAIN,sdktmp.hubcloud.com.cn
+- DOMAIN,res1.hubcloud.com.cn
+- DOMAIN,mores.toponad.com
+- DOMAIN,open.e.kuaishou.cn
+- DOMAIN,open.kuaishouzt.com
+- DOMAIN,sdk.beizi.biz
+- DOMAIN,ad.us.sinaimg.cn

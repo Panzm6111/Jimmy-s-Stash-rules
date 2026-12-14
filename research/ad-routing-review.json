@@ -1,0 +1,127 @@
+{
+  "version": "AD-20261215.1",
+  "review": "Public candidate sets examined offline. Domain matches alone do not establish ad delivery. No upstream code, shared CDN suffixes, IP lists, tracking bundles or raw traffic imported.",
+  "sources": {
+    "sukka": {
+      "url": "https://ruleset.skk.moe/Clash/domainset/reject.txt",
+      "sha256": "4ee6877ad50578c8ec7a933d2ea1c5ab43009832b1ab2222811c0c0fa2ba9147"
+    },
+    "oisd": {
+      "url": "https://small.oisd.nl/domainswild2",
+      "sha256": "b7ebd7bab3045e5c5701ab2017842f8ee1bf653f6d4ef55b8d48a4d2dd8ba9e0"
+    },
+    "adrules": {
+      "url": "https://raw.githubusercontent.com/Cats-Team/AdRules/main/adrules_domainset.txt",
+      "sha256": "dfcc0738703bfdc62fb120390d01d0c47765d4c4d0b497ab74e763b9142e94d7"
+    },
+    "advertising": {
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Advertising/Advertising_Classical.yaml",
+      "sha256": "486be477a8bb0196afc2d2ea18a9e4ebd9edfee822ce1ed694d1f8bd82c53f62"
+    },
+    "only_ads": {
+      "url": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash-Only.Ads.yaml",
+      "sha256": "d53b16d5de4b9455d47f42736e57e50b863a75b66bc04181e98db3f5c8e62a6e"
+    },
+    "category_ads_all": {
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.yaml",
+      "sha256": "147230b48b15fc96d26f17a9764d26d7214933f4d3d8a45a2946b505e83bb2ed"
+    },
+    "anti_ad": {
+      "url": "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-clash.yaml",
+      "sha256": "a65437d7d7c5f64838d52e8b2e85a75f430589245494a43e99901430805f4148"
+    },
+    "music_paths": {
+      "url": "https://raw.githubusercontent.com/Thelongdarkorg/loon-plugins/main/netease_cloudmusic_splash_ad_block.plugin",
+      "sha256": "d14ce4c443340f990425accf2dfcaadbf4056f17025ad9b134fd59b72dd87edd"
+    },
+    "jd_paths": {
+      "url": "https://raw.githubusercontent.com/Thelongdarkorg/loon-plugins/main/jd_splash_ad_block.plugin",
+      "sha256": "37fb428e73351604f1ccf677667b448a8b6191db8f3f580b7a9abdcd2c4cbaf9"
+    },
+    "weibo_paths": {
+      "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/master/weibo_json.js",
+      "sha256": "1714a128eb1e2cc5c333e93bd66c860cbaa6a76bae0a3c9d15d5138fcd30b151"
+    },
+    "fmz_rewrite": {
+      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/QuantumultX/rewrite/rewrite.snippet",
+      "sha256": "a04a608f49062863ced05e06c592d3283fcd216c8da85693f011448a16ac184f"
+    }
+  },
+  "platforms": [
+    {
+      "scope": "Ad mediation and reporting only",
+      "checks": [
+        "sukka",
+        "adrules",
+        "oisd"
+      ],
+      "hosts": [
+        "api.bridgeoos.com",
+        "da.bridgeoos.com",
+        "tk.bridgeoos.com"
+      ]
+    },
+    {
+      "scope": "Dedicated ad request endpoint only",
+      "checks": [
+        "anti_ad",
+        "https://github.com/Aioneas/Surge/blob/main/Module/adblock.sgmodule"
+      ],
+      "hosts": [
+        "ad-api.adn-plus.com.cn"
+      ]
+    },
+    {
+      "scope": "Tencent GDT ad hosts, not the parent qq.com or login and game services",
+      "checks": [
+        "anti_ad",
+        "category_ads_all",
+        "sukka",
+        "adrules"
+      ],
+      "hosts": [
+        "c3.gdt.qq.com",
+        "ipv4.gdt.qq.com",
+        "v2mi.gdt.qq.com",
+        "v3.gdt.qq.com"
+      ]
+    },
+    {
+      "scope": "Mobile ad resources and delivery, no global SDK or CDN suffixes",
+      "checks": [
+        "only_ads",
+        "adrules"
+      ],
+      "hosts": [
+        "sdktmp.hubcloud.com.cn",
+        "res1.hubcloud.com.cn",
+        "mores.toponad.com",
+        "open.e.kuaishou.cn",
+        "open.kuaishouzt.com",
+        "sdk.beizi.biz"
+      ]
+    },
+    {
+      "scope": "Dedicated Weibo ad media",
+      "checks": [
+        "advertising",
+        "anti_ad",
+        "adrules"
+      ],
+      "hosts": [
+        "ad.us.sinaimg.cn"
+      ]
+    }
+  ],
+  "decisions": {
+    "amap": "Sukka Reject Base confirms the exact Optimus YKX ad host. No changes to map API, location or tile domains.",
+    "weibo": "Endpoint and schema review only: weibo_paths, fmz_rewrite and pinned weibo_ads.js. Match ad/preload, explicit ad flags on known timeline rows. No feed clearing, navigation changes or logging.",
+    "zhihu": "MIT attribution and source pin in sources.lock.json. Filter only feed_advert in a top-level recommendation list. Keep all answer and video data.",
+    "jingdong": "jd_paths identifies queryMaterialAdverts. Restrict the function name and additional parameters. Do not touch basicConfig, order, rewards or shopping cart.",
+    "music": "music_paths identifies ocpc/ad. Additional /xeapi/ad family reference https://gist.github.com/HeartsPartnered/1e0f1cb13e8b0ee09f744d065a263ba2 . No decryption of application payloads.",
+    "ctrip": "Retain ma-adx only. Broad tripAds rejection risks breaking shared images. See ad-catalog.json.",
+    "eastmoney": "Protect quotes, account and configuration APIs. Retain only the dedicated advertising host.",
+    "ntp": "Whole MetaCubeX category-ntp after service rules and before generic proxy. Only the NTP pool suffix and ntp.nasa.gov are inline fallbacks. No global port or UDP override.",
+    "large_sets": "Full Advertising and analytics/privacy lists can match legitimate finance, configuration, authentication or DNS services. Keep them as review inputs only. Full Stash AdvertisingLite, last-resort Only.Ads and Clash category-ads remain independent."
+  }
+}

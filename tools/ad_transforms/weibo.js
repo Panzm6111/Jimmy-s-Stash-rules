@@ -15,6 +15,18 @@ function marked(value) {
 function promoted(value) {
   return marked(value) || (record(value) && marked(value.ad));
 }
+// Home timelines carry 64-bit post IDs. Filter only documented top-level
+// timeline rows, preserving the original bytes of retained values.
+function feedAd(post) {
+  return record(post) && (post.mblogtypename === '广告' || post.is_ad === 1 ||
+    post.ad_state === 1 || (record(post.promotion) && post.promotion.type === 'ad'));
+}
+if (/\/2\/(?:groups\/timeline|statuses\/(?:unread_(?:hot|friends)_timeline|friends[/_]timeline))\/?$/.test(endpoint)) {
+  return filterRows('statuses', feedAd);
+}
+if (/\/2\/(?:search\/container_(?:timeline|discover)|statuses\/container_timeline)\/?$/.test(endpoint)) {
+  return filterRows('items', row => record(row) && row.category === 'feed' && feedAd(row.data));
+}
 if (/\/2\/page\/?$/.test(endpoint)) {
   if (!Array.isArray(obj.cards) || !record(obj.cards[0]) || !Array.isArray(obj.cards[0].card_group)) return false;
   obj.cards[0].card_group = obj.cards[0].card_group.filter(v => !(record(v) && promoted(v.promotion)));

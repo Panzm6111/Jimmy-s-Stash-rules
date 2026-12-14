@@ -216,7 +216,7 @@
       "modules": [
         "modules/ads/dianping.stoverride"
       ],
-      "scope": "仅 loadsplashconfig 开屏配置；不删普通首页、优惠或评价",
+      "scope": "仅 loadsplashconfig 和独立 adshopping 端点，保留首页、评价、团购和商户图片",
       "reason": "已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。",
       "public_source_matches": [
         {
@@ -380,7 +380,7 @@
       "modules": [
         "modules/ads/amap.stoverride"
       ],
-      "scope": "两个独立启动广告接口及 optimus 广告域名；保留路线、定位和普通地图图片",
+      "scope": "启动广告初始化、两种开屏路径和精确 Optimus 素材主机，保留定位、搜地点与导航",
       "reason": "已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。",
       "public_source_matches": [
         {
@@ -608,7 +608,7 @@
       "modules": [
         "modules/ads/jingdong.stoverride"
       ],
-      "scope": "仅 URL 中 functionId=start 的历史开屏展示字段；不包含全部京东广告",
+      "scope": "启动展示字段和独立 queryMaterialAdverts 请求，保留购物车、订单、支付与领券",
       "reason": "AD-20261020.1按固定来源补充部分处理链，完整边界见AD-ARCHITECTURE第3部分；尚无真实iPhone效果验收。",
       "public_source_matches": [
         {
@@ -1172,7 +1172,7 @@
       "modules": [
         "modules/ads/taopiaopiao.stoverride"
       ],
-      "scope": "仅 queryloadingbanner 启动广告；保留普通活动、选座和购票",
+      "scope": "启动横幅和独立广告查询，保留普通活动、选座、票价及下单",
       "reason": "已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。",
       "public_source_matches": [
         {
@@ -1351,7 +1351,7 @@
       "modules": [
         "modules/ads/netease-music.stoverride"
       ],
-      "scope": "interface、interface1–9及ipv4精确主机的api/ad和eapi/ad；不解密EAPI正文",
+      "scope": "仅 api、eapi、xeapi 的 ad 和 ocpc/ad 路径及广告素材主机，保留歌曲、会员和播放",
       "reason": "上游匹配 interface 加可选数字；AD-20261020.5已按审核范围列出 interface、interface1至interface9及ipv4精确主机，不扩成任意编号或全域通配。EAPI 加密正文不能假定接受空JSON；端点、响应语义和开屏效果均待设备确认。不改音乐权限、云贝或会员真实状态。",
       "public_source_matches": [
         {
@@ -1371,8 +1371,8 @@
       "modules": [
         "modules/ads/weibo.stoverride"
       ],
-      "scope": "AD-20261020.1；实时/预载空JSON、专用SDK与素材主机、话题/搜索明确广告项；不是首页全部信息流覆盖。待真机验收。",
-      "reason": "AD-20261020.1按固定来源补充部分处理链，完整边界见AD-ARCHITECTURE第3部分；尚无真实iPhone效果验收。",
+      "scope": "实时与预加载开屏、时间线、发现页及既有话题、搜索、评论中的明确广告项",
+      "reason": "仅匹配已知结构和广告标记，保留关注、热推、普通视频和分页，真机效果待验收。",
       "public_source_matches": [],
       "device_tested": false
     },
@@ -1771,8 +1771,8 @@
       "modules": [
         "modules/ads/zhihu.stoverride"
       ],
-      "scope": "开屏、顶部横幅、回答/文章底部commercial_api广告与ad-style-service；不包含全部信息流广告",
-      "reason": "上游其他脚本还处理回答与推荐流，但未整体引入。本模块只匹配明确广告端点，不把有限路径等同于知乎全界面去广告；普通回答、搜索与推荐保留。",
+      "scope": "商业开屏、横幅、底部广告和问答广告卡，推荐流仅移除 feed_advert",
+      "reason": "原生路径规则沿用 fmz200。推荐流响应逻辑单独采用 app2smile/rules 的 MIT 来源，锁文件记录版本。保留普通条目、回答与分页，跳过未知结构。",
       "public_source_matches": [
         {
           "source": "fmz-rewrite",

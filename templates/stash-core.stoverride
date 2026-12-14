@@ -376,6 +376,11 @@ rule-providers:
     behavior: classical
     url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/rules/vendor/social-community.yaml
     interval: 86400
+  网络校时:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/rules/vendor/ntp-community.yaml
+    interval: 86400
   通用代理:
     type: http
     behavior: classical
@@ -499,6 +504,10 @@ rules:
 - RULE-SET,Microsoft服务,Microsoft
 - RULE-SET,国内服务,DIRECT
 - RULE-SET,海外社交,TikTok
+# Preserve earlier service selectors. Keep pool fallback if the remote NTP list is unavailable.
+- RULE-SET,网络校时,DIRECT
+- DOMAIN-SUFFIX,pool.ntp.org,DIRECT
+- DOMAIN,ntp.nasa.gov,DIRECT
 - RULE-SET,通用代理,总代理
 - GEOIP,CN,DIRECT
 - MATCH,未匹配流量

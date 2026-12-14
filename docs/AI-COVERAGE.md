@@ -1,6 +1,6 @@
 # AI 分流与设备核对
 
-ROUTE-20261212.2 保留一个 AI 入口。Stash 显示为 `AI组`，Clash 显示为 `Jimmy · AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+ROUTE-20261215.1 保留一个 AI 入口。Stash 显示为 `AI组`，Clash 显示为 `Jimmy · AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
 
 ### 先选可用地区，再比较当地延迟
 
@@ -35,7 +35,7 @@ Google 登录页 `accounts.google.com` 与令牌交换、刷新主机 `oauth2.go
 
 两端为 AI 域名分类及明确主机配置 1.1.1.1、8.8.8.8 的加密 DNS，通过 AI组发起。机场节点自己的域名单独解析，避免连接代理时循环依赖。Stash iOS 3.6+ 使用 `follow-rule`，Clash 绑定具名代理组。语音 IP 规则使用 `no-resolve`。[Stash DNS](https://stash.wiki/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
-1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261212.2**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
+1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261215.1**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
 2. 等候规则集更新，重新打开 AI 应用并新建连接。旧的长连接可能继续使用原出口。
 3. 在连接记录看业务域名、命中策略与最终节点。例如 ChatGPT 的 `ws.chatgpt.com`、Claude 的 `api.anthropic.com`、Gemini 的 `generativelanguage.googleapis.com` 应当收敛到同一 AI组。若发现香港或直连，先停止该账号会话，再核对规则模式、主配置版本、私人覆写和机场出口。
 

@@ -1,5 +1,11 @@
 # 来源、许可证与维护
 
+## 2026-12-15 的新增来源
+
+[网络校时](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/category-ntp.yaml)按整份域名列表直订，初次审核 113 条。固定提交、哈希和 GPL-3.0 许可见[社区来源](../research/community-sources.json)。[知乎推荐流参考](https://github.com/app2smile/rules/blob/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/js/zhihu.js)沿用[MIT 许可](../licenses/app2smile-MIT.txt)，仅适配 feed_advert，移除日志、通知及视频 ID 处理。微博继续沿用 fmz200 的 GPL-3.0 版本，新增列表处理为本地实现。
+
+[广告复核](../research/ad-routing-review.json)列出对照库、文件摘要与按主机核实的决定。外部规则仅作交叉检查，未引入完整追踪拦截库或运行第三方远程脚本。精确主机由现有模块和审核表共同生成，普通规则的云端转换不自动扩充这张表。
+
 核实日期 2026-10-20。未运行第三方签到代码；已读取的文件、完整 Git SHA、内容 SHA256 与仓库最新提交时间分别见 [projects.json](../research/projects.json) 和 [sources.lock.json](../research/sources.lock.json)。仓库有新提交不证明每个旧脚本仍然有效。
 
 2026-11-02新增秋风纯广告整集，固定提交`72dd30fb6d5e2ff7b5bcdbecf164d288f41d9dfa`，来源/输入输出哈希见[community-sources.json](../research/community-sources.json)，[GPL-3.0许可证](../licenses/AWAvenue-GPL-3.0.txt)。运行时直订Only.Ads域名YAML，完整保留精确/后缀语义，只用于Stash最低优先级手机补充；原HTTP/JS不变。
@@ -19,7 +25,7 @@
 
 ## 更新策略
 
-兼容规则由客户端直接订阅维护中的上游，86400秒尝试刷新；Stash 28份、Clash 27份。7份必要转换由GitHub每天北京时间12:17计划执行，有实际变化且验证通过才发布，另检查29个直订URL和两端代表性路由。旧电脑任务已移除，不需日常开机维护。
+兼容规则由客户端直接订阅维护中的上游，86400秒尝试刷新；Stash 29份、Clash 28份。7份必要转换由GitHub每天北京时间12:17计划执行，有实际变化且验证通过才发布，另检查30个直订URL和两端代表性路由。旧电脑任务已移除，不需日常开机维护。
 
 HTTP/JS、MITM和许可变化仍须审查，远程JS读取本仓库发布版本，不直接执行上游未知代码。开启主配置自动更新，结构变更发布后立即刷新；iOS后台/断网时不保证准点。手动维护工具仅供需要时审查，统一机制见[更新说明](UPDATES.md)。以下命令保留供维护者审查指定提交：
 
@@ -77,7 +83,7 @@ AD-20261020.2曾在整合入口和本地包使用`script-providers.content`；�
 
 ## 广告构建与证据同步
 
-`research/ad-catalog.json`是35个生成模块的源数据；原5款模块在原路径维护。`tools/ad_transforms`保存11份有归属的广告转换源，`build_ad_scripts.py`生成同名稳定JS并引入原创观察记录逻辑；`build_ad_diagnostics.py`生成手动自检页、对应模块和旧只读probe。`build_subscription.py`构建原公共入口，`config_helpers.py`提供当前生成链共用的序列化和规则展开函数，不再构建旧离线包。详细规格的真实声明/完整JS附录由`render_ad_architecture.py`生成，避免文档再次保留旧代码。
+`research/ad-catalog.json`是35个生成模块的源数据；原5款模块在原路径维护。`tools/ad_transforms`保存12份有归属的广告转换源，`build_ad_scripts.py`生成同名稳定JS并引入原创观察记录逻辑；`build_ad_diagnostics.py`生成手动自检页、对应模块和旧只读probe。`build_subscription.py`构建原公共入口，`config_helpers.py`提供当前生成链共用的序列化和规则展开函数，不再构建旧离线包。详细规格的真实声明/完整JS附录由`render_ad_architecture.py`生成，避免文档再次保留旧代码。
 
 维护者修改功能后执行`python -X utf8 tools/build_ads.py --write`重建，再运行`python tools/validate.py`及私人配置回归。纯文字调整仍须检查生成一致性、链接和运行结构未变，不把重复运行功能测试当作新的手机证据。输出哈希由构建同步，**不改变上游固定SHA或源哈希**；升级来源仍须先审查许可、实际代码与业务影响。不能为通过审计修改源校验值或关闭TLS。真实手机验收单独记录，当前均未完成。
 
@@ -85,4 +91,4 @@ AD-20261020.2曾在整合入口和本地包使用`script-providers.content`；�
 
 2026-10-20重新拉取fmz200完整公开仓库并审查实际源码，HEAD仍为`5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97`，不是新的上游版本。GPL-3.0许可证文本与已保存文件一致。新增范围、原文件及行号、正常业务保护与未采用内容见[接入明细](FMZ-INTEGRATION.md)；10份审阅文件的固定URL和SHA256见[审计JSON](../research/fmz-integration.json)。不直接加载Quantumult X或Surge整包；保留源许可和署名，公开改写源码。
 
-新增5条原生动作（合计43条），补齐小红书/微博主机和微博广告分支，以及有来源依据的HTTP匹配。当前58个App精确MITM主机加自检example.com，共59个；解密覆盖整个精确主机，实际修改限于所列路径。规则和脚本由本仓库生成发布，手机不直接加载fmz200 main。上游变化仍由现有maintain.py报告后审阅适配；不会自动执行未审查上游脚本。
+当时新增5条原生动作（合计43条），补齐小红书/微博主机和微博广告分支，以及有来源依据的HTTP匹配。当前58个App精确MITM主机加自检example.com，共59个；解密覆盖整个精确主机，实际修改限于所列路径。规则和脚本由本仓库生成发布，手机不直接加载fmz200 main。上游变化仍由现有maintain.py报告后审阅适配；不会自动执行未审查上游脚本。

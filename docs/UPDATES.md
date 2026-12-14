@@ -1,13 +1,13 @@
 # 更新机制与日常使用
 
-Stash 与 Clash 同为 ROUTE-20261212.2。刷新并应用原主订阅以取得策略和规则顺序。手机保留私人机场和 MitM，继续停用旧服务检测覆写。[设备核对](ROUTING.md#iphone-service-health)
+Stash 与 Clash 同为 ROUTE-20261215.1。刷新并应用原主订阅以取得策略和规则顺序。手机保留私人机场和 MitM，继续停用旧服务检测覆写。[设备核对](ROUTING.md#iphone-service-health)
 
 | 内容 | 执行位置和更新方式 |
 |---|---|
-| 国内、东方财富、TikTok功能/广告、通用海外、AI主集、社交、Adobe主集 | 客户端直接订阅MetaCubeX的meta分支，domain YAML，86400秒刷新 |
+| 国内、东方财富、网络校时、TikTok功能/广告、通用海外、AI主集、社交、Adobe主集 | 客户端直接订阅MetaCubeX的meta分支，domain YAML，86400秒刷新 |
 | YouTube、Instagram、Twitter、GitHub、Stash大广告集 | 客户端直接订阅blackmatrix7完整兼容classical YAML，86400秒刷新 |
 | Stash手机广告补充 | 秋风Only.Ads完整domain YAML，86400秒刷新；既有规则及中国IP优先，无新增转换 |
-| Clash基础去广告 | 直接订阅MetaCubeX category-ads；保留仅基础域名广告的范围 |
+| Clash基础去广告 | 直订 MetaCubeX category-ads，同时加载两端共享的 38 个广告专用主机。仅做域名拦截 |
 | Netflix、Telegram、TikTok、Apple、Microsoft | GitHub过滤既有PROCESS-NAME/IP-ASN后发布，保持两端原有基本规则语义，共5份转换 |
 | OpenAI 实时语音 | GitHub 每日检查官方地址清单，只接受独立公网主机，重新生成后备 |
 | Sukka AI补充 | GitHub转为classical YAML，保留旧URL正则遗漏记录，第6份转换 |
@@ -15,9 +15,9 @@ Stash 与 Clash 同为 ROUTE-20261212.2。刷新并应用原主订阅以取得�
 | 策略组、规则顺序与主配置结构 | Stash托管主订阅按配置页设置自动检查（官方默认12小时）；Clash Jimmy全自动主订阅1440分钟刷新 |
 | 机场节点 | 设备本地私人provider，6小时尝试更新；Clash 机场每60秒主动查通用连通性 |
 
-AI 直接使用 AI组。两端的域名分类、确认的共享主机和官方语音地址来源见[覆盖说明](AI-COVERAGE.md)。Stash 39 份、Clash 36 份规则集，其中分别 28 份、27 份直订。
+AI 直接使用 AI组。两端的域名分类、确认的共享主机和官方语音地址来源见[覆盖说明](AI-COVERAGE.md)。Stash 40 份、Clash 38 份规则集，其中分别 29 份、28 份直订。
 
-云端工作流[必要规则云端更新](../.github/workflows/refresh-rules.yml)每天北京时间12:17计划运行，避开整点；也支持Actions页面Run workflow。每次转换范围为7份输入及许可，另检查29个直订URL和两端代表性分流；异常/大幅变化停止。有实际变化时构建，每次执行验证；只有内容变化且验证通过才精确提交和推送。验证在同一工作流内完成，失败不发布；GITHUB_TOKEN推送不另触发push CI，不需要私人PAT。无变化不提交。依赖固定SHA，write权限只给此发布作业。
+云端工作流[必要规则云端更新](../.github/workflows/refresh-rules.yml)每天北京时间12:17计划运行，避开整点；也支持Actions页面Run workflow。每次转换范围为7份输入及许可，另检查30个直订URL和两端代表性分流；异常/大幅变化停止。有实际变化时构建，每次执行验证；只有内容变化且验证通过才精确提交和推送。验证在同一工作流内完成，失败不发布；GITHUB_TOKEN推送不另触发push CI，不需要私人PAT。无变化不提交。依赖固定SHA，write权限只给此发布作业。
 
 GitHub定时执行可能延迟；公开仓库长期60天无活动可能停用schedule，需在Actions页面恢复。不能承诺每天精确到分钟。依据：[GitHub schedule说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
 
@@ -35,7 +35,7 @@ GitHub定时执行可能延迟；公开仓库长期60天无活动可能停用sch
 
 1. 保留本机私人订阅覆写与证书。已接入成功的不重填机场URL、不重建私人覆写、不重装证书。
 2. 首次迁移或收到修复发布说明后，在配置列表刷新原公共URL；若曾另装App/广告增强/expanded/诊断覆写，停用这些额外广告条目，未装过直接跳过。私人订阅和必要的本机白名单保留。
-3. 选中更新后的配置并重新连接，确认私人覆写仍关联、节点仍在、总代理及软件地区选择符合自己的设置。现行Stash主配置有`ROUTE-20261212.2`和`MOBILE-AD-20261102.1`；脚本版本为`AD-20261212.1`，此前已接入fmz200广告分支，43条原生动作、11份响应JS和1份自检JS；新增主机与handler范围必须随主配置一起更新。
+3. 选中更新后的配置并重新连接，确认私人覆写仍关联、节点仍在、总代理及软件地区选择符合自己的设置。现行Stash主配置有`ROUTE-20261215.1`和`MOBILE-AD-20261102.1`；脚本版本为`AD-20261215.1`，此前已接入fmz200广告分支，48条原生动作、12份响应JS和1份自检JS；新增主机与handler范围必须随主配置一起更新。
 4. 检查国内/海外连接和关注的广告场景。若规则集或机场下载失败，再单独刷新相应资源。不会以下载成功代替广告效果、正常业务或地区锁定验收。
 
 开屏仍在时，直接用Safari打开[本机自检页](https://example.com/jimmy-stash-check)，开始15分钟诊断，使用App后返回结果页刷新。无需复制配置或另加覆写；用完停止，详细含义见[自检说明](ADBLOCKING.md#自检页排查)。版本参数只帮助区分新旧资源请求，不能保证断网或原生缓存异常时成功下载；页面版本不对或脚本下载报错时，只反馈版本和错误类别。
@@ -52,7 +52,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 | 层 | 当前作用与保留边界 |
 |---|---|
-| 整合主配置`config/stash.yaml` | 分流、App动作、11份响应JS及1份自检JS的URL声明；包含原广告集及低优先级手机补充。刷新整份配置时不应承载私人URL的长期编辑 |
+| 整合主配置`config/stash.yaml` | 分流、App动作、12份响应JS及1份自检JS的URL声明；包含原广告集及低优先级手机补充。刷新整份配置时不应承载私人URL的长期编辑 |
 | 本机私人覆写 | 保存机场URL；不从公共地址更新。更新后核对关联与优先级，不能用普通YAML测试证明Stash保留了UI状态 |
 | 远程代理集“机场” | 获取节点，不继承机场响应里的分流、DNS或软件策略组。节点改名可能使手选项或地区筛选失效 |
 | 远程规则集 | 由有效RULE-SET引用后参与路由，局域网/关键系统例外和本机白名单保持优先。实际误拦仍需手机排查 |

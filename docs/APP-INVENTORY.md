@@ -40,7 +40,7 @@
 | 12 | ChatGPT | 保留通用规则；未加专项 | 已有海外AI分流（含OpenAI）；所检索资源没有可审核的当前App广告专项，不把分流当去广告。 |
 | 13 | Chrome | 保留通用规则；未加专项 | 网页广告使用通用域名规则；Stash不提供浏览器CSS元素隐藏，不能保证同域广告或空白被移除。 |
 | 14 | 大麦 | [damai](../modules/ads/damai.stoverride) | 专用 home.welcome 开屏；不屏蔽 HTTPDNS、票务或下单；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
-| 15 | 大众点评 | [dianping](../modules/ads/dianping.stoverride) | 仅 loadsplashconfig 开屏配置；不删普通首页、优惠或评价；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
+| 15 | 大众点评 | [dianping](../modules/ads/dianping.stoverride) | 仅 loadsplashconfig 和独立 adshopping 端点，保留首页、评价、团购和商户图片；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
 | 16 | 地图 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 17 | 滴滴 | 找到方案但暂缓采用 | 公开 didiAds.js 会删除安全中心/服务入口；部分合集端点与当前脚本分支不匹配，未作为可靠去广告实现接入。 [公开合集对应段落](https://github.com/fmz200/wool_scripts/blob/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet#L1349)（GPL-3.0）。 |
 | 18 | 点点 | 保留通用规则；未加专项 | 名称与图标不足以唯一确定开发者；没有把“罗森点点”或“一点点”小程序规则冒充该App规则。 |
@@ -52,7 +52,7 @@
 | 24 | 放大器 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 25 | FaceTime通话 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 26 | Fantopia | 保留通用规则；未加专项 | 未在本次公开资源中找到可审核的同名App广告专项；身份与广告端点均需进一步证据。 |
-| 27 | 高德地图 | [amap](../modules/ads/amap.stoverride) | 两个独立启动广告接口及 optimus 广告域名；保留路线、定位和普通地图图片；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
+| 27 | 高德地图 | [amap](../modules/ads/amap.stoverride) | 启动广告初始化、两种开屏路径和精确 Optimus 素材主机，保留定位、搜地点与导航；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
 | 28 | 个人所得税 | 保留通用规则；未加专项 | 当前审核源没有发现同名、范围清晰的广告专项；不据此断言App没有广告。 |
 | 29 | 股市 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 30 | Gmail | 保留通用规则；未加专项 | 邮件推广与邮箱内容在同一业务内，未审核到安全的独立Stash响应过滤方案，不解密邮箱。 |
@@ -69,7 +69,7 @@
 | 41 | 健康 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 42 | 健身 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 43 | 交管12123 | 保留通用规则；未加专项 | 发现公开的 gab.122.gov.cn/eapp/m/sysquery/adver；本轮不加入政务业务主域名解密，SDK广告仅可能被通用规则覆盖。 [公开合集对应段落](https://github.com/fmz200/wool_scripts/blob/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet#L41)（GPL-3.0）。 |
-| 44 | 京东 | [jingdong](../modules/ads/jingdong.stoverride) | 仅 URL 中 functionId=start 的历史开屏展示字段；不包含全部京东广告；AD-20261020.1按固定来源补充部分处理链，完整边界见AD-ARCHITECTURE第3部分；尚无真实iPhone效果验收。 来源：[blackmatrix7/ios_rule_script](https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/7dd06b44f5093dd5404e1e5f3bca5452d97146ef/script/startup/startup.js)，GPL-2.0。 |
+| 44 | 京东 | [jingdong](../modules/ads/jingdong.stoverride) | 启动展示字段和独立 queryMaterialAdverts 请求，保留购物车、订单、支付与领券；AD-20261020.1按固定来源补充部分处理链，完整边界见AD-ARCHITECTURE第3部分；尚无真实iPhone效果验收。 来源：[blackmatrix7/ios_rule_script](https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/7dd06b44f5093dd5404e1e5f3bca5452d97146ef/script/startup/startup.js)，GPL-2.0。 |
 | 45 | 京东金融 | [jingdong-finance](../modules/ads/jingdong-finance.stoverride) | 仅 bdsp-x/dsp-x 广告主机候选；不包含金融网关或完整开屏；上游证据只匹配这两个主机的 /adx/ 路径，本模块提升为整主机拦截，范围更大且需要排除误杀。不解密金融、登录或支付，不屏蔽普通图片或邮箱。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
 | 46 | 肯德基 | [kfc](../modules/ads/kfc.stoverride) | 仅 advertisement 路径广告素材候选；不包含完整开屏控制、菜单或优惠券；修正上游域名拼写；不拦整个 apphome5/6，因为可能混有正常活动。素材拒绝不等于取消展示，仍可能等待、读缓存或出现空白；当前完整开屏没有已验证方案。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
 | 47 | 库乐队 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
@@ -110,7 +110,7 @@
 | 82 | Stash | 保留通用规则；未加专项 | 代理工具本身无需加入无明确目标的广告过滤；保留更新、规则与证书管理。 |
 | 83 | Steam | 保留通用规则；未加专项 | 商店促销/游戏内容与正常业务共用服务；未实现不影响购买和库同步的精确广告方案。 |
 | 84 | 淘宝 | [taobao](../modules/ads/taobao.stoverride) | AD-20261020.1；专用开屏展示控制、明确tao_splash场景；通用视频/活动弹层未泛化屏蔽。待真机验收；AD-20261020.1按固定来源补充部分处理链，完整边界见AD-ARCHITECTURE第3部分；尚无真实iPhone效果验收。 来源与许可见[既有专项说明](APP-SPLASH.md)及[来源记录](SOURCES.md)。 |
-| 85 | 淘票票 | [taopiaopiao](../modules/ads/taopiaopiao.stoverride) | 仅 queryloadingbanner 启动广告；保留普通活动、选座和购票；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
+| 85 | 淘票票 | [taopiaopiao](../modules/ads/taopiaopiao.stoverride) | 启动横幅和独立广告查询，保留普通活动、选座、票价及下单；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
 | 86 | 腾讯会议 | 保留通用规则；未加专项 | 本次公开资源未找到可审核的独立广告专项，保留入会、音视频与通知。 |
 | 87 | 提示 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 88 | 提醒事项 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
@@ -123,8 +123,8 @@
 | 95 | UC浏览器 | [uc](../modules/ads/uc.stoverride) | 仅 ads.uc.cn、adslot.uc.cn 独立广告主机；不包含网页同域广告；只拦独立广告请求，不提供网页元素隐藏，也不能清除与正文同域的广告；保留反诈、安全、语音和网页正文。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
 | 96 | 王者荣耀 | 保留通用规则；未加专项 | 游戏活动、资源与公告共用接口；没有采用可能影响登录、更新和对局的泛拦。 |
 | 97 | 网易邮箱大师 | [netease-mail](../modules/ads/netease-mail.stoverride) | mmad 素材和 searchMultiAds/showAds；保留邮件、搜索和同步；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
-| 98 | 网易云音乐 | [netease-music](../modules/ads/netease-music.stoverride) | interface、interface1–9及ipv4精确主机的api/ad和eapi/ad；不解密EAPI正文；上游匹配 interface 加可选数字；AD-20261020.5已按审核范围列出 interface、interface1至interface9及ipv4精确主机，不扩成任意编号或全域通配。EAPI 加密正文不能假定接受空JSON；端点、响应语义和开屏效果均待设备确认。不改音乐权限、云贝或会员真实状态。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
-| 99 | 微博 | [weibo](../modules/ads/weibo.stoverride) | AD-20261020.1；实时/预载空JSON、专用SDK与素材主机、话题/搜索明确广告项；不是首页全部信息流覆盖。待真机验收；AD-20261020.1按固定来源补充部分处理链，完整边界见AD-ARCHITECTURE第3部分；尚无真实iPhone效果验收。 来源与许可见[既有专项说明](APP-SPLASH.md)及[来源记录](SOURCES.md)。 |
+| 98 | 网易云音乐 | [netease-music](../modules/ads/netease-music.stoverride) | 仅 api、eapi、xeapi 的 ad 和 ocpc/ad 路径及广告素材主机，保留歌曲、会员和播放；上游匹配 interface 加可选数字；AD-20261020.5已按审核范围列出 interface、interface1至interface9及ipv4精确主机，不扩成任意编号或全域通配。EAPI 加密正文不能假定接受空JSON；端点、响应语义和开屏效果均待设备确认。不改音乐权限、云贝或会员真实状态。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
+| 99 | 微博 | [weibo](../modules/ads/weibo.stoverride) | 实时与预加载开屏、时间线、发现页及既有话题、搜索、评论中的明确广告项；仅匹配已知结构和广告标记，保留关注、热推、普通视频和分页，真机效果待验收。 来源与许可见[既有专项说明](APP-SPLASH.md)及[来源记录](SOURCES.md)。 |
 | 100 | 微信 | [wechat-articles](../modules/ads/wechat-articles.stoverride) | 仅历史公众号 getappmsgad 的广告字段；不包含朋友圈、视频号或聊天；公开源仍保留这个历史端点，但没有当前微信版本调用证据；只能作为公众号候选，不称微信整体去广告。保留原 appid 与其他文章字段。 来源：[NobyDa/Script](https://raw.githubusercontent.com/NobyDa/Script/0b8d083d444f4476700cb9d5d059c07b42da85eb/QuantumultX/File/Wechat.js)，GPL-3.0-only。 |
 | 101 | 微信读书 | 找到方案但暂缓采用 | Maasea WeRead模块删除评论/分享数字和阅读提示，属于UI精简，不是已确认广告过滤；不移除这些正常功能。 |
 | 102 | 微信输入法 | 保留通用规则；未加专项 | 输入法主功能与广告证据不同，未找到可审核的独立广告规则；不解密输入/账号通信。 |
@@ -153,7 +153,7 @@
 | 125 | YouTube Music | 找到方案但暂缓采用 | Maasea声明兼容Music，但二进制适配、广告与后台播放功能裁剪尚未完成；不把YouTube域名分流当作Music去广告。 |
 | 126 | 照片 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 127 | 支付宝 | 保留通用规则；未加专项 | 未采用可审核且只处理广告的独立方案；不解密支付网关，不封禁安全、风控或正常领券服务。 |
-| 128 | 知乎 | [zhihu](../modules/ads/zhihu.stoverride) | 开屏、顶部横幅、回答/文章底部commercial_api广告与ad-style-service；不包含全部信息流广告；上游其他脚本还处理回答与推荐流，但未整体引入。本模块只匹配明确广告端点，不把有限路径等同于知乎全界面去广告；普通回答、搜索与推荐保留。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
+| 128 | 知乎 | [zhihu](../modules/ads/zhihu.stoverride) | 商业开屏、横幅、底部广告和问答广告卡，推荐流仅移除 feed_advert；原生路径规则沿用 fmz200。推荐流响应逻辑单独采用 app2smile/rules 的 MIT 来源，锁文件记录版本。保留普通条目、回答与分页，跳过未知结构。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
 | 129 | 指南针 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 130 | 智联招聘 | 保留通用规则；未加专项 | 本次资源未找到明确同名、许可与端点均可靠的广告专项；不套用猎聘规则。 |
 | 131 | 中国建设银行 | 保留通用规则；未加专项 | 本次资源未找到不触碰银行业务的可靠广告方案；不解密银行主域名。 |

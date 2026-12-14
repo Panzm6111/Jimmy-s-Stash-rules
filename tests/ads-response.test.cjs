@@ -12,11 +12,11 @@ test('native fixed responses preserve source action semantics; no empty-response
   for(const r of unicom.rules) assert.ok(r.endsWith(' - reject-img'));
   for(const c of cases) for(const r of c.rules) assert.match(r, / - reject(?:-200|-dict|-img|-array)?$/);
   const weibo=cases.find(c=>c.module==='weibo');
-  assert.equal(weibo.rules.length,2);
+  assert.equal(weibo.rules.length,3);
   for(const r of weibo.rules) assert.ok(r.endsWith(' - reject-dict'));
 });
 test('fixed rules never depend on a response object or JS invocation', () => {
   const count = cases.reduce((n,c)=>n+c.rules.length,0);
-  assert.equal(count,43);
+  assert.equal(count,48);
   for(const c of cases) for(const r of c.rules) assert.doesNotMatch(r,/empty-response|\$response|\$done/);
 });
