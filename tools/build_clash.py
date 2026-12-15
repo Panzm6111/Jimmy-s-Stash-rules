@@ -60,7 +60,7 @@ def global_merge(source):
     names={group['name']:'Jimmy · '+group['name'] for group in overlay['proxy-groups']}
     for group in overlay['proxy-groups']:
         original=group['name']
-        if original in LEAF_MEMBERS or original == MANUAL_DEFAULT:
+        if original in LEAF_MEMBERS or original == MANUAL_DEFAULT or original in ENDPOINTS:
             # Keep the desktop cadence the user already likes. Dial failures
             # trigger health checks independently of this scheduled interval.
             group['interval']=CLASH_CHECK_INTERVAL

@@ -97,13 +97,18 @@ class ClashChecks(unittest.TestCase):
             groups = {g['name']:g for g in config['proxy-groups']}
             self.assertNotIn(prefix+'日本+美国', groups)
             pool = groups[prefix+'AI组']
-            from curated_pools import AI, AI_TOP8, AI_CHOICES, MANUAL_DEFAULT, name_filter
+            from curated_pools import AI, AI_TOP10, AI_REGIONS, AI_CHOICES, MANUAL_DEFAULT, name_filter
             self.assertEqual(pool['type'], 'select')
             self.assertEqual(pool['proxies'], [prefix+name for name in AI_CHOICES])
-            active = groups[prefix+AI_TOP8]
+            active = groups[prefix+AI_TOP10]
+            self.assertEqual(active['type'], 'fallback')
+            self.assertEqual(active['proxies'], [prefix+region for region in AI_REGIONS])
             self.assertEqual(active['interval'], 60)
             self.assertEqual(active['url'], 'https://chatgpt.com/')
-            self.assertEqual(active['filter'], name_filter(AI))
+            self.assertEqual(active['expected-status'], 200)
+            self.assertEqual(len(set(AI)), 10)
+            for name,members in AI_REGIONS.items():
+                self.assertEqual(groups[prefix+name]['filter'], name_filter(members))
             for group in groups.values():
                 self.assertEqual(group.get('proxies',[]).count(prefix+'AI组'), int(group['type']=='select' and group['name'] not in (prefix+'手动节点',prefix+'AI组')))
                 self.assertNotIn(prefix+'日本+美国', group.get('proxies',[]))
@@ -138,7 +143,7 @@ class ClashChecks(unittest.TestCase):
         for key in ['proxies','proxy-providers','dns','tun','mixed-port']:
             self.assertEqual(merged[key],airport[key])
         names={g['name'] for g in merged['proxy-groups']}
-        self.assertEqual(len(names),23)
+        self.assertEqual(len(names),26)
         self.assertTrue(all(name.startswith('Jimmy · ') for name in names))
         self.assertNotIn('台湾',names)
 
@@ -180,7 +185,7 @@ class ClashChecks(unittest.TestCase):
                 del group['include-all']
                 group['use']=['机场']
         self.assertEqual(full['proxy-groups'][:-1],expected_groups)
-        self.assertEqual(len(full['proxy-groups']),24)
+        self.assertEqual(len(full['proxy-groups']),27)
         download=full['proxy-groups'][-1]
         self.assertEqual(download['type'],'fallback')
         self.assertFalse(download['lazy'])
@@ -208,7 +213,7 @@ class ClashChecks(unittest.TestCase):
         pools=[g for g in full['proxy-groups'] if g['type']=='url-test']
         from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT
         from service_health import ENDPOINTS
-        self.assertEqual(len(pools), 11)
+        self.assertEqual(len(pools), 13)
         for group in pools:
             name = group['name'].removeprefix('Jimmy · ')
             self.assertEqual(group['hidden'], name != 'TikTok')

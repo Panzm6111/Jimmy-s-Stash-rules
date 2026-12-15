@@ -1,16 +1,21 @@
 """Evidence-selected airport names shared by both subscription formats."""
 import re
 
-# 2026-12-15: exact display names ranked by observed success, excluding Hong Kong.
-AI = ('美国 A', '美国 B', '美国 C', '美国 E', '美国 D', '美国 H', '美国 G', '美国 I')
-AI_TOP8 = 'AI top8'
-AI_CHOICES = (AI_TOP8, '自动节点')
+# 2026-12-15: reviewed failover order. Only each region's members compete on latency.
+AI_TOP10 = 'AI Top10'
+AI_CHOICES = (AI_TOP10, '自动节点')
+AI_REGIONS = {
+    '美国优先': ('美国 B', '美国 C', '美国 E', '美国 G', '美国 H'),
+    '亚洲后备': ('台湾 B', '台湾 D', '新加坡 C'),
+    '欧洲后备': ('德国', '西班牙'),
+}
+AI = tuple(name for members in AI_REGIONS.values() for name in members)
 POOL_TOLERANCE_MS = 50
 NODE_FAST = ('HKG M', 'HKG G', 'HKG J', 'HKG I', '美国 E', '美国 C', '美国 B', '日本 B')
 TIKTOK = ('美国 E', '美国 C', '美国 A', '美国 D', '新加坡 A', '美国 F', '美国 I', '日本 B')
 MEMBERS = {'AI组': AI, '最优速组': NODE_FAST, 'TikTok': TIKTOK}
-# Only the default AI leaf is curated. The parent never expands a provider.
-LEAF_MEMBERS = {AI_TOP8: AI, '最优速组': NODE_FAST, 'TikTok': TIKTOK}
+# The AI selector and fallback parent must never expand the airport themselves.
+LEAF_MEMBERS = {**AI_REGIONS, '最优速组': NODE_FAST, 'TikTok': TIKTOK}
 MANUAL_DEFAULT = '手动默认 · HKG A'
 MANUAL_NODE = 'HKG A'
 CHECK_INTERVAL = 3

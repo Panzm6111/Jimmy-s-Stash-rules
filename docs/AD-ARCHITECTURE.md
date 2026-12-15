@@ -1,6 +1,6 @@
 # Stash 去广告：当前实现、修复证据与排查规格
 
-当前分流 **ROUTE-20261215.2**，广告脚本版 **AD-20261215.1**。两端共享 40 条精确广告主机规则，Stash 另有 49 条原生动作、12 份响应脚本和 1 份手动自检。原有 59 个精确 MITM 主机不变，包含自检域名。技术清单见第 9 节。历史版本的设备记录仅作对照。
+当前分流 **ROUTE-20261215.3**，广告脚本版 **AD-20261215.1**。两端共享 40 条精确广告主机规则，Stash 另有 49 条原生动作、12 份响应脚本和 1 份手动自检。原有 59 个精确 MITM 主机不变，包含自检域名。技术清单见第 9 节。历史版本的设备记录仅作对照。
 
 本轮将两个独立广告主机移入共享精确表，优先于通用分流。Stash 另参考 [Blackmatrix7 的高德开屏端点](https://github.com/blackmatrix7/ios_rule_script/blob/master/rewrite/Stash/Advertising/Advertising.stoverride#L530)，限 `m5.amap.com` 的完整 `/ws/valueadded/alimama/splash_screen` 路径。允许尾斜杠和查询，不扩至目录、其他主机或子路径。Clash 保持域名层处理。离线核对无法证明手机实际发出该开屏请求。
 
@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 13份JS通过`script-providers.<name>.url`引用本仓库原路径，并带公开`?v=AD-20261215.1`版本参数以与旧资源缓存区分，`interval: 86400`。刷新主配置取得新URL、主机和handler，脚本正文仍由Stash联网加载；自检页及观察行显示实际运行版本，下载成功不能冒充执行成功。新主机/handler必须刷新主配置。恢复的非空URL声明继续保留，不回到content-only；精确版本URL也加入发布后下载和字节校验。本轮补齐微博广告字段、相关主机与HTTP匹配；逐项范围见接入明细。
 
-首次更新时保留已能用的本机私人覆写和证书。停用额外 App 专项、旧整合“广告增强”、expanded 及其同名副本。刷新**原主配置**并确认头部 ROUTE-20261215.2、MOBILE-AD-20261102.1 及 AD-20261215.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人 URL 不写进公共配置，不需要重填已生效的私人接入。
+首次更新时保留已能用的本机私人覆写和证书。停用额外 App 专项、旧整合“广告增强”、expanded 及其同名副本。刷新**原主配置**并确认头部 ROUTE-20261215.3、MOBILE-AD-20261102.1 及 AD-20261215.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人 URL 不写进公共配置，不需要重填已生效的私人接入。
 
 **当前需求是整合入口，不设置逐App开关，也不另装expanded。** 主配置内的专项随主配置共同启用；额外覆写的启停不能撤销内置处理。“广告拦截→DIRECT”只控制域名路由，暂停HTTPS改写需关闭HTTP/MITM并重建连接。单App模块文件不是手机上的待安装清单。
 
@@ -760,8 +760,8 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `5579a657a25900dc0c3b0abad2b1e2667c93588d83f54c3e200b9cc7f930edae` |
-| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `ca47905ad563cdd9ebed069fc1c1eca5c5ffd22b007db4303ef0b453684303a7` |
+| [config/stash.yaml](../config/stash.yaml) | `9a06fb3392754a398a21e3892d716c668daad2a5d7e46c95486df7087cc3e97d` |
+| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `90f8dd5d3a86fd0ee6ba048282cc9f5d91d0d77ac0e1f002df9d3c1bf18dfad8` |
 | [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `8daae0c1efc970b87928ce533d3d52112c94fad7e1f302ba7c747ccda22cddf3` |
 | [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `a4a574b8dc007ed12500348ae4986218f9628784f619e492e6f6de41a016db4a` |
 | [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `dc16f5c28e969bbac660ee02b87ca5a2c83fb462b4c1f893ea35219ffc2fb93c` |

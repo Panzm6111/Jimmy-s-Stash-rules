@@ -11,7 +11,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from build_private_config import AUTO_POOLS, CURATED, PROBE_SETTINGS, BuildError, compose, render, verify, write_private
-from curated_pools import AI
+from curated_pools import AI, AI_REGIONS
 from validate import ROOT, load
 
 
@@ -147,7 +147,7 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(yaml.safe_load(render(config)), config)
 
     def test_name_conflicts_aliased_without_connection_changes(self):
-        for bad_name in ('总代理', 'REJECT', '美国', '自动节点', 'AI组', 'AI top8'):
+        for bad_name in ('总代理', 'REJECT', '美国', '自动节点', 'AI组', 'AI Top10', '亚洲后备'):
             source = copy.deepcopy(self.source)
             source['proxies'][0]['name'] = bad_name
             config, report = compose(source)
@@ -190,9 +190,10 @@ class PrivateConfigChecks(unittest.TestCase):
         config, _ = compose(source)
         groups = {g['name']: g for g in config['proxy-groups']}
         self.assertEqual(groups['AI组']['type'], 'select')
-        self.assertEqual(groups['AI组']['proxies'], ['AI top8', '自动节点'])
-        self.assertEqual(groups['AI top8']['type'], 'url-test')
-        self.assertEqual(groups['AI top8']['proxies'], ['美国 D', 'REJECT'])
+        self.assertEqual(groups['AI组']['proxies'], ['AI Top10', '自动节点'])
+        self.assertEqual(groups['AI Top10']['type'], 'fallback')
+        self.assertEqual(groups['AI Top10']['proxies'], ['亚洲后备'])
+        self.assertEqual(groups['亚洲后备']['proxies'], ['台湾 B', '台湾 D', 'REJECT'])
         self.assertIn('香港01', groups['自动节点']['proxies'])
         self.assertEqual(groups['手动默认 · HKG A']['proxies'], ['HKG A', 'REJECT'])
         self.assertNotIn('GeminiClaude', groups)
@@ -209,32 +210,51 @@ class PrivateConfigChecks(unittest.TestCase):
             with self.subTest(forbidden=forbidden), self.assertRaises(BuildError):
                 verify(broken, self.template, config['proxies'])
 
-    def test_ai_top8_exact_names_and_explicit_emergency_selection(self):
-        candidates = ['HKG A', '香港01', '美国 D 备用', *reversed(AI)]
+    def test_ai_top10_exact_names_and_explicit_emergency_selection(self):
+        candidates = ['HKG A', '香港01', '美国 B 备用', *reversed(AI)]
         source = {'proxies': [dict(self.source['proxies'][0], name=name) for name in candidates]}
         config, _ = compose(source)
         groups = {g['name']: g for g in config['proxy-groups']}
-        self.assertEqual(len(AI), 8)
-        self.assertEqual(groups['AI top8']['proxies'], [*AI, 'REJECT'])
-        self.assertEqual(groups['AI top8']['tolerance'], 50)
+        self.assertEqual(len(AI), 10)
+        self.assertEqual(groups['AI Top10']['proxies'], ['美国优先', '亚洲后备', '欧洲后备'])
+        self.assertEqual(groups['AI Top10']['type'], 'fallback')
+        self.assertTrue(groups['AI Top10']['hidden'])
+        self.assertEqual(groups['AI Top10']['interval'], 3)
+        for region, members in AI_REGIONS.items():
+            self.assertEqual(groups[region]['proxies'], [*members, 'REJECT'])
+            self.assertEqual(groups[region]['type'], 'url-test')
+            self.assertTrue(groups[region]['hidden'])
+            self.assertEqual(groups[region]['tolerance'], 50)
         self.assertEqual(groups['自动节点']['proxies'], [*candidates, 'REJECT'])
         for name, key, value in (('AI组', 'type', 'fallback'),
-                                 ('AI组', 'proxies', ['自动节点', 'AI top8']),
-                                 ('AI top8', 'proxies', [*AI, 'HKG A', 'REJECT'])):
+                                 ('AI组', 'proxies', ['自动节点', 'AI Top10']),
+                                 ('AI Top10', 'proxies', ['亚洲后备', '美国优先', '欧洲后备']),
+                                 ('AI Top10', 'proxies', ['美国优先', '自动节点']),
+                                 ('美国优先', 'proxies', [*AI_REGIONS['美国优先'], 'HKG A', 'REJECT'])):
             broken = copy.deepcopy(config)
             next(g for g in broken['proxy-groups'] if g['name'] == name)[key] = value
             with self.subTest(group=name, field=key), self.assertRaises(BuildError):
                 verify(broken, self.template, config['proxies'])
 
-    def test_empty_ai_top8_rejects_but_manual_emergency_remains_available(self):
+    def test_ai_top10_skips_empty_region_between_available_regions(self):
+        candidates = ['德国', '美国 G', '香港01']
+        source = {'proxies': [dict(self.source['proxies'][0], name=name) for name in candidates]}
+        config, _ = compose(source)
+        groups = {g['name']: g for g in config['proxy-groups']}
+        self.assertEqual(groups['AI Top10']['proxies'], ['美国优先', '欧洲后备'])
+        self.assertEqual(groups['美国优先']['proxies'], ['美国 G', 'REJECT'])
+        self.assertEqual(groups['欧洲后备']['proxies'], ['德国', 'REJECT'])
+        self.assertEqual(groups['自动节点']['proxies'], [*candidates, 'REJECT'])
+
+    def test_empty_ai_top10_rejects_but_manual_emergency_remains_available(self):
         node = copy.deepcopy(self.source['proxies'][0])
         node['name'] = '香港01'
         config, _ = compose({'proxies':[node]})
         groups = {g['name']:g for g in config['proxy-groups']}
         self.assertEqual(groups['AI组']['type'], 'select')
-        self.assertEqual(groups['AI组']['proxies'], ['AI top8', '自动节点'])
-        self.assertEqual(groups['AI top8']['type'], 'select')
-        self.assertEqual(groups['AI top8']['proxies'], ['REJECT'])
+        self.assertEqual(groups['AI组']['proxies'], ['AI Top10', '自动节点'])
+        self.assertEqual(groups['AI Top10'], {'name': 'AI Top10', 'type': 'select',
+                                              'proxies': ['REJECT'], 'hidden': True})
         self.assertEqual(groups['自动节点']['type'], 'url-test')
         self.assertEqual(groups['自动节点']['proxies'], ['香港01', 'REJECT'])
         self.assertEqual(groups['手动默认 · HKG A']['proxies'], ['REJECT'])

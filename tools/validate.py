@@ -388,7 +388,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_other_and_all_nodes_do_not_hide_connection_candidates(self):
         fixtures = json.loads((ROOT / 'tests/fixtures/regions.json').read_text())
-        self.assertEqual(len(self.groups), 23)
+        self.assertEqual(len(self.groups), 26)
         other = self.groups['其他地区']
         all_nodes = self.groups['自动节点']
         self.assertEqual(other['type'], 'url-test')
@@ -492,7 +492,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_automatic_pools_probe_and_fail_closed_references(self):
         # Structural evidence only; Stash owns latency selection and failed-probe handling.
-        from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, AI_CHOICES
+        from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, AI_CHOICES, AI_REGIONS, AI_TOP10
         curated = {*LEAF_MEMBERS, MANUAL_DEFAULT}
         pools = {'自动节点', '美国', '日本', '香港', '新加坡', '台湾', '其他地区', *curated}
         self.assertEqual({g['name'] for g in self.groups.values() if g['type'] == 'url-test'}, pools)
@@ -513,6 +513,13 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(self.groups['AI组']['type'],'select')
         self.assertEqual(self.groups['AI组']['proxies'],list(AI_CHOICES))
         self.assertEqual(set(self.groups['AI组']), {'name','type','proxies'})
+        default = self.groups[AI_TOP10]
+        self.assertEqual(default['type'], 'fallback')
+        self.assertEqual(default['proxies'], list(AI_REGIONS))
+        self.assertTrue(default['hidden'])
+        self.assertFalse(set(default) & {'use', 'include-all', 'filter', 'tolerance'})
+        self.assertEqual(default['interval'],3)
+        self.assertNotIn('AI top8', self.groups)
 
     def test_independent_software_choices(self):
         choices = {'Telegram': '美国', 'Netflix': '日本', 'YouTube': '香港'}
@@ -653,7 +660,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_curated_pools_and_choices(self):
         from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, name_filter
-        defaults = {'AI组':'AI top8', '总代理':'最优速组', '手动节点':MANUAL_DEFAULT,
+        defaults = {'AI组':'AI Top10', '总代理':'最优速组', '手动节点':MANUAL_DEFAULT,
                     'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组',
                     'Apple':'DIRECT', 'Microsoft':'DIRECT', 'Adobe':'DIRECT',
                     '未匹配流量':'DIRECT', '国内直连':'DIRECT', '广告拦截':'REJECT'}

@@ -81,9 +81,19 @@ proxy-groups:
 - name: AI组
   type: select
   proxies:
-  - AI top8
+  - AI Top10
   - 自动节点
-- name: AI top8
+- name: AI Top10
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 3
+  lazy: false
+  proxies:
+  - 美国优先
+  - 亚洲后备
+  - 欧洲后备
+  hidden: true
+- name: 美国优先
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 3
@@ -92,7 +102,29 @@ proxy-groups:
   - REJECT
   use:
   - 机场
-  filter: ^(美国 A|美国 B|美国 C|美国 E|美国 D|美国 H|美国 G|美国 I|REJECT)$
+  filter: ^(美国 B|美国 C|美国 E|美国 G|美国 H|REJECT)$
+  hidden: true
+- name: 亚洲后备
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 3
+  lazy: false
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(台湾 B|台湾 D|新加坡 C|REJECT)$
+  hidden: true
+- name: 欧洲后备
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 3
+  lazy: false
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(德国|西班牙|REJECT)$
   hidden: true
 - name: 最优速组
   type: url-test

@@ -40,7 +40,13 @@ class Subscriptions(unittest.TestCase):
         import re
         from stash_ai_guard import AI_RESOLVERS
         from curated_pools import name_filter
-        members = ('美国 A', '美国 B', '美国 C', '美国 E', '美国 D', '美国 H', '美国 G', '美国 I')
+        regions = {
+            '美国优先': ('美国 B', '美国 C', '美国 E', '美国 G', '美国 H'),
+            '亚洲后备': ('台湾 B', '台湾 D', '新加坡 C'),
+            '欧洲后备': ('德国', '西班牙'),
+        }
+        members = [node for names in regions.values() for node in names]
+        self.assertEqual(len(set(members)), 10)
         for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
             config = v.load('config/' + filename)
             target = prefix + 'AI组'
@@ -48,32 +54,44 @@ class Subscriptions(unittest.TestCase):
             self.assertTrue({prefix+'海外AI', prefix+'GeminiClaude'}.isdisjoint(groups))
             pivot = groups[target]
             self.assertEqual(pivot, {'name':target, 'type':'select',
-                                     'proxies':[prefix+'AI top8', prefix+'自动节点']})
+                                     'proxies':[prefix+'AI Top10', prefix+'自动节点']})
             self.assertTrue(all(prefix+'AI · '+r not in groups for r in ('美国','新加坡','日本')))
-            pool = groups[prefix+'AI top8']
-            self.assertEqual(pool['type'], 'url-test')
-            self.assertEqual(pool['url'], 'https://chatgpt.com/')
-            self.assertEqual(pool['filter'], name_filter(members))
-            self.assertEqual(pool['use'], ['机场'])
-            self.assertFalse(pool.get('lazy', True))
-            self.assertTrue(pool['hidden'])
-            self.assertFalse(pool.get('include-all', False))
+            self.assertNotIn(prefix+'AI top8',groups)
+            default = groups[prefix+'AI Top10']
+            self.assertEqual(default['type'], 'fallback')
+            self.assertEqual(default['proxies'], [prefix+k for k in regions])
+            self.assertFalse(set(default) & {'use', 'include-all', 'filter', 'tolerance'})
             emergency = groups[prefix+'自动节点']
             self.assertEqual(emergency['type'], 'url-test')
-            for name in [*members, '美国 F', 'HKG B', '香港 4 直连 CTCM', '日本 B', '新加坡 A', '美国 A 备用']:
-                self.assertEqual(bool(re.search(pool['filter'], name)), name in members, name)
-                self.assertRegex(name, emergency['filter'])
-            for name in ('剩余流量：12 GB', '跳转域名(请勿连接)', '套餐到期：测试'):
-                self.assertNotRegex(name, emergency['filter'])
             if prefix:
-                self.assertEqual(pool['expected-status'], 200)
-                self.assertEqual(pool['empty-fallback'], 'REJECT')
-                self.assertFalse(pool.get('proxies'))
                 self.assertEqual(emergency['expected-status'], 204)
                 self.assertTrue(emergency['include-all'])
             else:
-                self.assertEqual(pool['proxies'], ['REJECT'])
                 self.assertEqual(emergency['use'], ['机场'])
+            for group in [default, *(groups[prefix+k] for k in regions)]:
+                self.assertEqual(group['url'], 'https://chatgpt.com/')
+                self.assertEqual(group['interval'], 60 if prefix else 3)
+                self.assertFalse(group.get('lazy', True))
+                self.assertTrue(group['hidden'])
+                if prefix:
+                    self.assertEqual(group['expected-status'], 200)
+            for region,allowed in regions.items():
+                pool=groups[prefix+region]
+                self.assertEqual(pool['type'], 'url-test')
+                self.assertEqual(pool['filter'], name_filter(allowed))
+                self.assertEqual(pool['use'], ['机场'])
+                self.assertFalse(pool.get('include-all', False))
+                for name in [*members, '美国 A', '美国 D', '美国 I', 'HKG B', '香港 4 直连 CTCM',
+                             '日本 B', '新加坡 A', '美国 B 备用', '德国 B', '台湾 D 1', '西班牙加速']:
+                    self.assertEqual(bool(re.search(pool['filter'],name)), name in allowed, name)
+                    self.assertRegex(name, emergency['filter'])
+                if prefix:
+                    self.assertEqual(pool['empty-fallback'], 'REJECT')
+                    self.assertFalse(pool.get('proxies'))
+                else:
+                    self.assertEqual(pool['proxies'], ['REJECT'])
+            for name in ('剩余流量：12 GB', '跳转域名(请勿连接)', '套餐到期：测试'):
+                self.assertNotRegex(name, emergency['filter'])
             resolvers = [url + '#' + target for url in AI_RESOLVERS] if prefix else list(AI_RESOLVERS)
             policy = config['dns']['nameserver-policy']
             for rule in config['rules']:
@@ -182,7 +200,7 @@ class Subscriptions(unittest.TestCase):
         for group in config['proxy-groups']:
             if group['type'] in ('url-test','fallback'):
                 self.assertEqual(group['url'],'https://chatgpt.com/')
-                if group['name'] in ('AI top8','最优速组','TikTok','手动默认 · HKG A'):
+                if group['name'] in ('AI Top10','美国优先','亚洲后备','欧洲后备','最优速组','TikTok','手动默认 · HKG A'):
                     self.assertEqual(group['interval'],3)
         self.assertNotIn('secret',config)
         self.assertNotIn('external-controller',config)
@@ -231,7 +249,7 @@ class Subscriptions(unittest.TestCase):
             target = prefix + 'AI组'
             groups = {g['name']: g for g in cfg['proxy-groups']}
             self.assertEqual(groups[target]['type'], 'select')
-            self.assertEqual(groups[target]['proxies'], [prefix+'AI top8', prefix+'自动节点'])
+            self.assertEqual(groups[target]['proxies'], [prefix+'AI Top10', prefix+'自动节点'])
             sets = {name: [] for name in cfg['rule-providers']}
             for host in ('claude.ai', 'portal.anthropic.com', 's-cdn.anthropic.com',
                          'assets-proxy.anthropic.com', 'claude.com', 'files.claudeusercontent.com',
