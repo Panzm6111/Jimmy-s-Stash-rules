@@ -21,7 +21,7 @@
 | 百度网盘 | 网盘独立 ad/adx 广告接口；不拦福利、会员、下载、分享 | 是：`pan.baidu.com` | [baidu-netdisk](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/baidu-netdisk.stoverride) |
 | 大麦 | 专用 home.welcome 开屏；不屏蔽 HTTPDNS、票务或下单 | 是：`acs.m.taobao.com` | [damai](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/damai.stoverride) |
 | 大众点评 | 仅 loadsplashconfig 和独立 adshopping 端点，保留首页、评价、团购和商户图片 | 是：`mapi.dianping.com` | [dianping](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/dianping.stoverride) |
-| 高德地图 | 启动广告初始化、两种开屏路径和精确 Optimus 素材主机，保留定位、搜地点与导航 | 是：`m5.amap.com`、`amap-aos-info-nogw.amap.com` | [amap](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/amap.stoverride) |
+| 高德地图 | 启动广告初始化、m5 与 amap-aos-info-nogw 的精确开屏路径及 Optimus 素材主机，保留定位、搜地点与导航 | 是：`m5.amap.com`、`amap-aos-info-nogw.amap.com` | [amap](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/amap.stoverride) |
 | 航旅纵横 | 仅 fs/advert/polite 广告素材候选；不包含开屏展示控制或航班业务 | 是：`oss.umetrip.com` | [umetrip](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/umetrip.stoverride) |
 | 华住会 | 仅 getAppStartPage 开屏；保留酒店优惠、新客权益、更新和预订 | 是：`appapi.huazhu.com` | [huazhu](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/huazhu.stoverride) |
 | 肯德基 | 仅 advertisement 路径广告素材候选；不包含完整开屏控制、菜单或优惠券 | 是：`res.kfc.com.cn` | [kfc](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/modules/ads/kfc.stoverride) |
@@ -129,7 +129,7 @@
 
 ## 合并、优先级与验收
 
-基础维护快照38条，整合入口默认引用的扩展快照38,066条。全部专项在构建时合并为 **12条脚本handler（全部响应阶段）、48条原生URL重写、58个去重后的精确MITM主机**。这些计数不代表实测有效。整合入口已在生成时去重MITM主机，原生解析、动作最低版本和实际处理仍待设备验收。
+基础维护快照38条，整合入口默认引用的扩展快照38,066条。全部专项在构建时合并为 **12条脚本handler（全部响应阶段）、49条原生URL重写、58个去重后的精确MITM主机**。这些计数不代表实测有效。整合入口已在生成时去重MITM主机，原生解析、动作最低版本和实际处理仍待设备验收。
 
 离线验证覆盖每个单模块、全部模块的正序/反序、每个有序模块对和所有端点的正反例；检查没有跨App业务URL误匹配。它不能证明HTTP/3、证书固定、私有协议、原生合并或当前App版本可用。
 

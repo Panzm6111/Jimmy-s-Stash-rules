@@ -27,7 +27,7 @@ HERE = ROOT/'.local/clash-merge-native-check'
 HERE.mkdir(parents=True, exist_ok=True)
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 from build_clash import base_profile,global_merge
-from curated_pools import AI_REGIONS, MANUAL_DEFAULT
+from curated_pools import AI_TOP8, AI_CHOICES, MANUAL_DEFAULT
 overlay = global_merge(base_profile())
 checks = []
 state = {'rules_version': 1, 'airport_version': 1, 'requests': 0, 'proxy_connects': 0}
@@ -185,9 +185,13 @@ try:
         check(len(provider_states) == len(overlay['rule-providers']), 'all remote rule providers loaded')
         check(state['proxy_connects'] >= len(provider_states), 'rule HTTP downloads passed through selected test proxy')
         check(set(groups[group_name('手动节点')]['all']) == {group_name(MANUAL_DEFAULT),'US-inline-fixture','HK-inline-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'inline and provider nodes included; quota marker excluded')
-        check(all(groups[group_name(r)]['all']==['REJECT'] for r in AI_REGIONS), 'absent curated regional names reject')
+        check(groups[group_name(AI_TOP8)]['all']==['REJECT'], 'missing top-eight members fail closed')
         check(groups[group_name('总代理')]['now'] == group_name('最优速组'), 'master group starts with the curated speed pool')
-        check(groups[group_name('AI组')]['all']==[group_name(r) for r in AI_REGIONS], 'AI exposes only ordered regions')
+        ai = groups[group_name('AI组')]
+        check(ai['type']=='Selector' and ai['all']==[group_name(name) for name in AI_CHOICES]
+              and ai['now']==group_name(AI_TOP8), 'AI offers only the top eight and emergency pool')
+        check('HK-inline-fixture' in groups[group_name('自动节点')]['all'],
+              'the emergency pool can include a Hong Kong fixture without changing the AI default')
         check(groups[group_name('其他地区')]['all'] == ['REJECT'], 'empty region falls back to rejection')
         check(all(groups[n]['type'] == 'Http' and groups[group_name(n)]['type'] in {'Selector','URLTest','Fallback'} for n in colliding_names), 'airport nodes and namespaced custom groups coexist')
         state['rules_version'] = 2

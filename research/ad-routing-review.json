@@ -1,5 +1,6 @@
 {
   "version": "AD-20261215.1",
+  "routing_revision": "ROUTE-20261215.2",
   "review": "Public candidate sets examined offline. Domain matches alone do not establish ad delivery. No upstream code, shared CDN suffixes, IP lists, tracking bundles or raw traffic imported.",
   "sources": {
     "sukka": {
@@ -111,10 +112,25 @@
       "hosts": [
         "ad.us.sinaimg.cn"
       ]
+    },
+    {
+      "scope": "Exact Google ad delivery and ByteDance ad media hosts. Keep parent domains, other media hosts and ad management APIs outside this addition.",
+      "checks": [
+        "anti_ad",
+        "sukka",
+        "advertising",
+        "category_ads_all",
+        "oisd"
+      ],
+      "hosts": [
+        "googleads.g.doubleclick-cn.net",
+        "p3-ad-sign.byteimg.com"
+      ]
     }
   ],
   "decisions": {
     "amap": "Sukka Reject Base confirms the exact Optimus YKX ad host. No changes to map API, location or tile domains.",
+    "amap_m5": "Endpoint reference https://github.com/blackmatrix7/ios_rule_script/blob/master/rewrite/Stash/Advertising/Advertising.stoverride#L530 reviewed 2026-12-15. Own exact match for m5.amap.com and /ws/valueadded/alimama/splash_screen with optional trailing slash. No host wildcard, directory-wide rejection or new decryption. Synthetic checks only.",
     "weibo": "Endpoint and schema review only: weibo_paths, fmz_rewrite and pinned weibo_ads.js. Match ad/preload, explicit ad flags on known timeline rows. No feed clearing, navigation changes or logging.",
     "zhihu": "MIT attribution and source pin in sources.lock.json. Filter only feed_advert in a top-level recommendation list. Keep all answer and video data.",
     "jingdong": "jd_paths identifies queryMaterialAdverts. Restrict the function name and additional parameters. Do not touch basicConfig, order, rewards or shopping cart.",

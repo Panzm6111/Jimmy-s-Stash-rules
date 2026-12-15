@@ -388,7 +388,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_other_and_all_nodes_do_not_hide_connection_candidates(self):
         fixtures = json.loads((ROOT / 'tests/fixtures/regions.json').read_text())
-        self.assertEqual(len(self.groups), 25)
+        self.assertEqual(len(self.groups), 23)
         other = self.groups['其他地区']
         all_nodes = self.groups['自动节点']
         self.assertEqual(other['type'], 'url-test')
@@ -418,7 +418,7 @@ class ProjectChecks(unittest.TestCase):
         self.assertTrue(check(load('templates/stash-core.stoverride')))
         for selector in SELECTORS:
             group = self.groups[selector]
-            for info in fixtures['info']:
+            for info in [*fixtures['info'], '跳转域名(请勿连接)', '请勿连接·说明']:
                 self.assertNotRegex(info, group['filter'], selector)
             # Filtering dynamic nodes must not hide builtins or static groups.
             for candidate in group['proxies']:
@@ -492,7 +492,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_automatic_pools_probe_and_fail_closed_references(self):
         # Structural evidence only; Stash owns latency selection and failed-probe handling.
-        from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, AI_REGIONS
+        from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, AI_CHOICES
         curated = {*LEAF_MEMBERS, MANUAL_DEFAULT}
         pools = {'自动节点', '美国', '日本', '香港', '新加坡', '台湾', '其他地区', *curated}
         self.assertEqual({g['name'] for g in self.groups.values() if g['type'] == 'url-test'}, pools)
@@ -510,9 +510,9 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(self.groups['Apple']['proxies'][0], 'DIRECT')
         self.assertEqual(self.groups['Microsoft']['proxies'][0], 'DIRECT')
         self.assertEqual(self.groups['总代理']['proxies'][0], '最优速组')
-        self.assertEqual(self.groups['AI组']['type'],'fallback')
-        self.assertEqual(self.groups['AI组']['proxies'],list(AI_REGIONS))
-        self.assertEqual(self.groups['AI组']['interval'],3)
+        self.assertEqual(self.groups['AI组']['type'],'select')
+        self.assertEqual(self.groups['AI组']['proxies'],list(AI_CHOICES))
+        self.assertEqual(set(self.groups['AI组']), {'name','type','proxies'})
 
     def test_independent_software_choices(self):
         choices = {'Telegram': '美国', 'Netflix': '日本', 'YouTube': '香港'}
@@ -653,7 +653,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_curated_pools_and_choices(self):
         from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, name_filter
-        defaults = {'总代理':'最优速组', '手动节点':MANUAL_DEFAULT,
+        defaults = {'AI组':'AI top8', '总代理':'最优速组', '手动节点':MANUAL_DEFAULT,
                     'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组',
                     'Apple':'DIRECT', 'Microsoft':'DIRECT', 'Adobe':'DIRECT',
                     '未匹配流量':'DIRECT', '国内直连':'DIRECT', '广告拦截':'REJECT'}
@@ -671,7 +671,7 @@ class ProjectChecks(unittest.TestCase):
             self.assertEqual({g['name']:g['proxies'][0] for g in groups.values()
                               if g['type']=='select'}, defaults)
             for group in groups.values():
-                self.assertEqual(group['proxies'].count('AI组'), int(group['type']=='select' and group['name']!='手动节点'))
+                self.assertEqual(group['proxies'].count('AI组'), int(group['type']=='select' and group['name'] not in ('AI组','手动节点')))
 
 
     def test_social_routes_share_tiktok_policy(self):

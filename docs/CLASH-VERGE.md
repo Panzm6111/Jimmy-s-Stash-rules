@@ -10,15 +10,15 @@
 https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/clash-verge-auto.yaml
 ```
 
-主订阅包含 25 个与 Stash 对应的策略组、1 个隐藏下载回退组和 38 个规则集。AI 业务统一进入 Jimmy · AI组。TikTok 保留独立自动组。[当前分流](ROUTING.md)
+主订阅包含 23 个与 Stash 对应的策略组、1 个隐藏下载回退组和 38 个规则集。AI 业务统一进入 Jimmy · AI组。TikTok 保留独立自动组。[当前分流](ROUTING.md)
 
 总代理和手动节点中可直接选择机场节点。手动节点的新配置默认从 HKG A 起步。刷新原主订阅后，仍有效的旧手选可能保留。可在代理页核对业务出口，并解除自动池旧图钉。
 
-电脑精选池每 60 秒主动检查。AI组按美国、新加坡、日本的顺序寻找可用地区，地区内以 ChatGPT HTTP 200 为准，按机场顺序选择首条健康线路，速度变化不会单独触发切换。美国可用时，即使日本更快也优先留在美国。优先地区恢复后新连接可能回切。Google 登录与令牌刷新域名及其 DNS 同组，普通应用访问相同的 Google OAuth 主机也受影响。[节点名单及边界](AI-COVERAGE.md)
+在 `Jimmy · AI组` 默认选 `Jimmy · AI top8`。八条美国线路按 ChatGPT 入口 HTTP 200 测速，每 60 秒检查。需要应急时手动选 `Jimmy · 自动节点`，该组含香港，使用全机场通用测速。恢复后手动切回。Google 登录与令牌刷新域名及其 DNS 同组，普通应用访问相同的 Google OAuth 主机也受影响。[节点名单及边界](AI-COVERAGE.md)
 
 最优速组和 TikTok 使用通用 HTTP 204，容差 50 ms。
 
-与 Stash 共享 [38 个广告专用主机](../rules/app-ads.yaml)和网络校时分类。请刷新原主订阅和规则集。Clash 继续使用独立的基础广告集，不加载 Stash 的解密、改写或脚本。
+与 Stash 共享 [40 个广告专用主机](../rules/app-ads.yaml)和网络校时分类。请刷新原主订阅和规则集。Clash 继续使用独立的基础广告集，不加载 Stash 的解密、改写或脚本。
 
 小红书、抖音和东方财富使用上游直连分类。抖音与 TikTok 同时明确收录的域名优先走 `Jimmy · TikTok`，目前为 `snssdk.com` 及其子域。抖音也可能通过该出口访问共享接口。抖音专用主机继续直连，TikTok 专属广告继续走广告拦截。[分流说明](ROUTING.md)
 
@@ -26,7 +26,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/clas
 
 ### 已使用“Jimmy 全自动”
 
-保留原卡片与私人 Merge，刷新原主订阅并核对 `ROUTE-20261215.1`。建议主订阅每 1440 分钟自动更新。公共配置要求机场每 6 小时、规则集每 24 小时尝试刷新。私人 Merge 若覆写了机场间隔，以设备最终配置为准。仅刷新机场或规则集无法取得新的策略组结构。
+保留原卡片与私人 Merge，刷新原主订阅并核对 `ROUTE-20261215.2`。建议主订阅每 1440 分钟自动更新。公共配置要求机场每 6 小时、规则集每 24 小时尝试刷新。私人 Merge 若覆写了机场间隔，以设备最终配置为准。仅刷新机场或规则集无法取得新的策略组结构。
 
 ### 首次接入
 

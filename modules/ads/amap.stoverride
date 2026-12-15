@@ -3,7 +3,7 @@
 # License: licenses/fmz200-GPL-3.0.txt
 # Generated from research/ad-catalog.json; edit the catalog, then regenerate.
 name: 高德地图广告专项（维护源）
-desc: AD-20261215.1；启动广告初始化、两种开屏路径和精确 Optimus 素材主机，保留定位、搜地点与导航。已纳入整合入口，无需单独导入；需设备验收。
+desc: AD-20261215.1；启动广告初始化、m5 与 amap-aos-info-nogw 的精确开屏路径及 Optimus 素材主机，保留定位、搜地点与导航。已纳入整合入口，无需单独导入；需设备验收。
 rules:
 - DOMAIN,optimus-ads.amap.com,广告拦截
 - DOMAIN,optimus-ads.amap.com.w.alikunlun.com,广告拦截
@@ -14,4 +14,5 @@ http:
   - amap-aos-info-nogw.amap.com
   url-rewrite:
   - ^https?://m5\.amap\.com/ws/shield/dsp/app/startup/init/?(?:\?|$) - reject-dict
+  - ^https?://m5\.amap\.com/ws/valueadded/alimama/splash_screen/?(?:\?|$) - reject
   - ^https?://amap\-aos\-info\-nogw\.amap\.com/ws/aos/alimama/splash_screen(?:_rt)?/?(?:\?|$) - reject

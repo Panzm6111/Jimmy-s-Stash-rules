@@ -52,7 +52,7 @@
 | 24 | 放大器 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 25 | FaceTime通话 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 26 | Fantopia | 保留通用规则；未加专项 | 未在本次公开资源中找到可审核的同名App广告专项；身份与广告端点均需进一步证据。 |
-| 27 | 高德地图 | [amap](../modules/ads/amap.stoverride) | 启动广告初始化、两种开屏路径和精确 Optimus 素材主机，保留定位、搜地点与导航；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
+| 27 | 高德地图 | [amap](../modules/ads/amap.stoverride) | 启动广告初始化、m5 与 amap-aos-info-nogw 的精确开屏路径及 Optimus 素材主机，保留定位、搜地点与导航；已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。 来源：[fmz200/wool_scripts](https://raw.githubusercontent.com/fmz200/wool_scripts/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/QuantumultX/rewrite/rewrite.snippet)，GPL-3.0-only。 |
 | 28 | 个人所得税 | 保留通用规则；未加专项 | 当前审核源没有发现同名、范围清晰的广告专项；不据此断言App没有广告。 |
 | 29 | 股市 | 保留通用规则；未加专项 | 按截图名称/图标识别为Apple系统或配套App；当前审核源没有明确独立广告方案，保留核心功能。系统商店推广、股市赞助等同域内容不作已去除承诺。 |
 | 30 | Gmail | 保留通用规则；未加专项 | 邮件推广与邮箱内容在同一业务内，未审核到安全的独立Stash响应过滤方案，不解密邮箱。 |

@@ -233,7 +233,7 @@
       "id": "amap",
       "app": "高德地图",
       "file": "modules/ads/amap.stoverride",
-      "scope": "启动广告初始化、两种开屏路径和精确 Optimus 素材主机，保留定位、搜地点与导航",
+      "scope": "启动广告初始化、m5 与 amap-aos-info-nogw 的精确开屏路径及 Optimus 素材主机，保留定位、搜地点与导航",
       "license": "GPL-3.0-only",
       "source": "fmz-rewrite",
       "mitm": [
@@ -251,6 +251,20 @@
           "upstream_action": "reject-dict"
         },
         {
+          "match": "^https?://m5\\.amap\\.com/ws/valueadded/alimama/splash_screen/?(?:\\?|$)",
+          "positive": "https://m5.amap.com/ws/valueadded/alimama/splash_screen/?scene=start",
+          "negative": [
+            "https://m5.amap.com/ws/valueadded/alimama/splash_screen_old",
+            "https://m5.amap.com/ws/valueadded/alimama/splash_screen/extra",
+            "https://m5.amap.com/ws/valueadded/alimama/home",
+            "https://m5.amap.com/ws/navigation/route",
+            "https://m5.amap.com/ws/map/tile",
+            "https://m5-x.amap.com/ws/valueadded/alimama/splash_screen/",
+            "https://m6.amap.com/ws/valueadded/alimama/splash_screen/"
+          ],
+          "upstream_action": "reject"
+        },
+        {
           "match": "^https?://amap\\-aos\\-info\\-nogw\\.amap\\.com/ws/aos/alimama/splash_screen(?:_rt)?/?(?:\\?|$)",
           "positive": "https://amap-aos-info-nogw.amap.com/ws/aos/alimama/splash_screen_rt?x=1",
           "negative": [
@@ -266,7 +280,7 @@
         "optimus-ads-ykx.amap.com"
       ],
       "script": null,
-      "notes": "补充同一精确主机的 splash_screen。依据 bm-native 第 206 行，仅匹配完整路径。素材域名另见 research/ad-routing-review.json。",
+      "notes": "amap-aos-info-nogw 的 splash_screen 依据 bm-native 第 206 行。ROUTE-20261215.2 增加已有解密主机 m5 的独立开屏路径，限完整路径、可选尾斜杠与查询，不扩大解密范围。来源与素材主机见 research/ad-routing-review.json。",
       "device_tested": false,
       "default_enabled": false,
       "source_evidence": [

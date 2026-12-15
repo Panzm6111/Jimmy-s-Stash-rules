@@ -38,3 +38,5 @@ payload:
 - DOMAIN,open.kuaishouzt.com
 - DOMAIN,sdk.beizi.biz
 - DOMAIN,ad.us.sinaimg.cn
+- DOMAIN,googleads.g.doubleclick-cn.net
+- DOMAIN,p3-ad-sign.byteimg.com

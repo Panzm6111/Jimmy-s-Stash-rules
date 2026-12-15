@@ -13,7 +13,7 @@ import validate as v
 class HealthChecks(unittest.TestCase):
     def test_reviewed_domain_ads_both_clients_and_clock_order(self):
         expected = set(v.load('rules/app-ads.yaml')['payload'])
-        self.assertEqual(len(expected), 38)
+        self.assertEqual(len(expected), 40)
         for file, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
             cfg = v.load('config/' + file)
             sets = v.provider_rules(cfg)

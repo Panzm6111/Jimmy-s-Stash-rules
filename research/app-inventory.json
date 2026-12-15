@@ -380,7 +380,7 @@
       "modules": [
         "modules/ads/amap.stoverride"
       ],
-      "scope": "启动广告初始化、两种开屏路径和精确 Optimus 素材主机，保留定位、搜地点与导航",
+      "scope": "启动广告初始化、m5 与 amap-aos-info-nogw 的精确开屏路径及 Optimus 素材主机，保留定位、搜地点与导航",
       "reason": "已将广告范围明确的部分纳入整合入口，无需单独导入；实际接口、缓存、证书与正常功能仍需设备验收。",
       "public_source_matches": [
         {

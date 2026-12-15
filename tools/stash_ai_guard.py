@@ -5,8 +5,7 @@ Keep this out of Mihomo: follow-rule is a Stash option, not respect-rules.
 """
 import copy
 import ipaddress
-from config_helpers import pool_tolerance_ms
-from curated_pools import STASH_CHECK_TIMEOUT
+from curated_pools import POOL_TOLERANCE_MS, STASH_CHECK_TIMEOUT
 from provider_sources import ai_snapshot_routes
 
 AI_SUFFIXES = ('chatgpt.com', 'openai.com', 'oaistatic.com', 'oaiusercontent.com')
@@ -50,7 +49,7 @@ def is_lan_exception(rule):
 
 
 def prioritize_ai_rules(rules):
-    """Keep AI traffic on the pinned pool even for shared login or CDN domains."""
+    """Keep AI traffic on its selected pool even for shared login or CDN domains."""
     ai_rules = dict.fromkeys(CORE_ROUTES)
     local_rules = []
     other_rules = []
@@ -84,7 +83,7 @@ def apply(source):
     config['rules'][slot:slot] = TIKTOK_ROUTES
     for group in config['proxy-groups']:
         if group['type'] == 'url-test':
-            group['tolerance'] = pool_tolerance_ms(group['name'])
+            group['tolerance'] = POOL_TOLERANCE_MS
         if group['type'] in {'url-test','fallback'}:
             # Stash shares each node's health among groups. A single target
             # prevents generic 204 probes overwriting an AI transport failure.

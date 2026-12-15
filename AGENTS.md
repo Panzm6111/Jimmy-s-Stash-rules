@@ -29,4 +29,4 @@
 
 - TikTok 与抖音明确收录的共享域名仍优先走 TikTok，Instagram、X 等原先共用组的业务沿用该组。当前节点成员见 PROGRESS.md 的 ROUTE-20261204.1。
 
-- 自 ROUTE-20261210.2 起，所有已识别 AI 规则直接送入唯一的 AI组，节点限定原 AI 组八个非香港全名，空池拒绝。Google 搜索、GitHub 与 X 的已确认共享入口随 AI组。海外AI是规则集名称，旧版海外AI手选组与 GeminiClaude 策略组已移除。当前证据见 PROGRESS.md。
+- 版本与选线以 [PROGRESS 现行双端配置](PROGRESS.md#route-20261215-2) 和维护模板为准。ROUTE-20261215.2 的 AI组默认选 AI top8，精确匹配本版八个非香港名称，空池拒绝。手选自动节点才允许全机场，含香港。AI 流量与专用 DNS 跟随同一选择。保留用户手选，不恢复旧测速或私有覆写。海外 AI 是规则集名称。已确认的 Google 搜索、GitHub 和 X 共享入口随 AI，TikTok 与抖音明确共享项仍按 TikTok 优先。

@@ -161,7 +161,7 @@ def verify(text):
     assert config['rules'].count('RULE-SET,基础广告,广告拦截') == 1
     from provider_sources import plan
     assert config['rule-providers']['基础广告']['url'] == plan()['providers']['基础广告'][0]['url']
-    assert len(config['http']['url-rewrite']) == 48
+    assert len(config['http']['url-rewrite']) == 49
     assert len(config['http']['script']) == 13
     assert sum(h['type'] == 'response' for h in config['http']['script']) == 12
     assert len(config['http']['mitm']) == 59
@@ -169,7 +169,7 @@ def verify(text):
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400
-    assert len(config['proxy-groups']) == 25
+    assert len(config['proxy-groups']) == 23
     assert config['proxy-providers']['机场']['url'] == 'https://example.invalid/REPLACE_ON_DEVICE'
     # Compare the complete module model with the optimized published layout.
     # Both reference the current AI sources, including the China AI category.

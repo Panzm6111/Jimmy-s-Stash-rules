@@ -97,15 +97,15 @@ class ClashChecks(unittest.TestCase):
             groups = {g['name']:g for g in config['proxy-groups']}
             self.assertNotIn(prefix+'日本+美国', groups)
             pool = groups[prefix+'AI组']
-            self.assertEqual(pool['type'], 'fallback')
-            self.assertEqual(pool['interval'], 60)
-            self.assertEqual(pool['url'], 'https://chatgpt.com/')
-            from curated_pools import AI_REGIONS, MANUAL_DEFAULT, name_filter
-            self.assertEqual(pool['proxies'], [prefix+name for name in AI_REGIONS])
-            for name, members in AI_REGIONS.items():
-                self.assertEqual(groups[prefix+name]['filter'], name_filter(members))
+            from curated_pools import AI, AI_TOP8, AI_CHOICES, MANUAL_DEFAULT, name_filter
+            self.assertEqual(pool['type'], 'select')
+            self.assertEqual(pool['proxies'], [prefix+name for name in AI_CHOICES])
+            active = groups[prefix+AI_TOP8]
+            self.assertEqual(active['interval'], 60)
+            self.assertEqual(active['url'], 'https://chatgpt.com/')
+            self.assertEqual(active['filter'], name_filter(AI))
             for group in groups.values():
-                self.assertEqual(group.get('proxies',[]).count(prefix+'AI组'), int(group['type']=='select' and group['name']!=prefix+'手动节点'))
+                self.assertEqual(group.get('proxies',[]).count(prefix+'AI组'), int(group['type']=='select' and group['name'] not in (prefix+'手动节点',prefix+'AI组')))
                 self.assertNotIn(prefix+'日本+美国', group.get('proxies',[]))
             self.assertEqual(groups[prefix+'手动节点'].get('proxies',[]), [prefix+MANUAL_DEFAULT])
             self.assertEqual(groups[prefix+'总代理']['proxies'][0], prefix+'最优速组')
@@ -138,7 +138,7 @@ class ClashChecks(unittest.TestCase):
         for key in ['proxies','proxy-providers','dns','tun','mixed-port']:
             self.assertEqual(merged[key],airport[key])
         names={g['name'] for g in merged['proxy-groups']}
-        self.assertEqual(len(names),25)
+        self.assertEqual(len(names),23)
         self.assertTrue(all(name.startswith('Jimmy · ') for name in names))
         self.assertNotIn('台湾',names)
 
@@ -180,7 +180,7 @@ class ClashChecks(unittest.TestCase):
                 del group['include-all']
                 group['use']=['机场']
         self.assertEqual(full['proxy-groups'][:-1],expected_groups)
-        self.assertEqual(len(full['proxy-groups']),26)
+        self.assertEqual(len(full['proxy-groups']),24)
         download=full['proxy-groups'][-1]
         self.assertEqual(download['type'],'fallback')
         self.assertFalse(download['lazy'])
@@ -206,25 +206,19 @@ class ClashChecks(unittest.TestCase):
     def test_automatic_pool_ui_guard_and_explicit_manual_entry(self):
         full=yaml.safe_load(render()['config/clash-verge-auto.yaml'])
         pools=[g for g in full['proxy-groups'] if g['type']=='url-test']
-        from curated_pools import LEAF_MEMBERS, AI_REGIONS, MANUAL_DEFAULT
+        from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT
         from service_health import ENDPOINTS
-        self.assertEqual(len(pools), 10)
-        pools.extend(g for g in full['proxy-groups'] if g['name'].removeprefix('Jimmy · ') in AI_REGIONS)
-        self.assertEqual(len(pools),13)
+        self.assertEqual(len(pools), 11)
         for group in pools:
             name = group['name'].removeprefix('Jimmy · ')
-            self.assertEqual(group['hidden'], name not in ('AI组','TikTok'))
+            self.assertEqual(group['hidden'], name != 'TikTok')
             if name in {*LEAF_MEMBERS, MANUAL_DEFAULT}:
                 self.assertEqual(group['use'], ['机场'])
                 self.assertEqual(group['empty-fallback'], 'REJECT')
                 self.assertEqual(group['interval'], 60)
             else:
                 self.assertTrue(group['include-all'])
-            if name in AI_REGIONS:
-                self.assertEqual(group['type'],'fallback')
-                self.assertNotIn('tolerance',group)
-            else:
-                self.assertEqual(group['tolerance'],50)
+            self.assertEqual(group['tolerance'],50)
             self.assertEqual(group['expected-status'], 200 if name in ENDPOINTS else 204)
             self.assertEqual(group['url'], ENDPOINTS.get(name, 'https://www.gstatic.com/generate_204'))
         for g in full['proxy-groups']:

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'templates/stash-core.stoverride'
 INFO_PREFIXES = (
     '剩余流量', '流量剩余', '到期时间', '套餐到期', '订阅到期',
-    '下次重置', '重置时间', '距离下次重置',
+    '下次重置', '重置时间', '距离下次重置', '跳转域名', '请勿连接',
     'remaining traffic', 'traffic remaining', 'expire', 'expiry',
     'expiration', 'update subscription',
 )

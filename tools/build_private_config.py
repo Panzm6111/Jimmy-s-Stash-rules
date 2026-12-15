@@ -21,7 +21,7 @@ import yaml
 
 from config_helpers import dump, flatten
 from service_health import MANAGED
-from curated_pools import MEMBERS, AI_REGIONS, LEAF_MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, CHECK_INTERVAL
+from curated_pools import MEMBERS, AI_CHOICES, LEAF_MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, CHECK_INTERVAL
 from validate import BUILTINS, RAW, ROOT, UniqueLoader, load, route
 
 CURATED = {**LEAF_MEMBERS, MANUAL_DEFAULT: (MANUAL_NODE,)}
@@ -99,7 +99,7 @@ def verify(config, template, expected_nodes):
     by_name = {g['name']: g for g in groups}
     template_groups = {g['name']: g for g in template['proxy-groups']}
     for name, group in template_groups.items():
-        if group['type'] == 'select' and name not in {'手动节点', *MANAGED}:
+        if group['type'] == 'select' and name not in {'手动节点', 'AI组', *MANAGED}:
             require('AI组' in by_name[name]['proxies'], '选择组缺少 AI组选项。')
             require(by_name[name]['proxies'][0] == group['proxies'][0], '选择组默认选项改变。')
     require(not ({'全部节点', 'OpenAI'} & set(names)), '仍有旧策略组名称。')
@@ -129,10 +129,9 @@ def verify(config, template, expected_nodes):
     require(set(by_name['自动节点']['proxies']) - {'REJECT'} == node_names, '自动节点有遗漏。')
     for name, members in CURATED.items():
         require(by_name[name]['proxies'] == [n for n in members if n in node_names]+['REJECT'], '精选池成员不符。')
-    active_regions = [name for name, members in AI_REGIONS.items() if node_names.intersection(members)]
-    expected_ai = dict(template_groups['AI组'], proxies=active_regions) if active_regions else {
-        'name': 'AI组', 'type': 'select', 'proxies': ['REJECT']}
-    require(by_name['AI组'] == expected_ai, 'AI 地区优先级或空池拒绝设置发生变化。')
+    # An empty Top8 rejects traffic until the user explicitly chooses the full pool.
+    require(by_name['AI组'] == {'name': 'AI组', 'type': 'select', 'proxies': list(AI_CHOICES)},
+            'AI 组选项或默认顺序发生变化。')
     require(by_name['手动节点']['type'] == 'select' and
             by_name['手动节点']['proxies'][0] == MANUAL_DEFAULT and
             set(by_name['手动节点']['proxies']) - {'REJECT', MANUAL_DEFAULT} == node_names, '手动节点默认项或候选错误。')
@@ -216,12 +215,6 @@ def compose(source, template=None):
                 group['type'] = 'select'
                 for key in PROBE_FIELDS:
                     group.pop(key, None)
-        elif name == 'AI组':
-            group['proxies'] = [region for region in AI_REGIONS if pool_nodes[region]]
-            if not group['proxies']:
-                group.update(type='select', proxies=['REJECT'])
-                for key in PROBE_FIELDS:
-                    group.pop(key, None)
         elif name in MANAGED:
             native = MANAGED[name]
             group['proxies'] = [*group['proxies'], *pool_nodes[native]]
@@ -252,7 +245,7 @@ def render(config):
             '# 本文件可直接作为主配置导入，不需要私人覆写或替换订阅URL。\n'
             '# 首次导入：总代理默认最优速组；使用规则模式。\n'
             '# 自动节点和地区池按 URL 测试延迟选最快节点；其他地区为五地区以外的全部候选。\n'
-            '# AI 流量固定使用 AI组，Apple 默认直连。\n'
+            '# AI组默认使用 AI top8，可手动切换至自动节点（全机场，含香港）。Apple 默认直连。\n'
             '# 不含机场旧DNS/分流/控制端口；连接字段原样保留，重名节点仅加显示前缀。\n'
             '# 本地节点和内嵌规则不会自动跟随机场/公共配置更新，需要重新合成。\n'
             '# 已包含全部现有广告专项；JS通过原生URL联网加载，不再叠加广告覆写。\n'
