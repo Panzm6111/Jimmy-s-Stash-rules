@@ -150,7 +150,8 @@ def validate_structure(config):
     graph = {}
     for group in groups:
         assert group['type'] in {'select', 'fallback', 'url-test'}, 'unverified group type'
-        assert group.get('proxies'), 'empty static candidate list'
+        assert group.get('proxies') or (group['name']=='手动节点' and group.get('use')==['机场']
+                                       and group.get('proxies')==[]), 'empty static candidate list'
         assert set(group.get('use', [])) <= provider_names, 'missing proxy provider'
         assert set(group['proxies']) <= defined, 'missing policy target'
         graph[group['name']] = [n for n in group['proxies'] if n not in BUILTINS]
@@ -492,9 +493,9 @@ class ProjectChecks(unittest.TestCase):
 
     def test_automatic_pools_probe_and_fail_closed_references(self):
         # Structural evidence only; Stash owns latency selection and failed-probe handling.
-        from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, AI_CHOICES, AI_REGIONS, AI_TOP12
-        curated = {*LEAF_MEMBERS, MANUAL_DEFAULT}
-        pools = {'自动节点', '美国', '日本', '香港', '新加坡', '台湾', '其他地区', *curated}
+        from curated_pools import LEAF_MEMBERS, AI_CHOICES, AI_REGIONS, AI_TOP12
+        curated = set(LEAF_MEMBERS)
+        pools = {'自动节点', '美国', '日本', '香港', '新加坡', '台湾', '其他地区', '欧洲', *curated}
         self.assertEqual({g['name'] for g in self.groups.values() if g['type'] == 'url-test'}, pools)
         for name in pools:
             group = self.groups[name]
@@ -659,8 +660,8 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(route(config,'api.github.com'),'AI组')
 
     def test_curated_pools_and_choices(self):
-        from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT, MANUAL_NODE, name_filter
-        defaults = {'AI组':'AI Top12', '总代理':'最优速组', '手动节点':MANUAL_DEFAULT,
+        from curated_pools import LEAF_MEMBERS, name_filter
+        defaults = {'AI组':'AI Top12', '总代理':'最优速组', 'TikTok':'AI组',
                     'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组',
                     'Apple':'DIRECT', 'Microsoft':'DIRECT', 'Adobe':'DIRECT',
                     '未匹配流量':'DIRECT', '国内直连':'DIRECT', '广告拦截':'REJECT'}
@@ -669,20 +670,20 @@ class ProjectChecks(unittest.TestCase):
             groups = {g['name']: g for g in config['proxy-groups']}
             self.assertTrue({'AI最速组','GeminiClaude','海外AI','Gemini','Claude','日本+美国'}.isdisjoint(groups))
             self.assertFalse(any(name.startswith('AI稳备 · ') for name in groups))
-            for name, members in {**LEAF_MEMBERS, MANUAL_DEFAULT:(MANUAL_NODE,)}.items():
+            for name, members in LEAF_MEMBERS.items():
                 pool = groups[name]
                 self.assertEqual(pool['type'], 'url-test')
                 self.assertEqual(pool['filter'], name_filter(members))
                 self.assertEqual(pool['use'], ['机场'])
                 self.assertEqual(pool['proxies'], ['REJECT'])
             self.assertEqual({g['name']:g['proxies'][0] for g in groups.values()
-                              if g['type']=='select'}, defaults)
+                              if g['type']=='select' and g['name']!='手动节点'}, defaults)
             for group in groups.values():
                 self.assertEqual(group['proxies'].count('AI组'), int(group['type']=='select' and group['name'] not in ('AI组','手动节点')))
 
 
     def test_social_routes_share_tiktok_policy(self):
-        self.assertEqual(self.groups['TikTok']['proxies'], ['REJECT'])
+        self.assertEqual(self.groups['TikTok']['proxies'], ['AI组','自动节点','日本','台湾','香港','新加坡','欧洲'])
         config = load('config/stash.yaml')
         for domain in ['www.tiktok.com', 'api.tiktokv.com', 'www.instagram.com', 'scontent.cdninstagram.com', 'help.x.com', 'api.twitter.com', 'video.twimg.com']:
             self.assertEqual(route(config, domain), 'TikTok', domain)

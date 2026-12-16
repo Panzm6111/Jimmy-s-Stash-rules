@@ -7,7 +7,9 @@
 | Stash | [config/stash.yaml](config/stash.yaml) |
 | Clash Verge | [config/clash-verge-auto.yaml](config/clash-verge-auto.yaml) |
 
-Stash 与 Clash 当前版本均为 ROUTE-20261216.1。`AI组` 默认选 `AI Top12`，美国线路优先。美国线路全部不可用时先试欧洲，再试亚洲。美国线路恢复后优先切回。
+Stash 与 Clash 当前版本均为 ROUTE-20261216.2。`AI组` 默认选 `AI Top12`，美国线路优先。美国线路全部不可用时先试欧洲，再试亚洲。美国线路恢复后优先切回。AI 地区组内健康线路按 200 毫秒容差切换。
+
+TikTok 默认选 AI组，另有自动节点、日本、台湾、香港、新加坡、欧洲可手选。手动节点只列机场线路，总代理保留通用模式和所有单节点。
 
 应急可手动选 `自动节点`，可用全机场，含香港。用完请手动切回 `AI Top12`。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。[节点与规则顺序](docs/ROUTING.md)
 

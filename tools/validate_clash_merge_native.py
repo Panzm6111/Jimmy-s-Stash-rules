@@ -27,7 +27,7 @@ HERE = ROOT/'.local/clash-merge-native-check'
 HERE.mkdir(parents=True, exist_ok=True)
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 from build_clash import base_profile,global_merge
-from curated_pools import AI_TOP12, AI_CHOICES, AI_REGIONS, MANUAL_DEFAULT
+from curated_pools import AI_TOP12, AI_CHOICES, AI_REGIONS
 overlay = global_merge(base_profile())
 checks = []
 state = {'rules_version': 1, 'airport_version': 1, 'requests': 0, 'proxy_connects': 0}
@@ -184,7 +184,7 @@ try:
             time.sleep(.25)
         check(len(provider_states) == len(overlay['rule-providers']), 'all remote rule providers loaded')
         check(state['proxy_connects'] >= len(provider_states), 'rule HTTP downloads passed through selected test proxy')
-        check(set(groups[group_name('手动节点')]['all']) == {group_name(MANUAL_DEFAULT),'US-inline-fixture','HK-inline-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'inline and provider nodes included; quota marker excluded')
+        check(set(groups[group_name('手动节点')]['all']) == {'US-inline-fixture','HK-inline-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'inline and provider nodes included; quota marker excluded')
         top = groups[group_name(AI_TOP12)]
         check(top['type']=='Fallback' and top['all']==[group_name(r) for r in AI_REGIONS]
               and all(groups[group_name(r)]['all']==['REJECT'] for r in AI_REGIONS),
@@ -205,7 +205,7 @@ try:
         prepare()
         api('/configs', 'PUT', {'path':str(config_path)})
         groups = api('/proxies')['proxies']
-        check(set(groups[group_name('手动节点')]['all']) == {group_name(MANUAL_DEFAULT),'US-inline-fixture','US-new-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'airport URL refresh plus reload incorporates added and removed nodes')
+        check(set(groups[group_name('手动节点')]['all']) == {'US-inline-fixture','US-new-fixture','JP-provider-fixture','SG-provider-fixture'} | colliding_names, 'airport URL refresh plus reload incorporates added and removed nodes')
         check('old-airport-group' not in groups, 'airport strategy groups replaced')
 finally:
     if process is not None and process.poll() is None:

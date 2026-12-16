@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 from config_helpers import config_stamp
 from service_health import ENDPOINTS, CLASH_ROUTING_VERSION
-from curated_pools import MANUAL_DEFAULT, LEAF_MEMBERS, CLASH_CHECK_INTERVAL, POOL_TOLERANCE_MS
+from curated_pools import LEAF_MEMBERS, CLASH_CHECK_INTERVAL, tolerance_ms
 from stash_ai_guard import AI_RESOLVERS, paired_ai_dns_policy
 ROOT=Path(__file__).resolve().parents[1]
 AIRPORT_INFO_EXCLUDE=r'(?i)(请勿连接|跳转域名)'
@@ -17,7 +17,7 @@ def remote_profile(source):
     result.update(global_merge(source))
     # Restrict the published pool to the active airport, including when a
     # private merge imports additional sources with identically named nodes.
-    airport_only = {'Jimmy · '+name for name in (*LEAF_MEMBERS, MANUAL_DEFAULT)}
+    airport_only = {'Jimmy · '+name for name in LEAF_MEMBERS}
     for group in result['proxy-groups']:
         if group['name'] in airport_only:
             group.pop('include-all')
@@ -60,7 +60,7 @@ def global_merge(source):
     names={group['name']:'Jimmy · '+group['name'] for group in overlay['proxy-groups']}
     for group in overlay['proxy-groups']:
         original=group['name']
-        if original in LEAF_MEMBERS or original == MANUAL_DEFAULT or original in ENDPOINTS:
+        if original in LEAF_MEMBERS or original in ENDPOINTS:
             # Keep the desktop cadence the user already likes. Dial failures
             # trigger health checks independently of this scheduled interval.
             group['interval']=CLASH_CHECK_INTERVAL
@@ -72,10 +72,7 @@ def global_merge(source):
                 if not group['proxies']:del group['proxies']
         if group['type']=='url-test':
             # UI guard only: Mihomo's API can still pin a URLTest pool.
-            group.update(hidden=original != 'TikTok', tolerance=POOL_TOLERANCE_MS, **{'expected-status':204})
-            if original == 'TikTok':
-                # TikTok measures transport availability with a neutral target.
-                group.update(timeout=5000, **{'max-failed-times':1})
+            group.update(hidden=True, tolerance=tolerance_ms(original), **{'expected-status':204})
         elif group['type']=='select' and original not in {'总代理','手动节点'}:
             # Only the general and manual selectors expose individual nodes.
             for key in ('include-all','empty-fallback','filter'):

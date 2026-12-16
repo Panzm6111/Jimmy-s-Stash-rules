@@ -62,7 +62,7 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(len(groups['自动节点']['proxies']), 4)
         self.assertEqual(groups['总代理']['proxies'][0], '最优速组')
         self.assertNotIn('海外AI', groups)
-        self.assertEqual(groups['TikTok']['proxies'], ['REJECT'])
+        self.assertEqual(groups['TikTok']['proxies'], ['AI组','自动节点','日本','台湾','香港','新加坡','欧洲'])
         self.assertNotIn('GPT 服务优选', groups)
         self.assertNotIn('TikTok 服务检测组', groups)
         self.assertEqual(groups['Apple']['proxies'][0], 'DIRECT')
@@ -79,7 +79,6 @@ class PrivateConfigChecks(unittest.TestCase):
 
     def test_all_seven_nonempty_pools_use_url_test_and_manual_stays_select(self):
         source = copy.deepcopy(self.source)
-        from curated_pools import MANUAL_DEFAULT
         for name in dict.fromkeys(('HKG02', '新加坡 SG 02', '台湾 TW 02','日本 A', *(names[0] for names in CURATED.values()))):
             node = copy.deepcopy(source['proxies'][0])
             node['name'] = name
@@ -93,7 +92,7 @@ class PrivateConfigChecks(unittest.TestCase):
                 self.assertGreater(len(group['proxies']), 1)
                 self.assertEqual({key: group[key] for key in PROBE_SETTINGS}, dict(PROBE_SETTINGS, interval=3 if name in CURATED else 1800))
         self.assertEqual(groups['手动节点']['type'], 'select')
-        self.assertEqual(groups['手动节点']['proxies'], [MANUAL_DEFAULT, *groups['自动节点']['proxies']])
+        self.assertEqual(groups['手动节点']['proxies'], groups['自动节点']['proxies'][:-1])
         for name, policy in {'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组', '未匹配流量':'DIRECT'}.items():
             self.assertEqual(groups[name]['proxies'][0], policy)
 
@@ -195,7 +194,7 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(groups['AI Top12']['proxies'], ['亚洲后备'])
         self.assertEqual(groups['亚洲后备']['proxies'], ['台湾 B', '台湾 D', '日本 A', 'REJECT'])
         self.assertIn('香港01', groups['自动节点']['proxies'])
-        self.assertEqual(groups['手动默认 · HKG A']['proxies'], ['HKG A', 'REJECT'])
+        self.assertNotIn('手动默认 · HKG A', groups)
         self.assertNotIn('GeminiClaude', groups)
         self.assertEqual(groups['最优速组']['proxies'], ['HKG I', 'REJECT'])
         self.assertNotIn('SG01', groups['AI组']['proxies'])
@@ -224,7 +223,7 @@ class PrivateConfigChecks(unittest.TestCase):
             self.assertEqual(groups[region]['proxies'], [*members, 'REJECT'])
             self.assertEqual(groups[region]['type'], 'url-test')
             self.assertTrue(groups[region]['hidden'])
-            self.assertEqual(groups[region]['tolerance'], 50)
+            self.assertEqual(groups[region]['tolerance'], 200)
         self.assertEqual(groups['自动节点']['proxies'], [*candidates, 'REJECT'])
         for name, key, value in (('AI组', 'type', 'fallback'),
                                  ('AI组', 'proxies', ['自动节点', 'AI Top12']),
@@ -257,7 +256,7 @@ class PrivateConfigChecks(unittest.TestCase):
                                               'proxies': ['REJECT'], 'hidden': True})
         self.assertEqual(groups['自动节点']['type'], 'url-test')
         self.assertEqual(groups['自动节点']['proxies'], ['香港01', 'REJECT'])
-        self.assertEqual(groups['手动默认 · HKG A']['proxies'], ['REJECT'])
+        self.assertNotIn('手动默认 · HKG A', groups)
         self.assertNotIn('海外AI', groups)
 
     def test_private_output_permissions_and_repository_guard(self):

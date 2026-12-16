@@ -120,15 +120,16 @@ class Subscriptions(unittest.TestCase):
                     self.assertIn(expected, inline, msg=f'{filename}: cold-start miss {entry}')
 
     def test_pool_tolerances_and_ai_probe_intervals(self):
-        from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT
-        expected = dict.fromkeys(('自动节点','美国','日本','香港','台湾','新加坡','其他地区',*LEAF_MEMBERS,MANUAL_DEFAULT), 50)
+        from curated_pools import LEAF_MEMBERS, AI_REGIONS
+        expected = dict.fromkeys(('自动节点','美国','日本','香港','台湾','新加坡','其他地区','欧洲',*LEAF_MEMBERS), 50)
+        expected.update(dict.fromkeys(AI_REGIONS,200))
         for path, prefix in [('config/stash.yaml',''), ('config/clash-verge-auto.yaml','Jimmy · ')]:
             with self.subTest(path=path):
                 groups = v.load(path)['proxy-groups']
                 self.assertEqual({g['name']:g['tolerance'] for g in groups if g['type']=='url-test'},
                                  {prefix + name: ms for name,ms in expected.items()})
                 for group in groups:
-                    if group['name'].removeprefix(prefix) in {*LEAF_MEMBERS, MANUAL_DEFAULT}:
+                    if group['name'].removeprefix(prefix) in LEAF_MEMBERS:
                         self.assertEqual(group['interval'], 60 if prefix else 3)
 
 
@@ -140,13 +141,11 @@ class Subscriptions(unittest.TestCase):
                     continue
                 with self.subTest(profile=filename, group=name):
                     exposes_nodes = bool(group.get('use') or group.get('include-all'))
-                    self.assertEqual(exposes_nodes, name in {prefix+'总代理', prefix+'手动节点', prefix+'TikTok'})
+                    self.assertEqual(exposes_nodes, name in {prefix+'总代理', prefix+'手动节点'})
                     self.assertTrue(set(group.get('proxies', [])) <= set(groups) | {'DIRECT','REJECT'})
-            pool = groups[prefix+'TikTok']
-            self.assertEqual(pool['type'], 'url-test')
-            self.assertEqual(pool['use'], ['机场'])
-            self.assertEqual(pool.get('proxies', []), [] if prefix else ['REJECT'])
-            self.assertFalse(pool.get('include-all',False))
+            self.assertEqual(groups[prefix+'手动节点'].get('proxies',[]), [])
+            self.assertEqual(groups[prefix+'总代理']['proxies'], [prefix+n if n not in ('REJECT','DIRECT') else n
+                for n in ('最优速组','REJECT','美国','日本','香港','新加坡','台湾','欧洲','其他地区','自动节点','手动节点','DIRECT','AI组')])
 
     def test_retired_service_selectors_cannot_pin_the_native_stable_pool(self):
         for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','Jimmy · ')]:
@@ -157,21 +156,17 @@ class Subscriptions(unittest.TestCase):
                 self.assertNotIn(prefix+name,groups)
             self.assertNotIn('cron',config)
 
-    def test_tiktok_pool_only_admits_the_verified_full_names(self):
-        import re
-        from curated_pools import TIKTOK
-        self.assertEqual(len(set(TIKTOK)),8)
+    def test_tiktok_is_a_manual_group_selector(self):
         for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','Jimmy · ')]:
-            groups = v.load('config/' + filename)['proxy-groups']
-            pool = next(g for g in groups if g['name'] == prefix+'TikTok')
-            accepted = re.compile(pool['filter'])
-            for member in TIKTOK:
-                self.assertTrue(accepted.search(member),member)
-                for alias in (member.lower(), '备用 '+member, member+' 备用'):
-                    if alias != member:
-                        self.assertFalse(accepted.search(alias),alias)
-            for forbidden in ('DIRECT','总代理','HKG B','HKG M','香港','[Vless] 日本 [直连]'):
-                self.assertFalse(accepted.search(forbidden),forbidden)
+            groups={g['name']:g for g in v.load('config/'+filename)['proxy-groups']}
+            self.assertEqual(groups[prefix+'TikTok'],dict(name=prefix+'TikTok',type='select',
+                proxies=[prefix+n for n in ('AI组','自动节点','日本','台湾','香港','新加坡','欧洲')]))
+            europe=groups[prefix+'欧洲']
+            self.assertEqual(europe['type'],'url-test')
+            for item in ('英国 A','英国 B','德国','西班牙','荷兰','意大利','俄罗斯 B','土耳其'):
+                self.assertRegex(item,europe['filter'])
+            for item in ('剩余流量：100 GB','美国 A','香港','台湾 B','加拿大','新加坡 C','印度','日本 A'):
+                self.assertNotRegex(item,europe['filter'])
 
     def test_stash_chatgpt_core_survives_unloaded_or_rejecting_remote_sets(self):
         from stash_ai_guard import AI_SUFFIXES
@@ -200,7 +195,7 @@ class Subscriptions(unittest.TestCase):
         for group in config['proxy-groups']:
             if group['type'] in ('url-test','fallback'):
                 self.assertEqual(group['url'],'https://chatgpt.com/')
-                if group['name'] in ('AI Top12','美国优先','亚洲后备','欧洲后备','最优速组','TikTok','手动默认 · HKG A'):
+                if group['name'] in ('AI Top12','美国优先','亚洲后备','欧洲后备','最优速组'):
                     self.assertEqual(group['interval'],3)
         self.assertNotIn('secret',config)
         self.assertNotIn('external-controller',config)

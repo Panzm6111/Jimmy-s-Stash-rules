@@ -22,12 +22,12 @@ import yaml
 from config_helpers import dump, flatten
 from service_health import MANAGED
 from curated_pools import (MEMBERS, AI_CHOICES, AI_TOP12, AI_REGIONS, LEAF_MEMBERS,
-                           MANUAL_DEFAULT, MANUAL_NODE, CHECK_INTERVAL)
+                           TIKTOK_CHOICES, CHECK_INTERVAL)
 from validate import BUILTINS, RAW, ROOT, UniqueLoader, load, route
 
-CURATED = {**LEAF_MEMBERS, MANUAL_DEFAULT: (MANUAL_NODE,)}
+CURATED = dict(LEAF_MEMBERS)
 REGIONS = ('美国', '日本', '香港', '新加坡', '台湾')
-AUTO_POOLS = ('自动节点', *REGIONS, '其他地区', *CURATED)
+AUTO_POOLS = ('自动节点', *REGIONS, '欧洲', '其他地区', *CURATED)
 PROBE_SETTINGS = {'url': 'https://chatgpt.com/', 'interval': 1800}
 PROBE_FIELDS = (*PROBE_SETTINGS, 'tolerance', 'lazy')
 
@@ -137,9 +137,14 @@ def verify(config, template, expected_nodes):
     require(by_name[AI_TOP12] == expected_top12, 'AI Top12 地区顺序或空池阻断设置发生变化。')
     require(by_name['AI组'] == {'name': 'AI组', 'type': 'select', 'proxies': list(AI_CHOICES)},
             'AI 组选项或默认顺序发生变化。')
-    require(by_name['手动节点']['type'] == 'select' and
-            by_name['手动节点']['proxies'][0] == MANUAL_DEFAULT and
-            set(by_name['手动节点']['proxies']) - {'REJECT', MANUAL_DEFAULT} == node_names, '手动节点默认项或候选错误。')
+    require(by_name['手动节点']['type']=='select' and set(by_name['手动节点']['proxies']) == node_names,
+            '手动节点只允许全部实际线路。')
+    require(by_name['TikTok']=={'name':'TikTok','type':'select','proxies':list(TIKTOK_CHOICES)},
+            'TikTok 必须只含七个组。')
+    require(set(by_name['欧洲']['proxies'])-{'REJECT'} ==
+            {n for n in node_names if re.search(template_groups['欧洲']['filter'],n)}, '欧洲线路不匹配。')
+    require(by_name['总代理']['proxies']==list(dict.fromkeys(template_groups['总代理']['proxies']+
+            [x['name'] for x in config['proxies']])), '总代理候选遗漏。')
     require(set(by_name['其他地区']['proxies']) - {'REJECT'} == node_names - union,
             '其他地区不是五地区的补集。')
     require(by_name['总代理']['proxies'][0] == '最优速组', '总代理默认项错误。')
@@ -206,6 +211,7 @@ def compose(source, template=None):
     assigned = set().union(*(set(v) for v in region_nodes.values()))
     other_nodes = [n for n in all_names if n not in assigned]
     pool_nodes = {'自动节点': all_names, **region_nodes, '其他地区': other_nodes,
+                  '欧洲':[n for n in all_names if re.search(definitions['欧洲']['filter'], n)],
                   **{name: [n for n in members if n in all_names] for name, members in CURATED.items()}}
     result = copy.deepcopy(template)
     result.pop('proxy-providers', None)
@@ -228,7 +234,7 @@ def compose(source, template=None):
             native = MANAGED[name]
             group['proxies'] = [*group['proxies'], *pool_nodes[native]]
         elif name == '手动节点':
-            group['proxies'] = [MANUAL_DEFAULT, *all_names, 'REJECT']
+            group['proxies'] = list(all_names)
         elif expanded:
             group['proxies'] = list(dict.fromkeys(group['proxies'] + all_names))
     # Keep private node definitions at the beginning, with a clear warning.

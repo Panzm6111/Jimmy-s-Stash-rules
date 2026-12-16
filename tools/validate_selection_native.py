@@ -50,7 +50,7 @@ def main():
         assert group['interval'] == CLASH_CHECK_INTERVAL and group['lazy'] is False and group['hidden']
         group.update(url=PROBE, interval=2)
     for group in pools:
-        assert group['use'] == ['机场'] and group['tolerance'] == 50
+        assert group['use'] == ['机场'] and group['tolerance'] == 200
         assert group['type'] == 'url-test' and group['empty-fallback'] == 'REJECT'
     health = copy.deepcopy(cfg['proxy-providers']['机场']['health-check'])
     assert health['expected-status'] == automatic['expected-status'] == 204
@@ -216,8 +216,12 @@ def main():
             record(all(PROBE not in h for key, h in history.items() if key not in AI),
                    'Airport lookalikes outside the twelve names do not enter the AI probe')
             expected([us[1]], 'US beats faster European and Asian alternatives')
+            state[us[2]] = (200, .19)
+            time.sleep(5)
+            expected([us[1]], 'A 130 ms improvement does not displace the healthy US exit')
             state[us[1]] = (503, .005)
             expected([us[2]], 'A failed probe triggers automatic reselection within the US')
+            state[us[2]] = (200, .68)
             state[us[-1]] = (200, .005)
             expected([us[-1]], 'A substantially faster healthy US exit takes new traffic')
             state[us[2]] = state[us[-1]] = (503, .005)

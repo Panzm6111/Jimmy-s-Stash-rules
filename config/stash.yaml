@@ -2,7 +2,7 @@
 # Jimmy Stash 公共订阅入口；由 tools/build_subscription.py 生成。
 # 固定地址：https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
 # JIMMY-STASH AD-20261215.1；精选组使用原生自动测速。
-# JIMMY-ROUTING ROUTE-20261216.1；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
+# JIMMY-ROUTING ROUTE-20261216.2；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
 # AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。
 # JIMMY-MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。
 # 已整合40款现有专项，12份响应JS使用原生URL加载；扩展域名规则默认启用。
@@ -16,7 +16,7 @@
 # 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md
 # 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认最优速组，旧设备可能保留手选。
 # 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。
-# JIMMY-CONFIG a6f687a1c4d48be7
+# JIMMY-CONFIG 749fc3a8b696af36
 proxy-providers:
   机场:
     type: http
@@ -496,6 +496,7 @@ proxy-groups:
   - 香港
   - 新加坡
   - 台湾
+  - 欧洲
   - 其他地区
   - 自动节点
   - 手动节点
@@ -509,27 +510,13 @@ proxy-groups:
     ].*$| (?:$|[^s].*$|s(?:$|[^u].*$|u(?:$|[^b].*$|b(?:$|[^s].*$|s(?:$|[^c].*$|c(?:$|[^r].*$|r(?:$|[^i].*$|i(?:$|[^p].*$|p(?:$|[^t].*$|t(?:$|[^i].*$|i(?:$|[^o].*$|o(?:$|[^n].*$))))))))))))))))))|下(?:$|[^次].*$|次(?:$|[^重].*$|重(?:$|[^置].*$)))|到(?:$|[^期].*$|期(?:$|[^时].*$|时(?:$|[^间].*$)))|剩(?:$|[^余].*$|余(?:$|[^流].*$|流(?:$|[^量].*$)))|套(?:$|[^餐].*$|餐(?:$|[^到].*$|到(?:$|[^期].*$)))|流(?:$|[^量].*$|量(?:$|[^剩].*$|剩(?:$|[^余].*$)))|订(?:$|[^阅].*$|阅(?:$|[^到].*$|到(?:$|[^期].*$)))|请(?:$|[^勿].*$|勿(?:$|[^连].*$|连(?:$|[^接].*$)))|距(?:$|[^离].*$|离(?:$|[^下].*$|下(?:$|[^次].*$|次(?:$|[^重].*$|重(?:$|[^置].*$)))))|跳(?:$|[^转].*$|转(?:$|[^域].*$|域(?:$|[^名].*$)))|重(?:$|[^置].*$|置(?:$|[^时].*$|时(?:$|[^间].*$))))
 - name: 手动节点
   type: select
-  proxies:
-  - 手动默认 · HKG A
-  - REJECT
+  proxies: []
   use:
   - 机场
   filter: (?i)^(?:$|[^ertu下到剩套流订请距跳重].*$|e(?:$|[^x].*$|x(?:$|[^p].*$|p(?:$|[^i].*$|i(?:$|[^r].*$|r(?:$|[^aey].*$|a(?:$|[^t].*$|t(?:$|[^i].*$|i(?:$|[^o].*$|o(?:$|[^n].*$)))))))))|r(?:$|[^e].*$|e(?:$|[^m].*$|m(?:$|[^a].*$|a(?:$|[^i].*$|i(?:$|[^n].*$|n(?:$|[^i].*$|i(?:$|[^n].*$|n(?:$|[^g].*$|g(?:$|[^
     ].*$| (?:$|[^t].*$|t(?:$|[^r].*$|r(?:$|[^a].*$|a(?:$|[^f].*$|f(?:$|[^f].*$|f(?:$|[^i].*$|i(?:$|[^c].*$))))))))))))))))|t(?:$|[^r].*$|r(?:$|[^a].*$|a(?:$|[^f].*$|f(?:$|[^f].*$|f(?:$|[^i].*$|i(?:$|[^c].*$|c(?:$|[^
     ].*$| (?:$|[^r].*$|r(?:$|[^e].*$|e(?:$|[^m].*$|m(?:$|[^a].*$|a(?:$|[^i].*$|i(?:$|[^n].*$|n(?:$|[^i].*$|i(?:$|[^n].*$|n(?:$|[^g].*$))))))))))))))))|u(?:$|[^p].*$|p(?:$|[^d].*$|d(?:$|[^a].*$|a(?:$|[^t].*$|t(?:$|[^e].*$|e(?:$|[^
     ].*$| (?:$|[^s].*$|s(?:$|[^u].*$|u(?:$|[^b].*$|b(?:$|[^s].*$|s(?:$|[^c].*$|c(?:$|[^r].*$|r(?:$|[^i].*$|i(?:$|[^p].*$|p(?:$|[^t].*$|t(?:$|[^i].*$|i(?:$|[^o].*$|o(?:$|[^n].*$))))))))))))))))))|下(?:$|[^次].*$|次(?:$|[^重].*$|重(?:$|[^置].*$)))|到(?:$|[^期].*$|期(?:$|[^时].*$|时(?:$|[^间].*$)))|剩(?:$|[^余].*$|余(?:$|[^流].*$|流(?:$|[^量].*$)))|套(?:$|[^餐].*$|餐(?:$|[^到].*$|到(?:$|[^期].*$)))|流(?:$|[^量].*$|量(?:$|[^剩].*$|剩(?:$|[^余].*$)))|订(?:$|[^阅].*$|阅(?:$|[^到].*$|到(?:$|[^期].*$)))|请(?:$|[^勿].*$|勿(?:$|[^连].*$|连(?:$|[^接].*$)))|距(?:$|[^离].*$|离(?:$|[^下].*$|下(?:$|[^次].*$|次(?:$|[^重].*$|重(?:$|[^置].*$)))))|跳(?:$|[^转].*$|转(?:$|[^域].*$|域(?:$|[^名].*$)))|重(?:$|[^置].*$|置(?:$|[^时].*$|时(?:$|[^间].*$))))
-- name: 手动默认 · HKG A
-  type: url-test
-  proxies:
-  - REJECT
-  use:
-  - 机场
-  filter: ^(HKG A|REJECT)$
-  url: https://chatgpt.com/
-  interval: 3
-  lazy: false
-  hidden: true
-  tolerance: 50
 - name: 自动节点
   type: url-test
   proxies:
@@ -593,7 +580,7 @@ proxy-groups:
   - 机场
   filter: ^(美国 A|美国 B|美国 C|美国 E|美国 H|美国 I|REJECT)$
   hidden: true
-  tolerance: 50
+  tolerance: 200
 - name: 欧洲后备
   type: url-test
   url: https://chatgpt.com/
@@ -605,7 +592,7 @@ proxy-groups:
   - 机场
   filter: ^(德国|西班牙|英国 B|REJECT)$
   hidden: true
-  tolerance: 50
+  tolerance: 200
 - name: 亚洲后备
   type: url-test
   url: https://chatgpt.com/
@@ -617,7 +604,7 @@ proxy-groups:
   - 机场
   filter: ^(台湾 B|台湾 D|日本 A|REJECT)$
   hidden: true
-  tolerance: 50
+  tolerance: 200
 - name: 最优速组
   type: url-test
   url: https://chatgpt.com/
@@ -663,6 +650,19 @@ proxy-groups:
   filter: (?i)(台湾|台灣|臺灣|台北|臺北|🇹🇼|taiwan|taipei|(^|[^a-z])tw([^a-z]|$)|^REJECT$)
   hidden: true
   tolerance: 50
+- name: 欧洲
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: (?i)(欧洲|歐洲|英国|英國|伦敦|倫敦|德国|德國|法兰克福|法蘭克福|法国|法國|巴黎|荷兰|荷蘭|阿姆斯特丹|西班牙|马德里|馬德里|意大利|義大利|瑞士|瑞典|丹麦|丹麥|芬兰|芬蘭|挪威|波兰|波蘭|爱尔兰|愛爾蘭|比利时|比利時|奥地利|奧地利|匈牙利|捷克|葡萄牙|希腊|希臘|罗马尼亚|羅馬尼亞|乌克兰|烏克蘭|俄罗斯|俄羅斯|土耳其|冰岛|冰島|保加利亚|保加利亞|🇪🇺|🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇪🇸|🇮🇹|🇨🇭|🇸🇪|🇩🇰|🇫🇮|🇳🇴|🇵🇱|🇮🇪|🇧🇪|🇦🇹|🇭🇺|🇨🇿|🇵🇹|🇬🇷|🇷🇴|🇺🇦|🇷🇺|🇹🇷|🇮🇸|🇧🇬|(^|[^a-z])(europe|united[
+    _-]*kingdom|britain|london|germany|frankfurt|france|paris|netherlands|amsterdam|spain|madrid|italy|switzerland|sweden|denmark|finland|norway|poland|ireland|belgium|austria|hungary|czechia|portugal|greece|romania|ukraine|russia|turkey|iceland|bulgaria|eu|uk|de|fr|nl|es|it|ch|se|dk|fi|no|pl|ie|be|at|hu|cz|pt|gr|ro|ua|ru|tr|bg)([^a-z]|$)|^GB([
+    _-]*[0-9]+)?$|^REJECT$)
+  hidden: true
+  tolerance: 50
 - name: 其他地区
   type: url-test
   proxies:
@@ -678,16 +678,15 @@ proxy-groups:
   hidden: true
   tolerance: 50
 - name: TikTok
-  type: url-test
-  url: https://chatgpt.com/
-  interval: 3
-  lazy: false
-  tolerance: 50
+  type: select
   proxies:
-  - REJECT
-  use:
-  - 机场
-  filter: ^(美国 E|美国 C|美国 A|美国 D|新加坡 A|美国 F|美国 I|日本 B|REJECT)$
+  - AI组
+  - 自动节点
+  - 日本
+  - 台湾
+  - 香港
+  - 新加坡
+  - 欧洲
 - name: Netflix
   type: select
   proxies:

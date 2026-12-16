@@ -97,7 +97,7 @@ class ClashChecks(unittest.TestCase):
             groups = {g['name']:g for g in config['proxy-groups']}
             self.assertNotIn(prefix+'日本+美国', groups)
             pool = groups[prefix+'AI组']
-            from curated_pools import AI, AI_TOP12, AI_REGIONS, AI_CHOICES, MANUAL_DEFAULT, name_filter
+            from curated_pools import AI, AI_TOP12, AI_REGIONS, AI_CHOICES, name_filter
             self.assertEqual(pool['type'], 'select')
             self.assertEqual(pool['proxies'], [prefix+name for name in AI_CHOICES])
             active = groups[prefix+AI_TOP12]
@@ -112,10 +112,10 @@ class ClashChecks(unittest.TestCase):
             for group in groups.values():
                 self.assertEqual(group.get('proxies',[]).count(prefix+'AI组'), int(group['type']=='select' and group['name'] not in (prefix+'手动节点',prefix+'AI组')))
                 self.assertNotIn(prefix+'日本+美国', group.get('proxies',[]))
-            self.assertEqual(groups[prefix+'手动节点'].get('proxies',[]), [prefix+MANUAL_DEFAULT])
+            self.assertEqual(groups[prefix+'手动节点'].get('proxies',[]), [])
             self.assertEqual(groups[prefix+'总代理']['proxies'][0], prefix+'最优速组')
             self.assertNotIn(prefix+'海外AI', groups)
-            self.assertEqual(groups[prefix+'TikTok']['use'], ['机场'])
+            self.assertEqual(groups[prefix+'TikTok']['type'], 'select')
             for name in ('Apple','Microsoft','国内直连'):
                 self.assertEqual(groups[prefix+name]['proxies'][0], 'DIRECT')
             self.assertEqual(groups[prefix+'广告拦截']['proxies'][0], 'REJECT')
@@ -179,9 +179,9 @@ class ClashChecks(unittest.TestCase):
         full=yaml.safe_load(render()['config/clash-verge-auto.yaml'])
         overlay=global_merge(source)
         expected_groups=copy.deepcopy(overlay['proxy-groups'])
-        from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT
+        from curated_pools import LEAF_MEMBERS
         for group in expected_groups:
-            if group['name'].removeprefix('Jimmy · ') in {*LEAF_MEMBERS, MANUAL_DEFAULT}:
+            if group['name'].removeprefix('Jimmy · ') in LEAF_MEMBERS:
                 del group['include-all']
                 group['use']=['机场']
         self.assertEqual(full['proxy-groups'][:-1],expected_groups)
@@ -211,19 +211,19 @@ class ClashChecks(unittest.TestCase):
     def test_automatic_pool_ui_guard_and_explicit_manual_entry(self):
         full=yaml.safe_load(render()['config/clash-verge-auto.yaml'])
         pools=[g for g in full['proxy-groups'] if g['type']=='url-test']
-        from curated_pools import LEAF_MEMBERS, MANUAL_DEFAULT
+        from curated_pools import LEAF_MEMBERS
         from service_health import ENDPOINTS
-        self.assertEqual(len(pools), 13)
+        self.assertEqual(len(pools), 12)
         for group in pools:
             name = group['name'].removeprefix('Jimmy · ')
             self.assertEqual(group['hidden'], name != 'TikTok')
-            if name in {*LEAF_MEMBERS, MANUAL_DEFAULT}:
+            if name in LEAF_MEMBERS:
                 self.assertEqual(group['use'], ['机场'])
                 self.assertEqual(group['empty-fallback'], 'REJECT')
                 self.assertEqual(group['interval'], 60)
             else:
                 self.assertTrue(group['include-all'])
-            self.assertEqual(group['tolerance'],50)
+            self.assertEqual(group['tolerance'],200 if name in ('美国优先','欧洲后备','亚洲后备') else 50)
             self.assertEqual(group['expected-status'], 200 if name in ENDPOINTS else 204)
             self.assertEqual(group['url'], ENDPOINTS.get(name, 'https://www.gstatic.com/generate_204'))
         for g in full['proxy-groups']:
