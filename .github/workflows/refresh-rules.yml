@@ -28,15 +28,7 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Fetch and convert only necessary public sources
         run: python tools/cloud_update.py refresh
-      - run: python -m unittest discover -s tests -p test_maintenance.py -v
-      - run: python -m unittest discover -s tests -p test_private_config.py -v
-      - run: python -m unittest discover -s tests -p test_clash.py -v
-      - run: python -m unittest discover -s tests -p test_community.py -v
-      - run: python -m unittest discover -s tests -p test_subscriptions.py -v
-      - run: python -m unittest discover -s tests -p test_subscription_health.py -v
-      - run: python -m unittest discover -s tests -p test_route_delta.py -v
-      - run: python -m unittest discover -s tests -p test_openai_voice.py -v
-      - run: python tools/validate.py
+      - run: python tools/check_rules.py
       - name: Check live public sources and representative app routes
         if: always()
         run: python tools/verify_subscriptions.py

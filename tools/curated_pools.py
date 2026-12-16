@@ -1,13 +1,13 @@
 """Evidence-selected airport names shared by both subscription formats."""
 import re
 
-# 2026-12-15: reviewed failover order. Only each region's members compete on latency.
-AI_TOP10 = 'AI Top10'
-AI_CHOICES = (AI_TOP10, '自动节点')
+# 2026-12-16: reviewed failover order. Only each region's members compete on latency.
+AI_TOP12 = 'AI Top12'
+AI_CHOICES = (AI_TOP12, '自动节点')
 AI_REGIONS = {
-    '美国优先': ('美国 B', '美国 C', '美国 E', '美国 G', '美国 H'),
-    '亚洲后备': ('台湾 B', '台湾 D', '新加坡 C'),
-    '欧洲后备': ('德国', '西班牙'),
+    '美国优先': ('美国 A', '美国 B', '美国 C', '美国 E', '美国 H', '美国 I'),
+    '欧洲后备': ('德国', '西班牙', '英国 B'),
+    '亚洲后备': ('台湾 B', '台湾 D', '日本 A'),
 }
 AI = tuple(name for members in AI_REGIONS.values() for name in members)
 POOL_TOLERANCE_MS = 50

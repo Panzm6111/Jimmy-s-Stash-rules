@@ -7,9 +7,9 @@
 | Stash | [config/stash.yaml](config/stash.yaml) |
 | Clash Verge | [config/clash-verge-auto.yaml](config/clash-verge-auto.yaml) |
 
-Stash 与 Clash 当前版本均为 ROUTE-20261215.3。`AI组` 默认选 `AI Top10`，美国线路优先。美国线路全部不可用时先试亚洲，再试欧洲。美国线路恢复后优先切回。
+Stash 与 Clash 当前版本均为 ROUTE-20261216.1。`AI组` 默认选 `AI Top12`，美国线路优先。美国线路全部不可用时先试欧洲，再试亚洲。美国线路恢复后优先切回。
 
-应急可手动选 `自动节点`，可用全机场，含香港。用完请手动切回 `AI Top10`。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。[节点与规则顺序](docs/ROUTING.md)
+应急可手动选 `自动节点`，可用全机场，含香港。用完请手动切回 `AI Top12`。总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。[节点与规则顺序](docs/ROUTING.md)
 
 ChatGPT、Gemini、Claude、国产 AI、Apple 智能和已确认的登录依赖共用该组。Google 搜索、GitHub 和 X 的共享主站也走 AI组。[覆盖范围与设备核对](docs/AI-COVERAGE.md)
 

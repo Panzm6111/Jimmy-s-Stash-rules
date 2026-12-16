@@ -97,16 +97,16 @@ class ClashChecks(unittest.TestCase):
             groups = {g['name']:g for g in config['proxy-groups']}
             self.assertNotIn(prefix+'日本+美国', groups)
             pool = groups[prefix+'AI组']
-            from curated_pools import AI, AI_TOP10, AI_REGIONS, AI_CHOICES, MANUAL_DEFAULT, name_filter
+            from curated_pools import AI, AI_TOP12, AI_REGIONS, AI_CHOICES, MANUAL_DEFAULT, name_filter
             self.assertEqual(pool['type'], 'select')
             self.assertEqual(pool['proxies'], [prefix+name for name in AI_CHOICES])
-            active = groups[prefix+AI_TOP10]
+            active = groups[prefix+AI_TOP12]
             self.assertEqual(active['type'], 'fallback')
             self.assertEqual(active['proxies'], [prefix+region for region in AI_REGIONS])
             self.assertEqual(active['interval'], 60)
             self.assertEqual(active['url'], 'https://chatgpt.com/')
             self.assertEqual(active['expected-status'], 200)
-            self.assertEqual(len(set(AI)), 10)
+            self.assertEqual(len(set(AI)), 12)
             for name,members in AI_REGIONS.items():
                 self.assertEqual(groups[prefix+name]['filter'], name_filter(members))
             for group in groups.values():

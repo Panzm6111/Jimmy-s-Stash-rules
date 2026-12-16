@@ -21,9 +21,9 @@
     "optional_probe_js": 1
   },
   "input_sha256": {
-    "config/stash.yaml": "9a06fb3392754a398a21e3892d716c668daad2a5d7e46c95486df7087cc3e97d",
+    "config/stash.yaml": "33bfbeddeb9966ee72bc8d9c049a3d1433dd39fcdea79a22ea49947b15e27b3a",
     "templates/stash-main.yaml": "1b4868bd61affd717dc4add0a6601fb1a4ecc4c4d90ddfc38757e032b422e1ff",
-    "templates/stash-core.stoverride": "90f8dd5d3a86fd0ee6ba048282cc9f5d91d0d77ac0e1f002df9d3c1bf18dfad8",
+    "templates/stash-core.stoverride": "29f34e712d26f0042d898fc847a376b460087ebfbcb2e834bc803058b0e2f3cf",
     "rules/ads-basic.yaml": "a75eb10f7c9a52e950b3fb69cd4a45fbf4f59183df13c03a95255ac8db2c7db7",
     "rules/vendor/ads-expanded.yaml": "61152563d635df552bf3ad608cffbc86449474382f917acc655fb928ddb4d604",
     "rules/system-direct.yaml": "6dec5e154721f9f6bf0a8c1d62465a38fe3e486e60beb20565e5367f153c101f",
@@ -41,9 +41,9 @@
     "tools/ad_observation_runtime.js": "3546bed6f46ab154e231d3fa8316a287543d47e763983a32592e92a263318898",
     "tools/build_subscription.py": "75a7f964a4c333787525b900edeb8efd608e3219cfcca8a8b35fb83a2fcd040f",
     "tools/stash_ai_guard.py": "78fb9b0869468e9abd95c298f18aeb2a5cc13454c8db161a2ddccd06a17468e5",
-    "tools/service_health.py": "309b133bc27aaa3ae69e1e6bb59b159919db22653e5b1d536d7b2b4049f6ff58",
+    "tools/service_health.py": "9380b573a2b1a5a7ec96216b21c02e323d7ca6fbf1e14395f7ab9f2776ce6735",
     "tools/config_helpers.py": "f7bd4e5c7f61e17378b7352065471d9c7dc33665e343f60a06489e22edd740ca",
-    "tools/build_private_config.py": "a28c20ed9ad5f2d1374d5ae5261a0470f038a6eef30b6e7cb6fda42142704202",
+    "tools/build_private_config.py": "f340c30c85a0ad602a9762e351710476fd2a05011f11ba4c72440cfd712ab034",
     "tools/render_ad_architecture.py": "4c0538b902b192d8bcf2e9e4ec07738a161ebea1d8aeaa40e84fc5b974d99ceb",
     "tools/build_ads.py": "0878482c9ecb3562b5a12e6b00fe506db47c17f7aa2ff628ddd06f75eef984c9",
     "modules/diagnostics/ads.stoverride": "75a12dae8aec177534b9c24a088ae5ee5455e95c3f4b716430c178bff518f6a4",
@@ -116,11 +116,11 @@
     "tools/ad_transforms/xiaohongshu.js": "12cb94dd8b05e1ca915a26ae930e7f18e62d152c6596fca56437a67f1851a24d",
     "tools/ad_transforms/zhihu.js": "6f46e08797887d9b6592339b9513ba87773ccad3348339dd6bcc33e9f4fbf233"
   },
-  "prose_prefix_sha256": "d7d709eb163f59af0efa8755c577440939dab427a021a9a5e941d95977357584",
+  "prose_prefix_sha256": "b659e5172d9fcf7bc52d18661a04e4fc4f8f51101a6bf94e085a561fce05b341",
   "documentation": {
     "path": "docs/AD-ARCHITECTURE.md",
     "bytes": 192395,
-    "sha256": "9a564047d99999fb3f75871226b50a6bd57080f7cebd3e341145849bf73e9c6e",
+    "sha256": "973bd3267592bc0660b42c066964928f2532fdf4ac406a5278e164dbc1d0a925",
     "source_scripts_embedded": 14
   },
   "native_stash_tested": false,

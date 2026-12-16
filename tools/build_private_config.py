@@ -21,7 +21,7 @@ import yaml
 
 from config_helpers import dump, flatten
 from service_health import MANAGED
-from curated_pools import (MEMBERS, AI_CHOICES, AI_TOP10, AI_REGIONS, LEAF_MEMBERS,
+from curated_pools import (MEMBERS, AI_CHOICES, AI_TOP12, AI_REGIONS, LEAF_MEMBERS,
                            MANUAL_DEFAULT, MANUAL_NODE, CHECK_INTERVAL)
 from validate import BUILTINS, RAW, ROOT, UniqueLoader, load, route
 
@@ -130,11 +130,11 @@ def verify(config, template, expected_nodes):
     require(set(by_name['自动节点']['proxies']) - {'REJECT'} == node_names, '自动节点有遗漏。')
     for name, members in CURATED.items():
         require(by_name[name]['proxies'] == [n for n in members if n in node_names]+['REJECT'], '精选池成员不符。')
-    # Skip empty regions. Even an empty Top10 never selects the full airport itself.
+    # Skip empty regions. Even an empty Top12 never selects the full airport itself.
     active = [name for name, members in AI_REGIONS.items() if node_names.intersection(members)]
-    expected_top10 = dict(template_groups[AI_TOP10], type='fallback', proxies=active) if active else {
-        'name': AI_TOP10, 'type': 'select', 'hidden': True, 'proxies': ['REJECT']}
-    require(by_name[AI_TOP10] == expected_top10, 'AI Top10 地区顺序或空池阻断设置发生变化。')
+    expected_top12 = dict(template_groups[AI_TOP12], type='fallback', proxies=active) if active else {
+        'name': AI_TOP12, 'type': 'select', 'hidden': True, 'proxies': ['REJECT']}
+    require(by_name[AI_TOP12] == expected_top12, 'AI Top12 地区顺序或空池阻断设置发生变化。')
     require(by_name['AI组'] == {'name': 'AI组', 'type': 'select', 'proxies': list(AI_CHOICES)},
             'AI 组选项或默认顺序发生变化。')
     require(by_name['手动节点']['type'] == 'select' and
@@ -214,8 +214,8 @@ def compose(source, template=None):
         name = group['name']
         expanded = group.pop('use', [])
         group.pop('filter', None)
-        if name in AUTO_POOLS or name == AI_TOP10:
-            if name == AI_TOP10:
+        if name in AUTO_POOLS or name == AI_TOP12:
+            if name == AI_TOP12:
                 group['proxies'] = [region for region in AI_REGIONS if pool_nodes[region]]
             else:
                 group['proxies'] = pool_nodes[name] + ['REJECT']
@@ -254,7 +254,7 @@ def render(config):
             '# 本文件可直接作为主配置导入，不需要私人覆写或替换订阅URL。\n'
             '# 首次导入：总代理默认最优速组；使用规则模式。\n'
             '# 自动节点和地区池按 URL 测试延迟选最快节点；其他地区为五地区以外的全部候选。\n'
-            '# AI组默认使用 AI Top10，依次尝试美国、亚洲和欧洲，可手动切换至自动节点（全机场，含香港）。Apple 默认直连。\n'
+            '# AI组默认使用 AI Top12，依次尝试美国、欧洲和亚洲，可手动切换至自动节点（全机场，含香港）。Apple 默认直连。\n'
             '# 不含机场旧DNS/分流/控制端口；连接字段原样保留，重名节点仅加显示前缀。\n'
             '# 本地节点和内嵌规则不会自动跟随机场/公共配置更新，需要重新合成。\n'
             '# 已包含全部现有广告专项；JS通过原生URL联网加载，不再叠加广告覆写。\n'

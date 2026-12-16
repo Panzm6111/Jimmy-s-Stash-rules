@@ -41,12 +41,12 @@ class Subscriptions(unittest.TestCase):
         from stash_ai_guard import AI_RESOLVERS
         from curated_pools import name_filter
         regions = {
-            '美国优先': ('美国 B', '美国 C', '美国 E', '美国 G', '美国 H'),
-            '亚洲后备': ('台湾 B', '台湾 D', '新加坡 C'),
-            '欧洲后备': ('德国', '西班牙'),
+            '美国优先': ('美国 A', '美国 B', '美国 C', '美国 E', '美国 H', '美国 I'),
+            '欧洲后备': ('德国', '西班牙', '英国 B'),
+            '亚洲后备': ('台湾 B', '台湾 D', '日本 A'),
         }
         members = [node for names in regions.values() for node in names]
-        self.assertEqual(len(set(members)), 10)
+        self.assertEqual(len(set(members)), 12)
         for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
             config = v.load('config/' + filename)
             target = prefix + 'AI组'
@@ -54,10 +54,10 @@ class Subscriptions(unittest.TestCase):
             self.assertTrue({prefix+'海外AI', prefix+'GeminiClaude'}.isdisjoint(groups))
             pivot = groups[target]
             self.assertEqual(pivot, {'name':target, 'type':'select',
-                                     'proxies':[prefix+'AI Top10', prefix+'自动节点']})
+                                     'proxies':[prefix+'AI Top12', prefix+'自动节点']})
             self.assertTrue(all(prefix+'AI · '+r not in groups for r in ('美国','新加坡','日本')))
             self.assertNotIn(prefix+'AI top8',groups)
-            default = groups[prefix+'AI Top10']
+            default = groups[prefix+'AI Top12']
             self.assertEqual(default['type'], 'fallback')
             self.assertEqual(default['proxies'], [prefix+k for k in regions])
             self.assertFalse(set(default) & {'use', 'include-all', 'filter', 'tolerance'})
@@ -81,7 +81,7 @@ class Subscriptions(unittest.TestCase):
                 self.assertEqual(pool['filter'], name_filter(allowed))
                 self.assertEqual(pool['use'], ['机场'])
                 self.assertFalse(pool.get('include-all', False))
-                for name in [*members, '美国 A', '美国 D', '美国 I', 'HKG B', '香港 4 直连 CTCM',
+                for name in [*members, '美国 G', '美国 D', '新加坡 C', 'HKG B', '香港 4 直连 CTCM',
                              '日本 B', '新加坡 A', '美国 B 备用', '德国 B', '台湾 D 1', '西班牙加速']:
                     self.assertEqual(bool(re.search(pool['filter'],name)), name in allowed, name)
                     self.assertRegex(name, emergency['filter'])
@@ -200,7 +200,7 @@ class Subscriptions(unittest.TestCase):
         for group in config['proxy-groups']:
             if group['type'] in ('url-test','fallback'):
                 self.assertEqual(group['url'],'https://chatgpt.com/')
-                if group['name'] in ('AI Top10','美国优先','亚洲后备','欧洲后备','最优速组','TikTok','手动默认 · HKG A'):
+                if group['name'] in ('AI Top12','美国优先','亚洲后备','欧洲后备','最优速组','TikTok','手动默认 · HKG A'):
                     self.assertEqual(group['interval'],3)
         self.assertNotIn('secret',config)
         self.assertNotIn('external-controller',config)
@@ -249,7 +249,7 @@ class Subscriptions(unittest.TestCase):
             target = prefix + 'AI组'
             groups = {g['name']: g for g in cfg['proxy-groups']}
             self.assertEqual(groups[target]['type'], 'select')
-            self.assertEqual(groups[target]['proxies'], [prefix+'AI Top10', prefix+'自动节点'])
+            self.assertEqual(groups[target]['proxies'], [prefix+'AI Top12', prefix+'自动节点'])
             sets = {name: [] for name in cfg['rule-providers']}
             for host in ('claude.ai', 'portal.anthropic.com', 's-cdn.anthropic.com',
                          'assets-proxy.anthropic.com', 'claude.com', 'files.claudeusercontent.com',
