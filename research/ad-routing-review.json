@@ -1,6 +1,6 @@
 {
   "version": "AD-20261215.1",
-  "routing_revision": "ROUTE-20261219.1",
+  "routing_revision": "ROUTE-20261219.2",
   "review": "Public candidate sets examined offline. Domain matches alone do not establish ad delivery. No upstream code, shared CDN suffixes, IP lists, tracking bundles or raw traffic imported.",
   "sources": {
     "sukka": {

@@ -1,6 +1,18 @@
 # AI 分流与设备核对
 
-ROUTE-20261219.1 保留一个 AI 入口。Stash 显示为 `AI组`，Clash 显示为 `Jimmy · AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+ROUTE-20261219.2 保留一个 AI 入口。Stash 显示为 `AI组`，Clash 显示为 `Jimmy · AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+
+## 实时连接和首次加载
+
+ChatGPT 和 Codex 的主连接、文件和实时中继先按主配置中的域名匹配。局域网例外仍然优先。两个机场均把 `chatgpt.livekit.cloud`、`turn.livekit.cloud`、`host.livekit.cloud` 及其子域提前到远程规则集之前。其余 LiveKit 域名维持原有规则。专用 DNS 与业务连接仍使用同一 AI 选择。
+
+| 需要核对的连接 | 核对方法 |
+| --- | --- |
+| Codex 模型流、ChatGPT 会话通知 | 在新连接中分别核对 `chatgpt.com` 和 `ws.chatgpt.com`。代理需要支持 TCP 443 上的 WebSocket 升级及持续传输。[OpenAI 网络建议](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps) |
+| 语音与实时中继 | 有主机名时检查域名和 AI 解析器。纯 IP 连接按官方语音地址表和主配置内的精确后备地址检查，保留 `no-resolve`。没有设置全局 UDP 放行。 |
+| 规则加载 | 主订阅、规则集合、机场节点各自更新。若远程集合为空，先检查对应主机或地址是否已有内联规则，再核对客户端是否成功载入该集合。 |
+
+这些检查只能确认分流。Skydive 的实际媒体线路要以当次连接为准，动作速度、模型档位及 Codex 本机传输选项由客户端控制。
 
 ### 在 AI组中选择测速范围
 
@@ -57,7 +69,7 @@ Google 登录页 `accounts.google.com` 与令牌交换、刷新主机 `oauth2.go
 
 两端为 AI 域名分类及明确主机配置 1.1.1.1、8.8.8.8 的加密 DNS，通过 AI组发起。机场节点自己的域名单独解析，避免连接代理时循环依赖。Stash iOS 3.6+ 使用 `follow-rule`，Clash 绑定具名代理组。语音 IP 规则使用 `no-resolve`。[Stash DNS](https://stash.wiki/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
-1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261219.1**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
+1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261219.2**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
 2. 查看 `AI组` 当前选择，日常使用对应的 `AI Top12` 或 `AI Top7`。如果客户端保留了上次应急选择，需手动切回。等候规则集更新，重新打开 AI 应用并新建连接。旧的长连接可能继续使用原出口。
 3. 在连接记录看业务域名、命中策略与最终节点。例如 ChatGPT 的 `ws.chatgpt.com`、Claude 的 `api.anthropic.com`、Gemini 的 `generativelanguage.googleapis.com` 应当收敛到同一 AI组。若发现香港，先检查是否选中了全机场。默认池出现香港出口或出现意外直连时，核对规则模式、主配置版本、私人覆写和机场出口。
 

@@ -106,8 +106,9 @@ class Subscriptions(unittest.TestCase):
                     self.assertEqual(policy[key], resolvers, key)
 
     def test_every_reviewed_ai_rule_is_available_on_first_start_without_providers(self):
-        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
-            config = v.load('config/' + filename)
+        from airports import PROFILES
+        for filename, prefix in PROFILES:
+            config = v.load(filename)
             target = prefix + 'AI组'
             sets = v.provider_rules(config)
             # Collect only rules ahead of the first competing non-LAN provider.
@@ -118,6 +119,36 @@ class Subscriptions(unittest.TestCase):
                     kind, value, *options = entry.split(',')
                     expected = ','.join([kind, value, target, *options])
                     self.assertIn(expected, inline, msg=f'{filename}: cold-start miss {entry}')
+
+    def test_realtime_hosts_precede_providers_and_keep_the_ai_resolver(self):
+        from airports import PROFILES
+        from app_route_audit import decision
+        from stash_ai_guard import AI_RESOLVERS
+        expected = ('chatgpt.com', 'openai.com', 'oaistatic.com', 'oaiusercontent.com',
+                    'chatgpt.livekit.cloud', 'turn.livekit.cloud', 'host.livekit.cloud')
+        for filename, prefix in PROFILES:
+            with self.subTest(profile=filename):
+                config = v.load(filename)
+                target = prefix + 'AI组'
+                dns = config['dns']['nameserver-policy']
+                resolvers = [url + '#' + target if prefix else url for url in AI_RESOLVERS]
+                rules = config['rules']
+                first_set = next(i for i, r in enumerate(rules) if r.startswith('RULE-SET,'))
+                empty = {name: [] for name in config['rule-providers']}
+                for suffix in expected:
+                    route = 'DOMAIN-SUFFIX,' + suffix + ',' + target
+                    self.assertLess(rules.index(route), first_set)
+                    self.assertEqual(rules.count(route), 1)
+                    self.assertEqual(dns['+.' + suffix], resolvers)
+                    for host in (suffix, 'fixture.' + suffix):
+                        self.assertEqual(decision(config, empty, host)[:2], (target, 'inline'))
+                for host in ('ws.chatgpt.com', 'api.openai.com', 'files.oaiusercontent.com'):
+                    self.assertEqual(decision(config, empty, host)[:2], (target, 'inline'))
+                for host in ('other.livekit.cloud', 'turn.livekit.cloud.example.invalid',
+                             'notchatgpt.com', 'chatgpt.com.example.invalid'):
+                    self.assertNotEqual(decision(config, empty, host)[0], target)
+                self.assertNotIn('+.livekit.cloud', dns)
+                self.assertEqual(decision(config, empty, 'ws.chatgpt.com', '192.168.1.1')[0], 'DIRECT')
 
     def test_pool_tolerances_and_ai_probe_intervals(self):
         from curated_pools import LEAF_MEMBERS, AI_REGIONS

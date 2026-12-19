@@ -1,4 +1,4 @@
-"""Stash-only AI DNS/routing guard; no private nodes or service-unlock claims.
+"""Shared AI routing with client-specific resolver and health-check options.
 
 Native semantics: https://stash.wiki/features/dns-server (iOS 3.6+).
 Keep this out of Mihomo: follow-rule is a Stash option, not respect-rules.
@@ -8,7 +8,10 @@ import ipaddress
 from curated_pools import tolerance_ms, STASH_CHECK_TIMEOUT
 from provider_sources import ai_snapshot_routes
 
-AI_SUFFIXES = ('chatgpt.com', 'openai.com', 'oaistatic.com', 'oaiusercontent.com')
+# Keep the reviewed realtime relays next to the first-party domains, ahead of
+# remote providers. Never extend this to all of livekit.cloud or all UDP.
+AI_SUFFIXES = ('chatgpt.com', 'openai.com', 'oaistatic.com', 'oaiusercontent.com',
+               'chatgpt.livekit.cloud', 'turn.livekit.cloud', 'host.livekit.cloud')
 AI_RESOLVERS = ('https://1.1.1.1/dns-query', 'https://8.8.8.8/dns-query')
 BOOTSTRAP = ('https://223.5.5.5/dns-query', 'https://1.12.12.12/dns-query')
 DNS_ROUTES = (

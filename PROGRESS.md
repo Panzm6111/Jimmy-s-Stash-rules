@@ -2,14 +2,20 @@
 
 <a id="airport-rules-20261219"></a>
 
-### 2026-12-19 NCloud Rules 与 Cat Rules · ROUTE-20261219.1
+### 2026-12-19 NCloud Rules 与 Cat Rules · ROUTE-20261219.2
 
 **两版共用同一套分流、策略、DNS 与去广告维护源。** 线路选择和实际机场名单分开维护。既有 NCloud 地址不变，新增 Cat 两个地址，见 [README](README.md) 和第 5 节第 7 条。以下内容取代较早版本关于入口数量、选线及组名的安排。
 
 | 版本 | Stash 配置与标记 | Clash 配置与标记 | 最优速组 | AI 默认 |
 | --- | --- | --- | --- | --- |
-| NCloud Rules | [stash.yaml](config/stash.yaml) · `2054786c079f0bfe` | [clash-verge-auto.yaml](config/clash-verge-auto.yaml) · `47ea4d909a2b8b08` | 8 条 | Top12，美国 → 欧洲 → 亚洲 |
-| Cat Rules | [stash-cat.yaml](config/stash-cat.yaml) · `2b4dd72c2d860b8f` | [clash-verge-cat.yaml](config/clash-verge-cat.yaml) · `9a5faf24fd71204c` | 7 条，不选印度 | Top7，美国 → 欧洲 → 日本 |
+| NCloud Rules | [stash.yaml](config/stash.yaml) · `1ce8451a71543975` | [clash-verge-auto.yaml](config/clash-verge-auto.yaml) · `8d4c26322e2c75fc` | 8 条 | Top12，美国 → 欧洲 → 亚洲 |
+| Cat Rules | [stash-cat.yaml](config/stash-cat.yaml) · `ad18ae31243b1c37` | [clash-verge-cat.yaml](config/clash-verge-cat.yaml) · `ab11944abefdc4bf` | 7 条，不选印度 | Top7，美国 → 欧洲 → 日本 |
+
+**本次变动**　四个主配置把已有的三个实时中继后缀提前到远程规则集之前，紧随 ChatGPT、OpenAI 和文件域名。保留局域网优先、AI 选择与加密 DNS 的配对、语音地址后备和各机场的选线。主订阅链接、远程资源、刷新周期和私人覆写接口不变。[连接核对](docs/AI-COVERAGE.md#实时连接和首次加载) · [Clash 服务模式](docs/CLASH-VERGE.md#首次启用后检查规则集合)
+
+30 个公开来源与 848 个分流用例通过。每个主配置另核对 1,575 个 AI 目标和 37 项国内业务保护。测试范围为规则匹配和解析设置，真实媒体连接、手机实载和操作耗时须另行验收。
+
+**沿用 ROUTE-20261219.1 的分组与业务规则**
 
 - 总代理、YouTube、Telegram 默认最优速组，容差 50 ms。Cat 不再额外设“稳定节点自动”，手动节点与全机场自动节点可选全部实际线路。Cat 的总代理不展开单节点，常用地区和大区使用完整名称名单。[具体线路](docs/ROUTING.md)
 - AI组手选 Top 或全机场自动节点。Top 内部只在前层失效时回退，恢复后优先回上层。Cat 的欧洲按挪威 01、英国 02、挪威 02 逐条回退。AI 同层测速容差 200 ms。Top 没有通向全机场或直连的自动回退。内核在非空但全失败时可能重试组内线路。TikTok 保留七个手动选项，默认 AI组。[AI 说明](docs/AI-COVERAGE.md)

@@ -2,7 +2,7 @@
 # Jimmy Stash · Cat Rules · 由 tools/build_subscription.py 生成。
 # 固定地址：https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash-cat.yaml
 # JIMMY-STASH AD-20261215.1；精选组使用原生自动测速。
-# JIMMY-ROUTING ROUTE-20261219.1；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
+# JIMMY-ROUTING ROUTE-20261219.2；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
 # AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。
 # JIMMY-MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。
 # 已整合40款现有专项，12份响应JS使用原生URL加载；扩展域名规则默认启用。
@@ -16,7 +16,7 @@
 # 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md
 # 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认最优速组，旧设备可能保留手选。
 # 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。
-# JIMMY-CONFIG 2b4dd72c2d860b8f
+# JIMMY-CONFIG ad18ae31243b1c37
 proxy-providers:
   机场:
     type: http
@@ -50,6 +50,9 @@ dns:
     +.openai.com: *id001
     +.oaistatic.com: *id001
     +.oaiusercontent.com: *id001
+    +.chatgpt.livekit.cloud: *id001
+    +.turn.livekit.cloud: *id001
+    +.host.livekit.cloud: *id001
     +.gemini.google.com: *id001
     +.gemini.google: *id001
     +.gemini.gstatic.com: *id001
@@ -302,7 +305,6 @@ dns:
     +.envato-static.com: *id001
     +.envato.com: *id001
     +.envatousercontent.com: *id001
-    +.turn.livekit.cloud: *id001
     +.stitch.withgoogle.com: *id001
     +.proactivebackend-pa.googleapis.com: *id001
     +.opal.google.com: *id001
@@ -320,8 +322,6 @@ dns:
     +.notebooklm.google.com: *id001
     +.notebook.google.com: *id001
     +.copilot.microsoft.com: *id001
-    +.chatgpt.livekit.cloud: *id001
-    +.host.livekit.cloud: *id001
     +.grok.x.com: *id001
     +.gateway.ai.cloudflare.com: *id001
     +.grazie.aws.intellij.net: *id001
@@ -939,6 +939,9 @@ rules:
 - DOMAIN-SUFFIX,openai.com,AI组
 - DOMAIN-SUFFIX,oaistatic.com,AI组
 - DOMAIN-SUFFIX,oaiusercontent.com,AI组
+- DOMAIN-SUFFIX,chatgpt.livekit.cloud,AI组
+- DOMAIN-SUFFIX,turn.livekit.cloud,AI组
+- DOMAIN-SUFFIX,host.livekit.cloud,AI组
 - DOMAIN-SUFFIX,gemini.google.com,AI组
 - DOMAIN-SUFFIX,gemini.google,AI组
 - DOMAIN-SUFFIX,gemini.gstatic.com,AI组
@@ -1192,7 +1195,6 @@ rules:
 - DOMAIN-SUFFIX,envato-static.com,AI组
 - DOMAIN-SUFFIX,envato.com,AI组
 - DOMAIN-SUFFIX,envatousercontent.com,AI组
-- DOMAIN-SUFFIX,turn.livekit.cloud,AI组
 - DOMAIN-SUFFIX,stitch.withgoogle.com,AI组
 - DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,AI组
 - DOMAIN-SUFFIX,opal.google.com,AI组
@@ -1210,8 +1212,6 @@ rules:
 - DOMAIN-SUFFIX,notebooklm.google.com,AI组
 - DOMAIN-SUFFIX,notebook.google.com,AI组
 - DOMAIN-SUFFIX,copilot.microsoft.com,AI组
-- DOMAIN-SUFFIX,chatgpt.livekit.cloud,AI组
-- DOMAIN-SUFFIX,host.livekit.cloud,AI组
 - DOMAIN-SUFFIX,grok.x.com,AI组
 - DOMAIN-SUFFIX,gateway.ai.cloudflare.com,AI组
 - DOMAIN-SUFFIX,grazie.aws.intellij.net,AI组

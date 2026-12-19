@@ -21,10 +21,10 @@
     "optional_probe_js": 1
   },
   "input_sha256": {
-    "config/stash.yaml": "ebf221d05ebbae82e7ec02ac63c075765bbd486dc50cb64c6e8ab844fbda43df",
-    "config/clash-verge-auto.yaml": "9e3eba072a85879e5cb284a465265887f17d8dd4398cac1b288c14b9a5b60559",
-    "config/stash-cat.yaml": "8c3470a86770111563e318d71709029dac90ca7c37d8e127fb97e18e4347e5f6",
-    "config/clash-verge-cat.yaml": "04ae4f434c7a0e2f7930a43770e1c73c7539881a8b0ae13f66ecfdf99aacad7d",
+    "config/stash.yaml": "dd96589b7cb5db1255256cd975ebc4907230c386a353bee14b1399a29db949fb",
+    "config/clash-verge-auto.yaml": "795fd5e61b81b21d88c4cea713d2d90c40c0a780c5369cbebe3e57802d279c20",
+    "config/stash-cat.yaml": "04f617f8fbb9877de6fa08b5c5a3b577ab057769be1bc0e78759e046488f179c",
+    "config/clash-verge-cat.yaml": "b897620bf449ff369378107ecc5dbc670a2ecc1b779857ef6d59e351013060ab",
     "templates/stash-main.yaml": "1b4868bd61affd717dc4add0a6601fb1a4ecc4c4d90ddfc38757e032b422e1ff",
     "templates/stash-core.stoverride": "bf09c444a14650ef59d89da7c18eadc9df52a9cc94cd566c8df4ebe522139faf",
     "rules/ads-basic.yaml": "a75eb10f7c9a52e950b3fb69cd4a45fbf4f59183df13c03a95255ac8db2c7db7",
@@ -33,7 +33,7 @@
     "rules/ad-exceptions.yaml": "dff02ef3ba06ddb336fbde2d896132edc5f3d445761a4df6830ec6ef21b3ff45",
     "rules/app-ads.yaml": "1890699867d7a8e4677c015505de46208f13753b292719a6b475d878b5f4620b",
     "research/ad-catalog.json": "ba9f77e9fde96a1e5913258a1fa032c8e8ce6349378c02f86919bad84996389c",
-    "research/ad-routing-review.json": "ebb4ef4b818cdf0bb0d3f69bc7c1366dbba8db1ea70567b1daef48ef65a1e0c9",
+    "research/ad-routing-review.json": "96a08709628ac3d093109fc22e3eeb8a71857956d0244ca00ec50fa2f33a3bf0",
     "research/sources.lock.json": "63f2c4cec53bb8675e94b1596c2d4fcba47235744a8eb1032c0798fb29dfe063",
     "research/ad-repair-evidence.json": "31f00f03d54fffd651b90d5af98982e2234afe36f9aa10c2883301ebf9fcad35",
     "research/fmz-integration.json": "8b6034682bb0510551f97034923a1e20ddf5b912c1e6a21d922e3e6aac9f6e67",
@@ -47,8 +47,8 @@
     "tools/airports.py": "afefa793c87a9ce280e4477d0056de79a3e3d204cddf927b9ebf9d55993ec8d4",
     "tools/curated_pools.py": "0c4c6845d71f2a4fc517d3c98a23aac83a4d914bf010bf1b027fd7db1cecd91a",
     "tools/cat_pools.py": "7ac28b77b464784deffc7b1f91fcc9ddb16b163869825428966ed999a4c8fa89",
-    "tools/stash_ai_guard.py": "151a190166d352aa09d789fc65a48ea2fcb23403a7ebccfc6e242e7c86d2f86f",
-    "tools/service_health.py": "7dc1538f17accfd1fabd149ab3d316807405b017cbadfb5c12b2ff992242975f",
+    "tools/stash_ai_guard.py": "16fbc077ee1898b8b057f756c66b250eadb85057e915922d752b62a77c2a12f4",
+    "tools/service_health.py": "05bafa0ea912252f15ab77715815be2563ecbd1a123234de4e2c89fe982d6c68",
     "tools/config_helpers.py": "f7bd4e5c7f61e17378b7352065471d9c7dc33665e343f60a06489e22edd740ca",
     "tools/build_private_config.py": "e079e351d9b5abe9515b5deb7fcda297d396eae03f92d8bb8aef843bfde051a4",
     "tools/render_ad_architecture.py": "bb387e58017014b4c619478753240c666cfa675b5a9ba9ac40f43e3d8196eda7",
@@ -123,11 +123,11 @@
     "tools/ad_transforms/xiaohongshu.js": "12cb94dd8b05e1ca915a26ae930e7f18e62d152c6596fca56437a67f1851a24d",
     "tools/ad_transforms/zhihu.js": "6f46e08797887d9b6592339b9513ba87773ccad3348339dd6bcc33e9f4fbf233"
   },
-  "prose_prefix_sha256": "801c05c0cd6f63802edf4ca32eb3375b9b0082dcb47cedacae4f6eb904c1aa06",
+  "prose_prefix_sha256": "485acef6c7670ab8bd961c2c9465afa81ef8d41128f561d6ee9ba109f35d7a16",
   "documentation": {
     "path": "docs/AD-ARCHITECTURE.md",
     "bytes": 192790,
-    "sha256": "d0c0a96a6d7e6ddb13b01d63556303a4f6a078182f5f93c9774da2b954c1c8cc",
+    "sha256": "9cc6f13677dec68adfa3368fd048ea9454cb3ce1db036b19a21d6463e1487113",
     "source_scripts_embedded": 14
   },
   "native_stash_tested": false,
