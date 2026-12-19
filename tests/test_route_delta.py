@@ -37,7 +37,7 @@ class RouteDeltaTests(unittest.TestCase):
         self.assertEqual(delta.replay(rules, before, after), dict(domains=1, changed=0, changes=[]))
         self.assertEqual(delta.replay(rules, before, before)['domains'], 0)
 
-    def test_two_profiles_read_one_verified_cache_and_reject_missing_or_mutated_data(self):
+    def test_four_profiles_read_one_verified_cache_and_reject_missing_or_mutated_data(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for sub in ('config', 'rules', '.local/direct-sources'):
@@ -50,15 +50,15 @@ class RouteDeltaTests(unittest.TestCase):
             provider = dict(url='https://example.invalid/cn', behavior='domain')
             item = dict(**provider, cached_file=path, sha256=hashlib.sha256(raw).hexdigest(),
                         snapshot='rules/cn.yaml')
-            for filename, prefix in [('stash', ''), ('clash-verge-auto', 'Jimmy · ')]:
+            for filename, prefix in delta.PROFILES:
                 cfg = {'rule-providers': {'cn': provider, 'own': {'url': delta.RAW + 'rules/own.yaml'}},
                        'rules': ['RULE-SET,own,DIRECT', 'RULE-SET,cn,DIRECT', 'MATCH,' + prefix + 'Unknown']}
-                (root / f'config/{filename}.yaml').write_text(yaml.safe_dump(cfg), encoding='utf-8')
+                (root / filename).write_text(yaml.safe_dump(cfg), encoding='utf-8')
             report = delta.audit_changes(root, [item])
             self.assertEqual(report['sources'], 1)
-            self.assertEqual([p['changed'] for p in report['profiles']], [1, 1])
+            self.assertEqual([p['changed'] for p in report['profiles']], [1, 1, 1, 1])
             self.assertEqual([p['changes'][0]['before'] for p in report['profiles']],
-                             ['Unknown', 'Jimmy · Unknown'])
+                             ['Unknown', 'Jimmy · Unknown'] * 2)
             with self.assertRaises(ValueError):
                 delta.audit_changes(root, [])
             (root / path).write_bytes(b'payload: ["different.example.org"]')

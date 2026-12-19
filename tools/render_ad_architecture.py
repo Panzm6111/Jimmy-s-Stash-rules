@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from airports import PROFILES
 import yaml
 from build_ad_scripts import VERSION
 from build_subscription import VERSION as CONFIG_VERSION
@@ -57,20 +58,20 @@ def rendered():
             '## 11. 关键输入校验值','',
             '这些哈希用于核对公开源与生成结果，不包含手机私人配置。运行文件及发布提交另看PROGRESS和发布审计。','',
             '| 文件 | SHA256 |','|---|---|']
-    sources = ['config/stash.yaml','templates/stash-main.yaml','templates/stash-core.stoverride',
+    sources = [*(file for file, _ in PROFILES),'templates/stash-main.yaml','templates/stash-core.stoverride',
                'rules/ads-basic.yaml','rules/vendor/ads-expanded.yaml',
                'rules/system-direct.yaml','rules/ad-exceptions.yaml','rules/app-ads.yaml',
                'research/ad-catalog.json','research/ad-routing-review.json','research/sources.lock.json','research/ad-repair-evidence.json',
                'research/fmz-integration.json',
                'tools/generate_ad_modules.py','tools/build_ad_scripts.py','tools/ad_filter_rows.js','tools/build_ad_diagnostics.py','tools/ad_observation_runtime.js',
-               'tools/build_subscription.py','tools/stash_ai_guard.py','tools/service_health.py','tools/config_helpers.py','tools/build_private_config.py',
+               'tools/build_subscription.py','tools/build_clash.py','tools/airports.py','tools/curated_pools.py','tools/cat_pools.py','tools/stash_ai_guard.py','tools/service_health.py','tools/config_helpers.py','tools/build_private_config.py',
                'tools/render_ad_architecture.py','tools/build_ads.py','modules/diagnostics/ads.stoverride','modules/diagnostics/self-check.stoverride',
                'modules/ads/expanded.stoverride']
     sources += [p.as_posix() for p in modules]
     sources += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'scripts/ads').glob('*.js'))]
     sources += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'tools/ad_transforms').glob('*.js'))]
     hashes = {p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in sources}
-    for p in ['config/stash.yaml','templates/stash-core.stoverride','tools/build_ad_scripts.py',*sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/'scripts/ads').glob('*.js'))]:
+    for p in [*(file for file, _ in PROFILES),'templates/stash-core.stoverride','tools/build_ad_scripts.py',*sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/'scripts/ads').glob('*.js'))]:
         out.append(f'| [{p}](../{p}) | `{hashes[p]}` |')
     out += ['','完整输入哈希和结构计数见 [ad-architecture-audit.json](../research/ad-architecture-audit.json)。','',
             '## 12. 当前全部运行JS原文','',

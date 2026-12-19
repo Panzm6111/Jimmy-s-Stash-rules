@@ -13,9 +13,9 @@ import validate as v
 class HealthChecks(unittest.TestCase):
     def test_reviewed_domain_ads_both_clients_and_clock_order(self):
         expected = set(v.load('rules/app-ads.yaml')['payload'])
-        self.assertEqual(len(expected), 40)
-        for file, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
-            cfg = v.load('config/' + file)
+        self.assertEqual(len(expected), 43)
+        for file, prefix in a.PROFILES:
+            cfg = v.load(file)
             sets = v.provider_rules(cfg)
             self.assertEqual(set(sets['App广告域名']), expected)
             for item in expected:

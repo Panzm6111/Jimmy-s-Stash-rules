@@ -3,6 +3,7 @@ from collections import defaultdict
 import hashlib
 from pathlib import Path
 
+from airports import PROFILES
 import yaml
 
 from validate import RAW, UniqueLoader
@@ -82,7 +83,7 @@ def audit_changes(root, usable):
     if len(checked) != len(usable):
         raise ValueError('Duplicate checked direct source')
     snapshots, live, profiles = {}, {}, []
-    for filename in ('config/stash.yaml', 'config/clash-verge-auto.yaml'):
+    for filename, _ in PROFILES:
         config = yaml.load((root / filename).read_bytes(), Loader=UniqueLoader)
         before, after = {}, {}
         for name, provider in config['rule-providers'].items():

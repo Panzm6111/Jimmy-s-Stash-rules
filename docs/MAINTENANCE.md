@@ -1,6 +1,6 @@
 # 当前维护流程
 
-日常只使用两份最新主订阅：[Stash](../config/stash.yaml)、[Clash](../config/clash-verge-auto.yaml)。旧版 Windows 规则发布任务已停用，不重新安装。另行授权的 [NCloud 本机监测](NODE-STABILITY.md)仅做测量和报告，不发布规则。
+[NCloud Rules 与 Cat Rules](../README.md) 各有一份 Stash 和一份 Clash 主订阅。两版同一客户端的分流、DNS、规则集、广告策略必须保持一致。只按机场分开维护线路和节点选择。旧版 Windows 规则发布任务已停用，不重新安装。另行授权的 [NCloud 本机监测](NODE-STABILITY.md)仅做测量和报告，不发布规则。
 
 ## 自动执行
 
@@ -18,15 +18,15 @@ Stash 29份、Clash 28份兼容规则由客户端直接订阅上游，24小时�
 
 [验证工作流](../.github/workflows/validate.yml)用只读权限，先跑 `tools/check_rules.py --phase before`，中间单独检查 Clash 构建，再跑 `--phase after`。[更新工作流](../.github/workflows/refresh-rules.yml)在更新步骤后一次跑完相同的离线检查。只有更新作业有仓库写权限。在线上游核查、结果归档及发布留在各自的工作流中。
 
-本机用 `.\.venv\Scripts\python.exe -B -X utf8 tools/check_rules.py` 可单独重现这八组测试和项目校验。它不刷新订阅、不发布，也不包含下方全库测试。新增公共规则检查只维护[共用脚本](../tools/check_rules.py)，顺序和权限分开核对。
+本机用 `.\.venv\Scripts\python.exe -B -X utf8 tools/check_rules.py` 可单独重现这九组测试和项目校验。它不刷新订阅、不发布，也不包含下方全库测试。新增公共规则检查只维护[共用脚本](../tools/check_rules.py)，顺序和权限分开核对。
 
 ### 每次发布核对
 
-两条工作流在离线校验阶段核对两端路由版本、从 YAML 重算的配置标记和四个使用入口的版本。每次发布前检查远端 main 与本地基线、暂存清单、生成器重建结果和隔离副本测试。工作流和它调用的新脚本须在同一版中交付。发布后核对远端提交、该提交的 CI、原主订阅与固定提交地址及其仓内依赖的文件哈希。客户端实载与业务表现分开验收。
+两条工作流在离线校验阶段核对四份配置的路由版本、从 YAML 重算的配置标记和四个使用入口的版本。每次发布前检查远端 main 与本地基线、暂存清单、生成器重建结果和隔离副本测试。工作流和它调用的新脚本须在同一版中交付。发布后核对远端提交、该提交的 CI、原主订阅与固定提交地址及其仓内依赖的文件哈希。客户端实载与业务表现分开验收。
 
 ## 项目开发
 
-维护源、模块、规则快照、许可证和测试是生成当前两个入口所需内容，不是旧发布版本。功能修改后运行对应生成器和现有验证：
+维护源、模块、规则快照、许可证和测试是生成当前四个入口所需内容，不是旧发布版本。选线维护源为 [NCloud](../tools/curated_pools.py)、[Cat](../tools/cat_pools.py) 和共用模板。运行构建后按下列命令复核。
 
 ```text
 python -X utf8 tools/build_ads.py

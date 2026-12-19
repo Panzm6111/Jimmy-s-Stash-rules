@@ -19,7 +19,8 @@ AI_TOLERANCE_MS = 200
 
 
 def tolerance_ms(name):
-    return AI_TOLERANCE_MS if name in AI_REGIONS else POOL_TOLERANCE_MS
+    from cat_pools import TIERS
+    return AI_TOLERANCE_MS if name in AI_REGIONS or name in TIERS else POOL_TOLERANCE_MS
 
 
 CHECK_INTERVAL = 3

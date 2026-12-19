@@ -1,5 +1,21 @@
 # Stash / Clash 规则维护、调试与进度记录
 
+<a id="airport-rules-20261219"></a>
+
+### 2026-12-19 NCloud Rules 与 Cat Rules · ROUTE-20261219.1
+
+**两版共用同一套分流、策略、DNS 与去广告维护源。** 线路选择和实际机场名单分开维护。既有 NCloud 地址不变，新增 Cat 两个地址，见 [README](README.md) 和第 5 节第 7 条。以下内容取代较早版本关于入口数量、选线及组名的安排。
+
+| 版本 | Stash 配置与标记 | Clash 配置与标记 | 最优速组 | AI 默认 |
+| --- | --- | --- | --- | --- |
+| NCloud Rules | [stash.yaml](config/stash.yaml) · `2054786c079f0bfe` | [clash-verge-auto.yaml](config/clash-verge-auto.yaml) · `47ea4d909a2b8b08` | 8 条 | Top12，美国 → 欧洲 → 亚洲 |
+| Cat Rules | [stash-cat.yaml](config/stash-cat.yaml) · `2b4dd72c2d860b8f` | [clash-verge-cat.yaml](config/clash-verge-cat.yaml) · `9a5faf24fd71204c` | 7 条，不选印度 | Top7，美国 → 欧洲 → 日本 |
+
+- 总代理、YouTube、Telegram 默认最优速组，容差 50 ms。Cat 不再额外设“稳定节点自动”，手动节点与全机场自动节点可选全部实际线路。Cat 的总代理不展开单节点，常用地区和大区使用完整名称名单。[具体线路](docs/ROUTING.md)
+- AI组手选 Top 或全机场自动节点。Top 内部只在前层失效时回退，恢复后优先回上层。Cat 的欧洲按挪威 01、英国 02、挪威 02 逐条回退。AI 同层测速容差 200 ms。Top 没有通向全机场或直连的自动回退。内核在非空但全失败时可能重试组内线路。TikTok 保留七个手动选项，默认 AI组。[AI 说明](docs/AI-COVERAGE.md)
+- 两端各增加 6 个精确 AI 主机与 7 个后缀的内联分流和专用 DNS。小红书、腾讯和字节各加 1 个精确广告主机，共 43 个。Stash 保留 Only.Ads 在 GEOIP CN 之后、MATCH 之前。解密范围和脚本版本未变。Clash 仅有域名级去广告。京东、微博消息和美团定位保留差异对照。
+- 本机已核对四份生成结果、30 个公开规则源及 828 个应用分流用例。隔离 Mihomo 模拟出口验证了组内换线、故障回退、空池、恢复和 AI 解析器失败。Stash 真机合并、客户端实载、账号及应用可用性、广告界面与正常功能仍需分别确认。
+
 <a id="route-20261216-2"></a>
 
 ### 2026-12-16 双端策略选择 · ROUTE-20261216.2
@@ -331,6 +347,8 @@ iPhone 刷新原主配置即可。已启用的私人机场、MitM 和服务检�
 
 **手机复核（本段为 .1 阶段记录，当前以 .2 为准）。** 当时要求刷新 Stash 主配置至 ROUTE-20261112.1 并核对上表三个业务选择；现已由上方 ROUTE-20261112.2 和两个服务选择器接续。下次故障仍先在 Stash 的近期请求中看发生时间、命中策略、实际节点和错误，再手动测速，记录是否换了出口。若普通测速正常而只有 GPT 或 TikTok 失败，可在同一网络临时固定一条候选重试，随后恢复对应自动选择。无需导出私人订阅或账号内容。
 
+<a id="project-sop"></a>
+
 ## 1. 项目名称与权威位置
 
 - 项目：Jimmy 的 Stash / Clash 分流、去广告规则与客户端调试；本地接续根目录为 `D:\Codex workspace\VPN rules`，仓库直接位于本目录。
@@ -362,9 +380,9 @@ iPhone 刷新原主配置即可。已启用的私人机场、MitM 和服务检�
 
 | 已确认目标 / 约束 | 当前落点与状态 |
 |---|---|
-| Stash保留原整合入口，Clash全部公开结构订阅更新 | [config/stash.yaml](config/stash.yaml)与 Clash 同为 AD-20261215.1；Clash推荐[完整自动订阅](config/clash-verge-auto.yaml)，旧Merge入口已退役 |
-| 地区选择与自动测速，保留手动选节点 | AI组默认 AI Top12，依次尝试美国、欧洲、亚洲，可手选含香港的全机场自动节点。最优速八条，TikTok 手选七个组。AI Top12 组内容差 200 ms，其他测速组 50 ms。Clash 精选池每 60 秒探测，Stash 精选池每 3 秒探测。 |
-| 软件独立选择与 AI 覆盖 | AI 规则与专用 DNS 进入同一个 AI组。已确认的共享入口同时承载普通业务。见[本版记录](#route-20261216-2)。 |
+| 双端订阅 | 每个机场各一个 Stash 和 Clash 入口，见[当前标记](#airport-rules-20261219)。广告脚本为 AD-20261215.1。 |
+| 地区选择与自动测速，保留手动选节点 | NCloud Top12 与最优速 8 条，Cat Top7 与最优速 7 条。AI 地区池容差 200 ms，其他测速池 50 ms。Stash 精选池每 3 秒检查，Clash 精选池每 60 秒检查。全机场自动节点需明确选择。 |
+| 软件独立选择与 AI 覆盖 | AI 规则与专用 DNS 进入同一个 AI组。已确认的共享入口同时承载普通业务。见[本版记录](#airport-rules-20261219)。 |
 | 保留私人机场接入、协议与节点 | 设备使用本地私人覆写；按实际名称筛选候选。 |
 | 保留完整 App 调查范围，补齐有依据的去广告 | 135 个可见 App 名称：39款专项、8款暂缓、88款通用；另含贴吧，共40款专项。数量是实现范围，不是广告效果通过数 |
 | 简化手机操作 | 后续已取消逐 App 开关，全部已采用专项纳入整合入口；旧模块路径仅为维护源与旧安装兼容 |
@@ -379,12 +397,12 @@ TikTok、Instagram 和 X 的一般社交流量共用 TikTok 手选组，默认 A
 
 ## 3. 技术方案与操作入口
 
-日常入口和设备步骤见 README、QUICKSTART、SUBSCRIBE。只发布Stash与Clash各一份最新配置；旧分层文件和模块作为生成维护源，不再提供旧安装入口。规则集和远程 JS 的24小时刷新不等同于主配置刷新，也不等同于仓库同步上游；新增主机/handler须刷新主配置。
+日常入口和设备步骤见 README、QUICKSTART、SUBSCRIBE。每个机场发布 Stash 与 Clash 各一份配置；旧分层文件和模块作为生成维护源，不再提供旧安装入口。规则集和远程 JS 的24小时刷新不等同于主配置刷新，也不等同于仓库同步上游；新增主机/handler须刷新主配置。
 
 | 文件 / 目录 | 作用与维护来源 |
 |---|---|
 | [PROGRESS](PROGRESS.md)、[README](README.md) | 当前状态与历史；手机使用导航 |
-| [QUICKSTART](docs/QUICKSTART.md)、[SUBSCRIBE](docs/SUBSCRIBE.md)、[SUBSCRIPTION](docs/SUBSCRIPTION.md) | 当前两份订阅的导入、更新及私人机场排障；旧本地包教程已退役 |
+| [QUICKSTART](docs/QUICKSTART.md)、[SUBSCRIBE](docs/SUBSCRIBE.md)、[SUBSCRIPTION](docs/SUBSCRIPTION.md) | 两版四份订阅的导入、更新及私人机场排障；旧本地包教程已退役 |
 | [ROUTING](docs/ROUTING.md)、[AI-COVERAGE](docs/AI-COVERAGE.md) | 分流、地区及AI覆盖边界 |
 | [ADBLOCKING](docs/ADBLOCKING.md)、[APP-SPLASH](docs/APP-SPLASH.md)、[PHONE-CHECKLIST](docs/PHONE-CHECKLIST.md) | 广告处理、恢复诊断及手机验收 |
 | [AD-ARCHITECTURE](docs/AD-ARCHITECTURE.md)、[FMZ-INTEGRATION](docs/FMZ-INTEGRATION.md)、[STASH-CAPABILITIES](docs/STASH-CAPABILITIES.md) | 架构、fmz接入取舍、原生能力及未证实项 |
@@ -392,12 +410,12 @@ TikTok、Instagram 和 X 的一般社交流量共用 TikTok 手选组，默认 A
 | [SOURCES](docs/SOURCES.md)、[UPDATES](docs/UPDATES.md)、[MAINTENANCE](docs/MAINTENANCE.md)、[CHECKIN-RESEARCH](docs/CHECKIN-RESEARCH.md) | 来源许可、更新机制、本地维护工具、暂停的签到研究 |
 | [research](research/) | 源锁、调查数据、历史验证及本次整理核验；历史结果保留原日期 |
 | [tools](tools/)、[modules](modules/)、[scripts](scripts/)、[rules](rules/)、[config](config/) | 生成器、维护源、生成运行文件和配置；不绕过生成链只改产物 |
-| [templates](templates/) | Stash维护用启动/核心模板；不是第三份发布配置。config目录仅保留stash.yaml和clash-verge-auto.yaml |
+| [templates](templates/) | 公共启动与核心模板。NCloud 和 Cat 的选线分别见 [curated_pools.py](tools/curated_pools.py) 与 [cat_pools.py](tools/cat_pools.py)，四个入口登记在 [airports.py](tools/airports.py)。 |
 | [service-health.js](scripts/service-health.js)、[service_health.py](tools/service_health.py)、[公开服务覆写模板](examples/stash-service-health.stoverride) | 分服务检测源码、覆写生成器和可复制模板；仅含公共占位参数。iPhone 3.6.5 私人兼容交付位于忽略目录 `.local/private-phone/`，不提交 |
 
-Clash 推荐[完整自动订阅](config/clash-verge-auto.yaml)。主订阅按设备设置刷新，机场和规则集每 24 小时尝试刷新。Clash 策略组均有 Jimmy 前缀。
+Clash 使用[对应机场的完整订阅](docs/CLASH-VERGE.md)。主订阅按设备设置刷新，机场每 6 小时、规则集每 24 小时尝试刷新。Clash 策略组有 Jimmy 前缀。
 
-生成链：ad-catalog.json → generate_ad_modules.py → 35款专项（另5款沿用原模块）；ad_transforms 与观察模板 → build_ad_scripts.py / build_ad_diagnostics.py → JS；build_subscription.py → 整合入口。build_ads.py 汇总检查/构建，render_app_research.py 更新两份 App 目录，render_ad_architecture.py 更新技术附录及其哈希记录。
+生成链：ad-catalog.json → generate_ad_modules.py → 35款专项（另5款沿用原模块）；ad_transforms 与观察模板 → build_ad_scripts.py / build_ad_diagnostics.py → JS；build_subscription.py / build_clash.py → 四个整合入口。build_ads.py 汇总检查/构建，render_app_research.py 更新两份 App 目录，render_ad_architecture.py 更新技术附录及其哈希记录。
 
 本机已在被 Git 忽略的 `.venv/` 安装仓库锁定的 PyYAML 6.0.3。PowerShell 从项目根运行 `.\.venv\Scripts\python.exe -X utf8 tools/render_app_research.py` 可检查本次涉及的目录生成一致性。功能变更按原 CI 运行维护测试、私人合成测试与 tools/validate.py；JS 测试还需要 Node。不要把本机环境提交进仓库。
 
@@ -426,7 +444,8 @@ Clash 推荐[完整自动订阅](config/clash-verge-auto.yaml)。主订阅按设
 
 | 项目 | 状态、日期与证据 |
 |---|---|
-| 当前双端配置结构（ROUTE-20261216.2） | Stash 26 组、40 个远程规则集、49 条原生动作、12 份响应脚本及 1 份手动自检。Clash 含下载组共 27 组、38 个远程规则集。两端各有 12 个自动测速池。[验证详情](#route-20261216-2) |
+| 当前双端配置结构（ROUTE-20261219.1） | Stash 各 40 个规则集、49 条原生动作、12 份响应脚本和 1 份手动自检，NCloud 26 组、Cat 33 组。Clash 各 38 个规则集，含下载组时 NCloud 27 组、Cat 34 组。 |
+| 历史双端配置结构（ROUTE-20261216.2） | Stash 26 组、40 个远程规则集、49 条原生动作、12 份响应脚本及 1 份手动自检。Clash 含下载组共 27 组、38 个远程规则集。两端各有 12 个自动测速池。[验证详情](#route-20261216-2) |
 | 历史双端配置结构（ROUTE-20261113.1） | Stash 27 组、56 条有序路由、36 个远程规则集、12 个脚本 provider。Clash 25 组、47 条有序路由、33 个远程规则集。两端各 10 个自动池。与 .3 相比，Stash 新增一个隐藏兼容组。两端的域名规则与 DNS 策略沿用 .3 |
 | 历史双端发布（2026-11-12 .3） | [提交 `7788f80`](https://github.com/Panzm6111/Jimmy-s-Stash-rules/commit/7788f805a1a871727991d9075ddc8066bf3a2f5d) 已推送 main。北京时间 19:47 从 Stash、Clash 的原订阅地址及两个固定提交地址下载，四次均返回 HTTP 200，逐字节相符。[同提交的 Linux 验证](https://github.com/Panzm6111/Jimmy-s-Stash-rules/actions/runs/43211955401)已通过。 本地发布回执见 `.local/claude-web-20261112/release/` |
 | 已发布的 .2（2026-11-12） | 功能提交 `2632087` 的 Linux CI `43169329506` 成功。14:42 发布回执记录 main 和固定提交 URL 均 HTTP 200，19:31 从两个原订阅地址实取的内容也与该提交一致。公开 .2 当时为 Stash 25 组 / 50 条路由、Clash 24 组 / 43 条路由。原发布回执留在 `.local/service-sync-20261112-2/public-release-receipt.json`，重查结果在 `.local/claude-web-20261112/public-baseline.json` |
@@ -448,16 +467,18 @@ Clash 推荐[完整自动订阅](config/clash-verge-auto.yaml)。主订阅按设
 ## 5. 关键决策
 
 1. 以最新仓库和已确认要求接续；旧附件的 http.rewrite、未引用expanded、共享empty-response等问题已有后续变更，不按旧文档回退。
-2. 保留单一整合入口、40款专项和现有分流/私人接入；逐App开关已取消，签到继续暂停。
+2. 每个机场的每个客户端各保留一个整合入口，保留40款专项和现有分流/私人接入；逐App开关已取消，签到继续暂停。
 3. 固定上游版本、逐文件来源和许可继续保留；MIT/GPL-2.0/GPL-3.0分别遵循，不能用根许可覆盖第三方文件。
 4. 模拟、哈希、公开资源可达、原生运行、真实广告效果分别记证据；不以规则数量或脚本修改计数替代效果验收。
 5. 旧资料原文和未提交内容保留，不替换Git Hook。历史上已授权的每日规则维护现由云端执行：有实际变化且验证通过才提交推送原main，无变化不提交不推送。旧电脑规则维护任务已移除，不从历史授权自动重建；临时监测与公共发布分开，整理文档不自动提交、推送。
 
 6. 用户说“更新”，默认同时更新 Stash 和 Clash。每次按两端能力实现相同目标，分别核对生成配置、验证结果和发布状态。仅在一端确实无法实现时例外，须在本文件写明受限客户端、具体原因和影响。
 
+7. **NCloud Rules 与 Cat Rules 同步维护（2026-12-19 起）。** 除具体节点和线路选择外，分流、策略、DNS、广告、业务保护与异常回退等改动在同一轮生成和核对两版两端。节点入选、排除和排序按对应机场的观测及用户决定维护。分别核对实现、验证与发布，能力例外沿用第 6 条。见[本版说明](#airport-rules-20261219)。
+
 ## 6. 问题、阻塞与下一步
 
-本版接续先看[12 月 16 日 AI Top12 变更](#route-20261216-2)。更新两端原主订阅后核对版本、AI组选项和 App 广告域名，保留个人手选。Stash 另核对脚本和正常业务，广告实际表现待设备确认。遇到子页面异常优先检查该次请求的域名、规则、策略链及错误。以下旧版本、旧组名与账号检查仅为历史记录。
+本版接续先看[12 月 19 日两版规则](#airport-rules-20261219)。更新对应机场的主订阅后核对版本、AI组选项和 App 广告域名，保留个人手选。Stash 另核对脚本和正常业务，广告实际表现待设备确认。遇到子页面异常优先检查该次请求的域名、规则、策略链及错误。以下旧版本、旧组名与账号检查仅为历史记录。
 
 ### 历史 Claude 网页与设备验收
 

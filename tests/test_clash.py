@@ -90,7 +90,7 @@ class ClashChecks(unittest.TestCase):
         clash = base_profile()
         self.assertEqual(clash['rules'], stash['rules'])
         self.assertEqual(clash['proxy-groups'], stash['proxy-groups'])
-        self.assertEqual(set(render()), {'config/clash-verge-auto.yaml'})
+        self.assertEqual(set(render()), {'config/clash-verge-auto.yaml', 'config/clash-verge-cat.yaml'})
         for filename in ('config/clash-verge-auto.yaml',):
             config = yaml.safe_load((ROOT/filename).read_text(encoding='utf-8'))
             prefix = 'Jimmy · '

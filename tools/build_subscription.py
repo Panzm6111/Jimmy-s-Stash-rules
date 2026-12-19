@@ -12,7 +12,10 @@ from scan_secrets import inspect
 from service_health import STASH_ROUTING_VERSION
 from build_ad_scripts import VERSION
 
-OUTPUT = 'config/stash.yaml'
+from airports import NCLOUD_STASH, CAT_STASH
+import cat_pools
+
+OUTPUT = NCLOUD_STASH
 URL = RAW + OUTPUT
 PROTECTED = 'RULE-SET,东方财富直连,DIRECT'
 ADOBE = 'RULE-SET,Adobe服务,Adobe'
@@ -73,8 +76,10 @@ def remote_payload_documents():
     }
 
 
-def remote_integrated():
+def remote_integrated(cat=False):
     config = script_references(integrated())
+    if cat:
+        config['proxy-groups'] = cat_pools.groups(config['proxy-groups'])
     core = merged()
     slot = core['rules'].index('RULE-SET,基础广告,广告拦截')
     extra = [('系统直连例外','rules/system-direct.yaml','DIRECT'),
@@ -125,14 +130,15 @@ def remote_integrated():
     return guard_ai(apply(protect_domestic(config)))
 
 
-def render():
-    config = remote_integrated()
-    # Keep one user-facing config, using Stash's native URL script providers.
+def render(cat=False):
+    config = remote_integrated(cat)
+    url = RAW + (CAT_STASH if cat else OUTPUT)
+    label = 'Cat Rules' if cat else 'NCloud Rules'
     # A historical content-only example was rejected by the user's current core.
     config = {'proxy-providers': config.pop('proxy-providers'), **config}
-    return ('#SUBSCRIBED ' + URL + '\n'
-            '# Jimmy Stash 公共订阅入口；由 tools/build_subscription.py 生成。\n'
-            '# 固定地址：' + URL + '\n'
+    return ('#SUBSCRIBED ' + url + '\n'
+            f'# Jimmy Stash · {label} · 由 tools/build_subscription.py 生成。\n'
+            '# 固定地址：' + url + '\n'
             '# JIMMY-STASH ' + VERSION + '；精选组使用原生自动测速。\n'
             f'# JIMMY-ROUTING {STASH_ROUTING_VERSION}；AI 业务和专用加密 DNS 使用 AI组；{len(config["rule-providers"])} 个远程规则集。\n'
             '# AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。\n'
@@ -150,11 +156,13 @@ def render():
             '# 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。\n'
             + config_stamp(config) + dump(config))
 
-def verify(text):
-    assert text.splitlines()[0] == '#SUBSCRIBED ' + URL
+def verify(text, cat=False):
+    output = CAT_STASH if cat else OUTPUT
+    assert text.splitlines()[0] == '#SUBSCRIBED ' + RAW + output
     config = yaml.safe_load(text)
     validate_structure(config)
-    assert set(config['rule-providers']) == set(remote_integrated()['rule-providers'])
+    expected_guard = remote_integrated(cat)
+    assert set(config['rule-providers']) == set(expected_guard['rule-providers'])
     assert set(config['rule-providers']) == {r.split(',')[1] for r in config['rules'] if r.startswith('RULE-SET,')}
     assert config['rules'][-2] == f'RULE-SET,{MOBILE_ADS},广告拦截'
     assert config['rules'][-3] == 'GEOIP,CN,DIRECT'
@@ -169,7 +177,7 @@ def verify(text):
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400
-    assert len(config['proxy-groups']) == 26
+    assert len(config['proxy-groups']) == (33 if cat else 26)
     assert config['proxy-providers']['机场']['url'] == 'https://example.invalid/REPLACE_ON_DEVICE'
     # Compare the complete module model with the optimized published layout.
     # Both reference the current AI sources, including the China AI category.
@@ -179,7 +187,6 @@ def verify(text):
     original['rules'] = prioritize_ai_rules(original['rules'])
     original['rules'] = ['GEOIP,CN,DIRECT' if r == 'GEOIP,CN,国内直连' else r for r in original['rules']]
     from stash_ai_guard import for_clash
-    expected_guard = remote_integrated()
     for key in ('proxy-groups', 'proxy-providers', 'dns'):
         assert config[key] == expected_guard[key], 'unexpected AI guard change'
     assert for_clash(config, merged())['dns'] == merged()['dns']
@@ -195,7 +202,7 @@ def verify(text):
     refreshed = merge_model(yaml.safe_load(text), device)
     assert initial['proxy-providers'] == refreshed['proxy-providers']
     assert [g['name'] for g in initial['proxy-groups']] == [g['name'] for g in refreshed['proxy-groups']]
-    assert not inspect(text, OUTPUT), 'sensitive pattern in subscription entry'
+    assert not inspect(text, output), 'sensitive pattern in subscription entry'
     return config
 
 def main():
@@ -209,16 +216,16 @@ def main():
             path.write_text(body,encoding='utf-8',newline='\n')
         elif not path.is_file() or path.read_text(encoding='utf-8') != body:
             raise ValueError('remote payload drift: '+name)
-    text = render()
-    verify(text)
-    path = ROOT / OUTPUT
-    same = path.is_file() and path.read_text() == text
-    if args.write:
-        path.write_text(text, encoding='utf-8', newline='\n')
-        print('WROTE ' + OUTPUT)
-    else:
-        print(('PASS ' if same else 'DRIFT ') + OUTPUT)
-    print(URL)
+    same = True
+    for cat, output in ((False, OUTPUT), (True, CAT_STASH)):
+        text = render(cat)
+        verify(text, cat)
+        path = ROOT / output
+        match = path.is_file() and path.read_text(encoding='utf-8') == text
+        if args.write and not match:
+            path.write_text(text, encoding='utf-8', newline='\n')
+        print(('PASS ' if match else 'WROTE ' if args.write else 'DRIFT ') + output)
+        same = same and match
     return 0 if args.write or same else 1
 
 if __name__ == '__main__': raise SystemExit(main())

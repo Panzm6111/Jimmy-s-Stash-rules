@@ -22,9 +22,9 @@
 |---|---|---|
 | 主配置 | `config/stash.yaml` 为当前统一整合入口；`templates/stash-main.yaml` 仅保留作生成维护模板，不是发布入口。不放真实 URL，不假设任意 YAML 环境变量展开 | 官方入口 https://stash.wiki/；下载/编辑/更新行为仍待读取当前正文；不编造最低版本 |
 | 覆写与深层映射 | 整合主配置 + 仅设备保存的私人 provider URL覆写；广告模块保留为构建源，有app2smile原生Stash源码参考 | 原生参考 `module/bilibili.stoverride`、`module/tieba.stoverride` 在锁定版本中实际存在。真实 map/list/rules 合并与覆写顺序需官方文档和合并预览复核 |
-| 代理集 | `proxy-providers`，固定名称“机场”，更新间隔 86400 秒；真实订阅仅设备填写 | `proxies:` 节点文件为本项目明确采用的目标结构；全配置/Base64/URI/不同 VLESS 传输的原生支持不能在本云机断言；须看当前官方代理集/协议文档 |
-| 软件选择地区池 | 常规业务组保留地区及手动选择。已识别的 AI 请求和专用加密 DNS 使用同一“AI组”，默认选 AI Top12，应急可手动改选含香港的自动节点 | 分组及优先级见[分流说明](ROUTING.md)。Stash 的真实空池、全失效和恢复行为待实机确认 |
-| 自动测速 | “AI组”外层使用 `select`。AI Top12 以 `fallback` 依次选择美国、欧洲、亚洲三个隐藏 `url-test` 组。组内每 3 秒检查 ChatGPT 入口，容差 200 ms。具体声明见[公共配置](../config/stash.yaml) | [历史原生示例](https://github.com/jinzaizhichi/stash-example/blob/c0f273b8539b0aa648e0cab90cae7e5b4922a098/config.yaml#L434) 仅作字段参考。测速不能判断账号地区、服务登录或真实会话是否连续 |
+| 代理集 | `proxy-providers`，固定名称“机场”，更新间隔 21600 秒；真实订阅仅设备填写 | `proxies:` 节点文件为本项目明确采用的目标结构；全配置/Base64/URI/不同 VLESS 传输的原生支持不能在本云机断言；须看当前官方代理集/协议文档 |
+| 软件选择地区池 | 常规业务组保留地区及手动选择。已识别的 AI 请求和专用加密 DNS 使用同一“AI组”，默认选 NCloud 的 AI Top12 或 Cat 的 AI Top7，应急可手动改选含香港的自动节点 | 分组及优先级见[分流说明](ROUTING.md)。Stash 的真实空池、全失效和恢复行为待实机确认 |
+| 自动测速 | “AI组”外层使用 `select`。Top 以 `fallback` 按美国、欧洲、亚洲的顺序使用隐藏测速组。Cat 欧洲逐条回退，亚洲仅日本。组内每 3 秒检查 ChatGPT 入口，容差 200 ms。具体声明见[公共配置](../config/stash.yaml) | [历史原生示例](https://github.com/jinzaizhichi/stash-example/blob/c0f273b8539b0aa648e0cab90cae7e5b4922a098/config.yaml#L434) 仅作字段参考。测速不能判断账号地区、服务登录或真实会话是否连续 |
 | 规则集 | 按资源格式直订上游或使用转换后的规则，设置每 24 小时尝试刷新 | 核对下载与解析结果后，实际设备是否加载成功仍需看 Stash 的资源状态 |
 | MITM | 仅 `http.mitm` 中的精确域名，设备生成证书，不含 CA 私钥 | app2smile Stash 原生覆写直接使用 `http.mitm`；当前证书菜单与最低版本待官方和设备确认；不设置泛域名或关闭 TLS 校验 |
 | HTTP原生URL重写 | `http.url-rewrite`；保留reject/reject-200/reject-dict/reject-img语义，校验器也接受reject-array | 依据用户此前提供的当前官方文档调查。旧blackmatrix7原生文件使用rewrite，别名兼容仍未证实；当前官文正文下载失败，最低Stash版本未知。用户将全部更新到最新版；没有编造版本号 |
@@ -55,4 +55,4 @@
 
 [research/projects.json](../research/projects.json) 与 [sources.lock.json](../research/sources.lock.json) 可以复查已读原生模块和脚本，而不是用另一个代理客户端代替 Stash。
 
-现行分流版本为 `ROUTE-20261216.2`，手机补充为 `MOBILE-AD-20261102.1`，HTTP/JS 为 `AD-20261215.1`。规则集与脚本每 24 小时、机场每 6 小时尝试刷新，主配置按托管订阅设置更新。测速、订阅更新和脚本更新各自独立。详见[更新说明](UPDATES.md)和[广告技术规格](AD-ARCHITECTURE.md)。自动签到继续暂停。
+现行分流版本为 `ROUTE-20261219.1`，手机补充为 `MOBILE-AD-20261102.1`，HTTP/JS 为 `AD-20261215.1`。规则集与脚本每 24 小时、机场每 6 小时尝试刷新，主配置按托管订阅设置更新。测速、订阅更新和脚本更新各自独立。详见[更新说明](UPDATES.md)和[广告技术规格](AD-ARCHITECTURE.md)。自动签到继续暂停。

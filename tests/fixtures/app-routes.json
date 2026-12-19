@@ -213,6 +213,9 @@
     {"app":"国内App与网页白名单","surface":"maintained domestic/cloud service","url":"https://www.10010.com/","policy":"DIRECT"},
     {"app":"国内App与网页白名单","surface":"maintained domestic/cloud service","url":"https://www.189.cn/","policy":"DIRECT"},
     {"app":"国内App与网页白名单","surface":"maintained domestic/cloud service","url":"https://www.cmbchina.com/","policy":"DIRECT"},
-    {"app":"国内App与网页白名单","surface":"maintained domestic/cloud service","url":"https://www.icbc.com.cn/","policy":"DIRECT"}
+    {"app":"国内App与网页白名单","surface":"maintained domestic/cloud service","url":"https://www.icbc.com.cn/","policy":"DIRECT"},
+    {"app":"小红书","surface":"exact ad asset","url":"https://ads-img-bak.xhscdn.com/","policy":"广告拦截","stash_mitm":false},
+    {"app":"腾讯","surface":"exact ad asset","url":"https://canvas-cdn.gdt.qq.com/","policy":"广告拦截","stash_mitm":false},
+    {"app":"字节","surface":"exact ad asset","url":"https://p9-ad-sign.byteimg.com/","policy":"广告拦截","stash_mitm":false}
   ]
 }

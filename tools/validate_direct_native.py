@@ -5,6 +5,7 @@ import yaml
 from provider_sources import ROOT
 from validate import local_public_path
 from build_clash import base_profile
+from airports import PROFILES, CAT_STASH
 from verify_subscriptions import direct_parts
 
 def live_sources(verified,root=ROOT):
@@ -29,7 +30,9 @@ def main():
     server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Fixture);threading.Thread(target=server.serve_forever,daemon=True).start()
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        models=[('Stash routing model (not native Stash)',base_profile()),('config/clash-verge-auto.yaml',yaml.safe_load((ROOT/'config/clash-verge-auto.yaml').read_text(encoding='utf-8')))]
+        models = [(path, yaml.safe_load((ROOT / path).read_bytes())) if prefix else
+                  (path + ' (routing model, not native Stash)', base_profile(cat=path == CAT_STASH))
+                  for path, prefix in PROFILES]
         for source,config in models:
             runtime=Path(tempfile.mkdtemp(prefix='direct-native-',dir=ROOT/'.local'))
             shutil.copyfile(args.country_mmdb,runtime/'Country.mmdb')

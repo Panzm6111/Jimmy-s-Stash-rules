@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
+from airports import PROFILES
 import yaml
 from validate import ROOT, provider_rules, matches
 from provider_sources import domestic_fallbacks, tiktok_douyin_overlap
@@ -113,7 +114,7 @@ def audit_ai_sources(config, sets, prefix):
 def audit_profiles(root=ROOT,live_sources=None):
     root=Path(root);cases=json.loads((root/'tests/fixtures/app-routes.json').read_text(encoding='utf-8'))['cases']
     by_url={x['url']:x for x in live_sources or []};profiles=[]
-    for filename,prefix in [('config/stash.yaml',''),('config/clash-verge-auto.yaml','Jimmy · ')]:
+    for filename,prefix in PROFILES:
         config=yaml.safe_load((root/filename).read_text(encoding='utf-8'));sets=provider_rules(config)
         if live_sources is not None:
             from verify_subscriptions import parsed_rules

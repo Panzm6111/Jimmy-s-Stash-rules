@@ -13,14 +13,14 @@ import urllib.parse
 import urllib.request
 
 import yaml
-from curated_pools import AI, AI_CHOICES, AI_TOP12, AI_REGIONS, CLASH_CHECK_INTERVAL
+from curated_pools import CLASH_CHECK_INTERVAL
+import curated_pools
+import cat_pools
+from airports import CAT_CLASH, NCLOUD_CLASH
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'Jimmy · AI组'
-TOP12 = 'Jimmy · ' + AI_TOP12
-REGIONS = ['Jimmy · ' + name for name in AI_REGIONS]
 AUTOMATIC = 'Jimmy · 自动节点'
-CHOICES = ['Jimmy · ' + name for name in AI_CHOICES]
 PROBE = 'http://probe.example.invalid/ai'
 GENERIC = 'http://probe.example.invalid/generic'
 PROVIDER = '/providers/proxies/' + urllib.parse.quote('机场', safe='')
@@ -35,17 +35,23 @@ def free_port():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--mihomo', type=Path, required=True)
+    parser.add_argument('--cat', action='store_true', help='Exercise Cat Rules')
     args = parser.parse_args()
+    AI_REGIONS = cat_pools.TIERS if args.cat else curated_pools.AI_REGIONS
+    AI = sum(AI_REGIONS.values(), ())
+    TOP = 'Jimmy · ' + (cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
+    REGIONS = ['Jimmy · ' + name for name in AI_REGIONS]
+    CHOICES = [TOP, AUTOMATIC]
     (ROOT / '.local').mkdir(exist_ok=True)
     runtime = Path(tempfile.mkdtemp(prefix='selection-', dir=ROOT / '.local'))
-    cfg = yaml.safe_load((ROOT / 'config/clash-verge-auto.yaml').read_bytes())
+    cfg = yaml.safe_load((ROOT / (CAT_CLASH if args.cat else NCLOUD_CLASH)).read_bytes())
     declarations = {g['name']: g for g in cfg['proxy-groups']}
     ordered = [copy.deepcopy(declarations[k]) for k in [TARGET, *CHOICES, *REGIONS]]
-    selector, top12, automatic, *pools = ordered
-    assert selector['proxies'] == CHOICES == [TOP12, AUTOMATIC] and selector['type'] == 'select'
-    assert top12['type'] == 'fallback' and top12['proxies'] == REGIONS
-    assert len(set(AI)) == len(AI) == 12
-    for group in [top12, *pools]:
+    selector, top, automatic, *pools = ordered
+    assert selector['proxies'] == CHOICES == [TOP, AUTOMATIC] and selector['type'] == 'select'
+    assert top['type'] == 'fallback' and top['proxies'] == REGIONS
+    assert len(set(AI)) == len(AI) == (7 if args.cat else 12)
+    for group in [top, *pools]:
         assert group['url'] == 'https://chatgpt.com/' and group['expected-status'] == 200
         assert group['interval'] == CLASH_CHECK_INTERVAL and group['lazy'] is False and group['hidden']
         group.update(url=PROBE, interval=2)
@@ -59,10 +65,16 @@ def main():
     automatic.update(url=GENERIC, interval=2)
     health.update(url=GENERIC, interval=2)
     state = {n: (503, .01) for n in AI}
-    us, europe, asia = AI_REGIONS.values()
+    us, *eu_slots, asia = AI_REGIONS.values()
+    europe = sum(eu_slots, ())
+    contender = us[0] if args.cat else us[2]
     state[us[0]] = (204, .005)  # Wrong for ChatGPT, healthy on generic.
     state[us[1]] = (200, .32)
-    state[us[2]] = (200, .68)
+    if args.cat:
+        for line in europe[1:]:
+            state[line] = (200, .01)
+    else:
+        state[contender] = (200, .68)
     state[europe[0]] = (200, .14)
     state[asia[0]] = (200, .005)
     servers = []
@@ -148,8 +160,8 @@ def main():
         groups = api('/proxies')['proxies']
         pool = groups[TARGET]['now']
         assert pool in CHOICES
-        if pool == TOP12:
-            pool = groups[TOP12]['now']
+        if pool == TOP:
+            pool = groups[TOP]['now']
             assert pool in REGIONS
         return groups[pool]['now']
 
@@ -203,9 +215,9 @@ def main():
             wait_for(started)
             groups = api('/proxies')['proxies']
             record(groups[TARGET]['type'] == 'Selector' and groups[TARGET]['all'] == CHOICES
-                   and groups[TARGET]['now'] == TOP12, 'The AI selector starts on the top twelve')
-            record(groups[TOP12]['all'] == REGIONS and all(set(groups[k]['all']) == set(members)
-                   for k,members in zip(REGIONS,AI_REGIONS.values())), 'Three ordered pools contain only exact eligible exits')
+                   and groups[TARGET]['now'] == TOP, 'The AI selector starts on the curated pool')
+            record(groups[TOP]['all'] == REGIONS and all(set(groups[k]['all']) == set(members)
+                   for k,members in zip(REGIONS,AI_REGIONS.values())), 'Ordered pools contain only exact eligible exits')
             record(set(groups[AUTOMATIC]['all']) == {n['name'] for n in nodes},
                    'Emergency mode includes the entire eligible airport, including Hong Kong')
             wait_for(lambda: all(GENERIC in h and (key not in AI or PROBE in h)
@@ -214,19 +226,25 @@ def main():
             record(not history[us[0]][PROBE]['alive'] and history[us[0]][GENERIC]['alive'],
                    'Generic 204 does not mask an invalid AI response')
             record(all(PROBE not in h for key, h in history.items() if key not in AI),
-                   'Airport lookalikes outside the twelve names do not enter the AI probe')
+                   'Airport lookalikes outside the curated names do not enter the AI probe')
             expected([us[1]], 'US beats faster European and Asian alternatives')
-            state[us[2]] = (200, .19)
+            state[contender] = (200, .19)
             time.sleep(5)
             expected([us[1]], 'A 130 ms improvement does not displace the healthy US exit')
             state[us[1]] = (503, .005)
-            expected([us[2]], 'A failed probe triggers automatic reselection within the US')
-            state[us[2]] = (200, .68)
+            expected([contender], 'A failed probe triggers automatic reselection within the US')
+            state[contender] = (200, .68)
             state[us[-1]] = (200, .005)
             expected([us[-1]], 'A substantially faster healthy US exit takes new traffic')
-            state[us[2]] = state[us[-1]] = (503, .005)
+            state[contender] = state[us[-1]] = (503, .005)
             expected([europe[0]], 'No healthy US exit: Europe wins despite lower latency in Asia')
-            state[europe[0]] = (503, .005)
+            if args.cat:
+                for previous, following in zip(europe, europe[1:]):
+                    state[previous] = (503, .005)
+                    expected([following], 'Ordered European fallback: ' + following)
+                state[europe[-1]] = (503, .005)
+            else:
+                state[europe[0]] = (503, .005)
             expected([asia[0]], 'No healthy US or European exit: Asia takes new traffic')
             state[us[1]] = (200, .32)
             expected([us[1]], 'US recovery restores the preferred region despite faster Asia')
@@ -235,7 +253,7 @@ def main():
             # A non-empty URLTest group may retry a failed member. Only
             # absence of eligible names implies native REJECT.
             all_failed_exit = fresh_request()
-            record(api('/proxies')['proxies'][TARGET]['now'] == TOP12
+            record(api('/proxies')['proxies'][TARGET]['now'] == TOP
                    and selected() in AI and (all_failed_exit is None or all_failed_exit in AI),
                    'All AI probes failing does not implicitly enable the emergency pool')
             print('All probes down, synthetic identity response:', all_failed_exit, flush=True)
@@ -248,17 +266,17 @@ def main():
             expected([asia[0]], 'Empty US and European pools do not mask the Asian fallback')
             reload(['HKG A'])
             wait_for(lambda: selected() == 'REJECT')
-            record(fresh_request() is None, 'An empty top twelve rejects until manual intervention')
+            record(fresh_request() is None, 'An empty curated pool rejects until manual intervention')
             choose(AUTOMATIC)
             expected(['HKG A'], 'Explicit emergency selection can reach Hong Kong')
             reload(['香港 1'])
             expected(['香港 1'], 'A saved emergency choice follows an airport replacement')
-            choose(TOP12)
+            choose(TOP)
             record(selected() == 'REJECT' and fresh_request() is None,
-                   'Manual return to an empty top twelve stops emergency traffic')
+                   'Manual return to an empty curated pool stops emergency traffic')
             state[us[1]] = (200, .02)
             reload([us[1], 'HKG A'])
-            expected([us[1]], 'Returning eligible members restore default top-twelve routing')
+            expected([us[1]], 'Returning eligible members restore default curated routing')
             result = dict(passed=len(checks), checks=checks, all_failed_exit=all_failed_exit,
                           interval_seconds=2, shipped_interval_seconds=CLASH_CHECK_INTERVAL,
                           boundary='Synthetic loopback HTTP, accelerated timer; no phone, region or account verification.')

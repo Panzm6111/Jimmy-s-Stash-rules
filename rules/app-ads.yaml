@@ -40,3 +40,6 @@ payload:
 - DOMAIN,ad.us.sinaimg.cn
 - DOMAIN,googleads.g.doubleclick-cn.net
 - DOMAIN,p3-ad-sign.byteimg.com
+- DOMAIN,ads-img-bak.xhscdn.com
+- DOMAIN,canvas-cdn.gdt.qq.com
+- DOMAIN,p9-ad-sign.byteimg.com

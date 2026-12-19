@@ -2,7 +2,10 @@
 import argparse,copy,http.server,json,os,shutil,socket,subprocess,threading,time,urllib.request,urllib.error,urllib.parse
 from pathlib import Path
 import yaml
-from curated_pools import AI_CHOICES, AI_TOP12, AI_REGIONS, LEAF_MEMBERS, MEMBERS, TIKTOK_CHOICES
+from curated_pools import TIKTOK_CHOICES
+import curated_pools
+import cat_pools
+from airports import CAT_CLASH, NCLOUD_CLASH
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -10,8 +13,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--mihomo',type=Path,required=True)
     parser.add_argument('--country-mmdb',type=Path,required=True)
+    parser.add_argument('--cat', action='store_true', help='Exercise Cat Rules')
     parser.add_argument('--real-interval',action='store_true',
-                        help='Keep the shipped Top12 fallback timer during synthetic airport refreshes')
+                        help='Keep the shipped Top fallback timer during synthetic airport refreshes')
     args=parser.parse_args()
     if not args.mihomo.is_file() or not args.country_mmdb.is_file():parser.error('Existing core and MMDB required')
     import tempfile
@@ -26,20 +30,25 @@ def main():
     def check(ok,label):
         if not ok:raise AssertionError(label)
         checks.append(label)
-    choices=['Jimmy · '+name for name in AI_CHOICES]
-    top12='Jimmy · '+AI_TOP12
-    regions=['Jimmy · '+r for r in AI_REGIONS]
-    usa,europe,asia=AI_REGIONS.values()
+    tiers = cat_pools.TIERS if args.cat else curated_pools.AI_REGIONS
+    fast = cat_pools.FAST if args.cat else curated_pools.NODE_FAST
+    leaves = {**tiers, '最优速组': fast}
+    top='Jimmy · '+(cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
+    choices=[top, 'Jimmy · 自动节点']
+    regions=['Jimmy · '+r for r in tiers]
+    usa, *eu_slots, asia = tiers.values()
+    europe = sum(eu_slots, ())
+    fixtures = set(sum(leaves.values(), ()))
     def rejected_ai(groups):
         ai=groups['Jimmy · AI组']
-        return (ai['type']=='Selector' and ai['all']==choices and ai['now']==top12
-                and groups[top12]['type']=='Fallback' and groups[top12]['all']==regions
+        return (ai['type']=='Selector' and ai['all']==choices and ai['now']==top
+                and groups[top]['type']=='Fallback' and groups[top]['all']==regions
                 and all(groups[g]['type']=='URLTest' and groups[g]['now']=='REJECT' for g in regions))
     check_url='http://generic-probe.example.invalid/health'
     ai_url='http://ai-probe.example.invalid/health'
     targets={'generic-probe.example.invalid:80':204, 'ai-probe.example.invalid:80':200}
     def node(name):
-        if name in {'HKG A', *(n for pool in MEMBERS.values() for n in pool)}:
+        if name in {'HKG A', *sorted(fixtures)}:
             return {'name':name,'type':'http','server':'127.0.0.1','port':fixture.server_port,
                     'headers':{'X-Fixture-Node':urllib.parse.quote(name,safe='')}}
         return {'name':name,'type':'socks5','server':'127.0.0.1','port':9}
@@ -82,7 +91,7 @@ def main():
                 state['airport_ua_matched']+=1
                 names=['美国','日本','台湾','TikTok','US-synthetic' if state['airport_version']==1 else 'US-updated']
                 if state['airport_version']==2:
-                    names.extend(['HKG A', *(n for pool in MEMBERS.values() for n in pool),
+                    names.extend(['HKG A', *sorted(fixtures),
                                   usa[0]+' 备用', '美国 b'])
                     names=list(dict.fromkeys(names))
                 elif state['airport_version']==3:
@@ -114,7 +123,7 @@ def main():
         # URLTest may briefly report a stale member. Its parent Fallback
         # caches health separately until the next scheduled group probe.
         start=time.monotonic()
-        deadline=start+15+(fixture_interval if pool==top12 else 0)
+        deadline=start+15+(fixture_interval if pool==top else 0)
         while True:
             group=api('/proxies/'+urllib.parse.quote(pool,safe=''))
             if group['now'] in allowed and group['now'] in group['all']:
@@ -123,8 +132,8 @@ def main():
             if time.monotonic()>=deadline:
                 raise AssertionError(pool+' did not switch to an eligible exit')
             time.sleep(.2)
-    public=yaml.safe_load((ROOT/'config/clash-verge-auto.yaml').read_text(encoding='utf-8'))
-    shipped_interval=next(g['interval'] for g in public['proxy-groups'] if g['name']==top12)
+    public=yaml.safe_load((ROOT/(CAT_CLASH if args.cat else NCLOUD_CLASH)).read_text(encoding='utf-8'))
+    shipped_interval=next(g['interval'] for g in public['proxy-groups'] if g['name']==top)
     fixture_interval=shipped_interval if args.real_interval else 2
     private_url=f'http://127.0.0.1:{fixture.server_port}/airport.yaml'
     def prepared(source):
@@ -138,7 +147,7 @@ def main():
         for group in config['proxy-groups']:
             if 'url' in group:
                 group['url']=ai_url if group['expected-status']==200 else check_url
-            if group['name']==top12:
+            if group['name']==top:
                 group['interval']=fixture_interval
         config['proxy-providers']['机场']['payload']=[node(n) for n in ['跳转域名{请勿连接}:example.invalid','美国','日本','台湾','TikTok','US-synthetic']]
         for i,p in enumerate(config['rule-providers'].values()):
@@ -157,7 +166,7 @@ def main():
     previous.update(proxies=[old_top,'Jimmy · 自动节点'])
     old_leaf=next(g.copy() for g in old['proxy-groups'] if g['name']==regions[0])
     old_leaf.update(name=old_top,filter='^(美国 B|美国 C|美国 E|美国 G|美国 H|台湾 B|台湾 D|新加坡 C|德国|西班牙)$')
-    old['proxy-groups']=[g for g in old['proxy-groups'] if g['name'] not in [top12,*regions]]
+    old['proxy-groups']=[g for g in old['proxy-groups'] if g['name'] not in [top,*regions]]
     old['proxy-groups'].append(old_leaf)
     idx=next(i for i,g in enumerate(old['proxy-groups']) if g['name']=='Jimmy · TikTok')
     old['proxy-groups'][idx]={'name':'Jimmy · TikTok','type':'select','proxies':['Jimmy · 香港','Jimmy · 总代理']}
@@ -206,30 +215,30 @@ def main():
             check(state['airport_ua_matched']>0,'airport fetch requests Clash YAML through explicit client user agent')
             check({n for n in groups if n.startswith('Jimmy · ')}=={g['name'] for g in public['proxy-groups']},
                   'all published policy groups and the download failover group load')
-            check(groups['Jimmy · AI组']['type']=='Selector' and groups['Jimmy · AI组']['now']==top12 and
+            check(groups['Jimmy · AI组']['type']=='Selector' and groups['Jimmy · AI组']['now']==top and
                   {old_top,'Jimmy · 海外AI','Jimmy · GeminiClaude','Jimmy · AI · 美国',
                    'Jimmy · AI · 新加坡','Jimmy · AI · 日本'}.isdisjoint(groups),
-                  'AI migration drops the old Top10 choice and starts on Top12')
+                  'AI migration drops the old Top10 choice and starts on Top')
             check(all(not n.startswith('Jimmy · ') and n not in ('DIRECT','REJECT')
                       for n in groups['Jimmy · 手动节点']['all']), 'manual group contains only real exits')
             members=groups['Jimmy · 手动节点']['all']
             check(all(n in members for n in ['美国','日本','台湾','TikTok']),'same-name airport nodes coexist with groups')
             check(groups['Jimmy · 总代理']['now']=='Jimmy · 最优速组','initial default is automatic pool')
             check(not groups['Jimmy · AI组']['hidden'],'unified AI pool is visible')
-            check(all(groups['Jimmy · '+n]['all']==['REJECT'] for n in LEAF_MEMBERS),
+            check(all(groups['Jimmy · '+n]['all']==['REJECT'] for n in leaves),
                   'all absent curated names fail closed')
             fixed = {'DIRECT','REJECT'}
             for declaration in public['proxy-groups']:
                 name = declaration['name']
                 if declaration['type'] != 'select':
                     continue
-                if name in {'Jimmy · 总代理','Jimmy · 手动节点'}:
+                if name == 'Jimmy · 手动节点' or (name == 'Jimmy · 总代理' and not args.cat):
                     check('US-synthetic' in groups[name]['all'], name + ' exposes individual nodes')
                 else:
                     check(all(member.startswith('Jimmy · ') or member in fixed for member in groups[name]['all']),
                           name + ' only exposes groups and built-in policies')
             check(groups['Jimmy · 新加坡']['all']==['REJECT'],'empty region rejects instead of direct fallback')
-            check(rejected_ai(groups),'empty Top12 rejects without switching to the available general pool')
+            check(rejected_ai(groups),'empty Top rejects without switching to the available general pool')
             next_public=copy.deepcopy(public)
             next_public['proxy-groups'].append({'name':'Jimmy · remote-update-fixture','type':'select','proxies':['Jimmy · 美国']})
             next_public['rule-providers']['remote-update-fixture']=copy.deepcopy(public['rule-providers']['海外AI'])
@@ -253,21 +262,22 @@ def main():
             check(social['all']==social_names and social['now']=='Jimmy · 欧洲',
                   'TikTok keeps the explicit European group across reload and airport checks')
             loaded=api('/proxies')['proxies']
-            for name, nodes in LEAF_MEMBERS.items():
+            for name, nodes in leaves.items():
                 check(set(loaded['Jimmy · '+name]['all'])==set(nodes), name+' loads only its exact names')
-            check(loaded['Jimmy · AI组']['all']==choices and loaded['Jimmy · AI组']['now']==top12,
-                  'AI selector keeps Top12 as default after provider refresh')
+            check(loaded['Jimmy · AI组']['all']==choices and loaded['Jimmy · AI组']['now']==top,
+                  'AI selector keeps Top as default after provider refresh')
             check(loaded['Jimmy · 自动节点']['type']=='URLTest' and
                   set(loaded['Jimmy · 自动节点']['all'])==set(members),
                   'emergency pool exposes all eligible airport exits including Hong Kong')
-            check(set(members)<=set(loaded['Jimmy · 总代理']['all']), 'master includes all manual nodes')
+            master=set(loaded['Jimmy · 总代理']['all'])
+            check(master.isdisjoint(members) if args.cat else set(members)<=master, 'master respects airport-specific manual entry')
             check(set(loaded['Jimmy · 欧洲']['all'])==set(europe), 'European group matches European fixtures')
             for choice in social_names:
                 api(tiktok_path,'PUT',{'name':choice})
                 check(api(tiktok_path)['now']==choice, 'TikTok accepts '+choice)
             api(tiktok_path,'PUT',{'name':'Jimmy · 欧洲'})
             await_exit(regions[0],usa)
-            await_exit(top12,{regions[0]})
+            await_exit(top,{regions[0]})
             def check_dns(host,allowed,scope):
                 dns_connects.clear()
                 try:
@@ -282,31 +292,31 @@ def main():
                       all(dest in ('1.1.1.1:443','8.8.8.8:443') and node_name in allowed
                           for dest, node_name in tunnels),
                       host + ': native DNS tunnels use dedicated resolvers via '+scope)
-            for host in ('auth.openai.com', 'oauth2.googleapis.com', 'one.example.invalid'):
+            for host in ('auth.openai.com', 'oauth2.googleapis.com', 'aicode.clients.google.com', 'appmiaoda.com', 'one.example.invalid'):
                 # one.example.invalid exists only in the freshly loaded provider payload.
                 check_dns(host,usa,'the preferred US pool')
             airport_path='/providers/proxies/'+urllib.parse.quote('机场',safe='')
-            for version,index,allowed,host in ((4,1,europe,'eu.openai.com'),(5,2,asia,'asia.openai.com')):
+            for version,index,allowed,host in ((4,1,europe,'eu.openai.com'),(5,len(regions)-1,asia,'asia.openai.com')):
                 state['airport_version']=version
                 api(airport_path,'PUT')
                 api(airport_path+'/healthcheck')
                 await_exit(regions[index],allowed)
-                await_exit(top12,{regions[index]})
+                await_exit(top,{regions[index]})
                 check_dns(host,allowed,regions[index])
             state['airport_version']=3
             api(airport_path,'PUT')
             for region in regions:
                 await_exit(region,{'REJECT'})
-            check(rejected_ai(api('/proxies')['proxies']),'airport removal leaves Top12 selection closed')
+            check(rejected_ai(api('/proxies')['proxies']),'airport removal leaves Top selection closed')
             api(ai_path,'PUT',{'name':'Jimmy · 自动节点'})
             await_exit('Jimmy · 自动节点',{'HKG A'})
             check_dns('api.openai.com',{'HKG A'},'the explicitly selected Hong Kong emergency exit')
             state['airport_version']=2
             api(airport_path,'PUT')
-            api(ai_path,'PUT',{'name':top12})
+            api(ai_path,'PUT',{'name':top})
             api(airport_path+'/healthcheck')
             await_exit(regions[0],usa)
-            await_exit(top12,{regions[0]})
+            await_exit(top,{regions[0]})
             check_dns('chatgpt.com',usa,'the restored preferred US pool')
             state['rule_version']=2
             api('/providers/rules/'+urllib.parse.quote('基础广告',safe=''),'PUT')

@@ -1,6 +1,7 @@
 """Shared offline checks for both rule workflows. Never refresh or publish."""
 import argparse
 import re
+from airports import PROFILES
 import yaml
 from pathlib import Path
 import subprocess
@@ -8,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BEFORE = ('maintenance', 'private_config')
-AFTER = ('clash', 'community', 'subscriptions', 'subscription_health', 'route_delta', 'openai_voice')
+AFTER = ('clash', 'cat', 'community', 'subscriptions', 'subscription_health', 'route_delta', 'openai_voice')
 
 
 def release_identity():
@@ -17,7 +18,7 @@ def release_identity():
     if CLASH_ROUTING_VERSION != STASH_ROUTING_VERSION:
         raise ValueError('Routing release differs between clients')
     version = CLASH_ROUTING_VERSION
-    for filename in ('config/stash.yaml', 'config/clash-verge-auto.yaml'):
+    for filename, _ in PROFILES:
         source = (ROOT / filename).read_text(encoding='utf8')
         markers = re.findall(r'^# JIMMY-ROUTING (ROUTE-[0-9.]+)', source, re.M)
         stamp = config_stamp(yaml.safe_load(source)).strip()

@@ -1,6 +1,6 @@
 {
   "version": "AD-20261215.1",
-  "routing_revision": "ROUTE-20261215.2",
+  "routing_revision": "ROUTE-20261219.1",
   "review": "Public candidate sets examined offline. Domain matches alone do not establish ad delivery. No upstream code, shared CDN suffixes, IP lists, tracking bundles or raw traffic imported.",
   "sources": {
     "sukka": {
@@ -125,6 +125,38 @@
       "hosts": [
         "googleads.g.doubleclick-cn.net",
         "p3-ad-sign.byteimg.com"
+      ]
+    },
+    {
+      "scope": "Exact ad asset host only. Keep sibling services outside this match.",
+      "checks": [
+        "anti_ad",
+        "only_ads",
+        "sukka"
+      ],
+      "hosts": [
+        "ads-img-bak.xhscdn.com"
+      ]
+    },
+    {
+      "scope": "Exact ad asset host only. Keep sibling services outside this match.",
+      "checks": [
+        "anti_ad",
+        "category_ads_all",
+        "sukka"
+      ],
+      "hosts": [
+        "canvas-cdn.gdt.qq.com"
+      ]
+    },
+    {
+      "scope": "Exact ad asset host only. Keep sibling services outside this match.",
+      "checks": [
+        "anti_ad",
+        "category_ads_all"
+      ],
+      "hosts": [
+        "p9-ad-sign.byteimg.com"
       ]
     }
   ],
