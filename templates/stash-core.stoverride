@@ -74,7 +74,7 @@ proxy-groups:
 - name: AI Top12
   type: fallback
   url: https://www.gstatic.com/generate_204
-  interval: 3
+  interval: 180
   lazy: false
   proxies:
   - 美国优先
@@ -84,7 +84,7 @@ proxy-groups:
 - name: 美国优先
   type: url-test
   url: https://www.gstatic.com/generate_204
-  interval: 3
+  interval: 180
   lazy: false
   proxies:
   - REJECT
@@ -95,7 +95,7 @@ proxy-groups:
 - name: 欧洲后备
   type: url-test
   url: https://www.gstatic.com/generate_204
-  interval: 3
+  interval: 180
   lazy: false
   proxies:
   - REJECT
@@ -106,7 +106,7 @@ proxy-groups:
 - name: 亚洲后备
   type: url-test
   url: https://www.gstatic.com/generate_204
-  interval: 3
+  interval: 180
   lazy: false
   proxies:
   - REJECT
@@ -117,7 +117,7 @@ proxy-groups:
 - name: 最优速组
   type: url-test
   url: https://www.gstatic.com/generate_204
-  interval: 3
+  interval: 180
   lazy: false
   proxies:
   - REJECT

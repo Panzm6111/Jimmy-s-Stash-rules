@@ -164,7 +164,7 @@ AD-20261020.5补充：微博增加api/mapi的weibo.cn与weibo.com精确主机，
 | 项目 | 实际值 |
 |---|---|
 | app_modules | 40 |
-| public_main_rules | 1,402 |
+| public_main_rules | 1,405 |
 | basic_ad_payload | 38 |
 | expanded_ad_payload | 38,066 |
 | app_domain_rules | 45 |
@@ -760,11 +760,11 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `76289767a11ce0496e4aac3c82e7929b5504dcff2b28053992ea1d1f245ba232` |
-| [config/clash-verge-auto.yaml](../config/clash-verge-auto.yaml) | `d2dbc1ecdb26c7ae68800e1d0e5b2785ce49444e2bc97b33fa0812ae51ec7086` |
-| [config/stash-cat.yaml](../config/stash-cat.yaml) | `1b2b78e23a60fe182cbe99b47989eb922b499b926c98d352a61445d838aa28e0` |
-| [config/clash-verge-cat.yaml](../config/clash-verge-cat.yaml) | `4eb95470fabe35d119e16aab2d99ec461be866517a5a6c103ea30af45d303f10` |
-| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `45d044a2fd074810ea2fc33d3cdacc9eb32d903ffd499b99b81b03ef7d66a664` |
+| [config/stash.yaml](../config/stash.yaml) | `000d7412bdf88cf943d29d1b97f1e3a51d36c65b9d17a471e2bc0e4fc3b9b3c5` |
+| [config/clash-verge-auto.yaml](../config/clash-verge-auto.yaml) | `8926ea4143eba509976d97f9ca50882f3fb14352cdda51253eb6664d00ecfa2a` |
+| [config/stash-cat.yaml](../config/stash-cat.yaml) | `2c914407dd1ad8d965457aea38166b3a92628f6047eba1c8b91bbde0da2d92ba` |
+| [config/clash-verge-cat.yaml](../config/clash-verge-cat.yaml) | `781b7d834d8595727e8446a4531d797c6419502a838d9cb48dc3e4ace7a71182` |
+| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `2a54d9ee2776da276c4c8cbfb428fbdbbb191b15bb92fba1f5c454c7faffa169` |
 | [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `31e3c2536e6923d3f01ffffe90f3b7a23f1dbf202e1f9940eb4aee3ddd8d7d7f` |
 | [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `d02e7aa2843c84ce9f0d56f3d94fa9cfd5415c17eb9beda4d8b175af4ecdeac3` |
 | [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `135e739ac5db8cb636c54618f99aa69c959cc535ee5461b29019c88cbd7eeeec` |

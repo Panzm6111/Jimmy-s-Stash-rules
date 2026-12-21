@@ -103,7 +103,7 @@ class ClashChecks(unittest.TestCase):
             active = groups[prefix+AI_TOP12]
             self.assertEqual(active['type'], 'fallback')
             self.assertEqual(active['proxies'], [prefix+region for region in AI_REGIONS])
-            self.assertEqual(active['interval'], 60)
+            self.assertEqual(active['interval'], 180)
             self.assertEqual(active['url'], 'https://chatgpt.com/')
             self.assertEqual(active['expected-status'], 200)
             self.assertEqual(len(set(AI)), 12)
@@ -199,11 +199,11 @@ class ClashChecks(unittest.TestCase):
         self.assertTrue(full['rule-providers']['基础广告']['url'].endswith('/meta/geo/geosite/category-ads.yaml'))
         self.assertEqual(full['proxy-providers']['机场']['proxy'],'订阅更新')
         self.assertEqual(full['proxy-providers']['机场']['header'],{'User-Agent':['clash-verge/v2.5.8']})
-        self.assertEqual(full['proxy-providers']['机场']['interval'],21600)
+        self.assertEqual(full['proxy-providers']['机场']['interval'],86400)
         health=full['proxy-providers']['机场']['health-check']
         self.assertTrue(health['enable'])
         self.assertFalse(health['lazy'])
-        self.assertEqual(health['interval'],60)
+        self.assertEqual(health['interval'],180)
         self.assertEqual(health['timeout'],5000)
         self.assertEqual(health['expected-status'],204)
         self.assertEqual(full['proxy-providers']['机场']['url'],'https://example.invalid/REPLACE_ON_DEVICE')
@@ -220,7 +220,7 @@ class ClashChecks(unittest.TestCase):
             if name in LEAF_MEMBERS:
                 self.assertEqual(group['use'], ['机场'])
                 self.assertEqual(group['empty-fallback'], 'REJECT')
-                self.assertEqual(group['interval'], 60)
+                self.assertEqual(group['interval'], 180)
             else:
                 self.assertTrue(group['include-all'])
             self.assertEqual(group['tolerance'],200 if name in ('美国优先','欧洲后备','亚洲后备') else 50)

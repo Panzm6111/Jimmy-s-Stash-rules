@@ -76,7 +76,7 @@ def remote_payload_documents():
     }
 
 
-def remote_integrated(cat=False):
+def remote_integrated(cat=False, *, smart=True):
     config = script_references(integrated())
     if cat:
         config['proxy-groups'] = cat_pools.groups(config['proxy-groups'])
@@ -127,7 +127,12 @@ def remote_integrated(cat=False):
     config['rules'].insert(-1, f'RULE-SET,{MOBILE_ADS},广告拦截')
     from provider_sources import apply, protect_domestic
     from stash_ai_guard import apply as guard_ai
-    return guard_ai(apply(protect_domestic(config)))
+    config = guard_ai(apply(protect_domestic(config)))
+    config['proxy-providers']['机场']['interval'] = 86400
+    if smart:
+        from stash_smart import apply_smart
+        apply_smart(config, cat)
+    return config
 
 
 def render(cat=False):
@@ -139,20 +144,20 @@ def render(cat=False):
     return ('#SUBSCRIBED ' + url + '\n'
             f'# Stash · {label} · 由 tools/build_subscription.py 生成。\n'
             '# 固定地址：' + url + '\n'
-            '# STASH ' + VERSION + '；精选组使用原生自动测速。\n'
+            '# STASH ' + VERSION + '；多节点组使用 smart。\n'
             f'# ROUTING {STASH_ROUTING_VERSION}；AI 业务和专用加密 DNS 使用 AI组；{len(config["rule-providers"])} 个远程规则集。\n'
-            '# AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。\n'
+            '# AI-DNS-20261108.1；需Stash iOS 5.1+；节点解析独立，测速不代表ChatGPT地区可用。\n'
             '# MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。\n'
             '# 已整合40款现有专项，12份响应JS使用原生URL加载；扩展域名规则默认启用。\n'
             '# Safari打开https://example.com/jimmy-stash-check可手动开始15分钟排查；默认不记录。\n'
             '# 新增example.com精确MITM仅供自检；自检成功不代表App开屏已去除。\n'
             '# 脚本URL带公开版本参数以区分旧缓存，首次加载仍需联网。\n'
-            '# 机场每 6 小时、规则和脚本每 24 小时尝试刷新。主配置需启用自动更新。\n'
+            '# 机场、规则和脚本每 24 小时尝试刷新。主配置需启用自动更新。\n'
             '# 策略组、匹配顺序、HTTP主机或handler结构的变化仍由主配置刷新取得。\n'
             '# 不需另加App或expanded覆写；停用已额外添加的广告覆写，保留私人订阅/白名单。\n'
             '# 当前需求统一为整合入口，不再要求逐App开关；原模块保留作维护来源与旧安装兼容。\n'
             '# 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md\n'
-            '# 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认最优速组，旧设备可能保留手选。\n'
+            f'# 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认{"AI组" if cat else "最优速组"}，旧设备可能保留手选。\n'
             '# 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。\n'
             + config_stamp(config) + dump(config))
 
@@ -177,7 +182,7 @@ def verify(text, cat=False):
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400
-    assert len(config['proxy-groups']) == (37 if cat else 26)
+    assert len(config['proxy-groups']) == (32 if cat else 23)
     assert config['proxy-providers']['机场']['url'] == 'https://example.invalid/REPLACE_ON_DEVICE'
     # Compare the complete module model with the optimized published layout.
     # Both reference the current AI sources, including the China AI category.

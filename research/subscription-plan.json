@@ -24,7 +24,10 @@
         "www.icbc.com.cn",
         "api.bilibili.com",
         "api.weibo.cn",
-        "api.m.jd.com"
+        "api.m.jd.com",
+        "www.jd.com",
+        "www.taobao.com",
+        "www.bilibili.com"
       ],
       "腾讯服务直连": ["api.weixin.qq.com", "open.weixin.qq.com", "mp.weixin.qq.com"],
       "小红书直连": ["edith.xiaohongshu.com", "sns-img-qc.xhscdn.com"],

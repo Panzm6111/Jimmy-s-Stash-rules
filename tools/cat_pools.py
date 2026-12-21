@@ -1,6 +1,6 @@
 """Cat Rules: reviewed display names only. Never load private provider data here."""
 from copy import deepcopy
-from curated_pools import AI_REGIONS, AI_TOP12, name_filter
+from curated_pools import AI_REGIONS, AI_TOP12, MANUAL_CHECK_INTERVAL, name_filter
 
 TOP = 'AI Top7'
 # Use one fallback slot per European line. Airport list order can change.
@@ -82,9 +82,10 @@ def groups(source):
     result = [general, manual, base['自动节点'],
               dict(base['AI组'], proxies=list(AI_CHOICES)),
               dict(base[AI_TOP12], name=TOP, proxies=list(TIERS)),
-              dict(base['日本'], name=MANUAL_FIRST, hidden=True, filter=name_filter([MANUAL_EXIT]))]
+              dict(base['日本'], name=MANUAL_FIRST, hidden=True, interval=MANUAL_CHECK_INTERVAL, filter=name_filter([MANUAL_EXIT]))]
     for name, members in AI_MANUAL.items():
-        result.append(dict(base['美国优先'], name=name, hidden=True, filter=name_filter(members)))
+        result.append(dict(base['美国优先'], name=name, hidden=True, interval=MANUAL_CHECK_INTERVAL,
+                           filter=name_filter(members)))
     for name, members in {**TIERS, '最优速组': FAST, **SHORTCUTS, **REGIONS}.items():
         prototype = '美国优先' if name in TIERS else '最优速组' if name == '最优速组' else '日本'
         result.append(dict(base[prototype], name=name, filter=name_filter(members)))

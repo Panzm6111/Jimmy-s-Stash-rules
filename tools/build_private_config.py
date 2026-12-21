@@ -73,7 +73,18 @@ def check_nodes(nodes, group_names, allow_name_conflicts=False):
                 '节点带有链式代理依赖，需单独审查；未删除该依赖。')
 
 
+def offline_template(template):
+    # The legacy offline export expands provider filters into static region
+    # lists, including the old empty-region REJECT policy. Keep that format
+    # independent of the Stash 5.1 hosted profile and the one-URL service.
+    if any(g['type'] == 'smart' for g in template['proxy-groups']):
+        from build_subscription import remote_integrated
+        template = dict(template, **{'proxy-groups': remote_integrated(smart=False)['proxy-groups']})
+    return template
+
+
 def verify(config, template, expected_nodes):
+    template = offline_template(template)
     require(config.get('proxies') == expected_nodes, '节点参数发生改变。')
     require(not config.get('proxy-providers') and not config.get('rule-providers'), '仍有未展开的代理或规则集。')
     groups = config['proxy-groups']
@@ -175,7 +186,7 @@ def verify(config, template, expected_nodes):
 
 
 def compose(source, template=None):
-    template = flatten(template if template is not None else load('config/stash.yaml'))
+    template = flatten(offline_template(template if template is not None else load('config/stash.yaml')))
     require(isinstance(source, dict), '来源不是 YAML 配置映射。')
     require(not source.get('proxy-providers'), '来源含远程代理集；请提供已包含实际节点的导出。')
     group_names = {g['name'] for g in template['proxy-groups']}

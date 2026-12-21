@@ -33,7 +33,7 @@ def main():
     tiers = cat_pools.TIERS if args.cat else curated_pools.AI_REGIONS
     fast = cat_pools.FAST if args.cat else curated_pools.NODE_FAST
     manual = cat_pools.AI_MANUAL if args.cat else {}
-    leaves = {**tiers, **manual, '最优速组': fast}
+    leaves = {**tiers, **{'首选 · ' + key: value for key, value in manual.items()}, '最优速组': fast}
     if args.cat:
         leaves[cat_pools.MANUAL_FIRST] = (cat_pools.MANUAL_EXIT,)
     top=(cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
@@ -169,7 +169,7 @@ def main():
     previous.update(proxies=[old_top,'自动节点'])
     old_leaf=next(g.copy() for g in old['proxy-groups'] if g['name']==regions[0])
     old_leaf.update(name=old_top,filter='^(美国 B|美国 C|美国 E|美国 G|美国 H|台湾 B|台湾 D|新加坡 C|德国|西班牙)$')
-    old['proxy-groups']=[g for g in old['proxy-groups'] if g['name'] not in [top,*regions]]
+    old['proxy-groups']=[g for g in old['proxy-groups'] if g['name'] not in [top,*regions,*manual]]
     old['proxy-groups'].append(old_leaf)
     idx=next(i for i,g in enumerate(old['proxy-groups']) if g['name']=='TikTok')
     old['proxy-groups'][idx]={'name':'TikTok','type':'select','proxies':['香港','总代理']}

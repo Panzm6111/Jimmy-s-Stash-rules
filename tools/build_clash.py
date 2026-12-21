@@ -7,7 +7,7 @@ import cat_pools
 from airports import NCLOUD_STASH, NCLOUD_CLASH, CAT_STASH, CAT_CLASH
 from config_helpers import config_stamp
 from service_health import ENDPOINTS, CLASH_ROUTING_VERSION
-from curated_pools import LEAF_MEMBERS, CLASH_CHECK_INTERVAL, tolerance_ms
+from curated_pools import LEAF_MEMBERS, CLASH_CHECK_INTERVAL, MANUAL_CHECK_INTERVAL, tolerance_ms
 from stash_ai_guard import AI_RESOLVERS, paired_ai_dns_policy
 ROOT=Path(__file__).resolve().parents[1]
 AIRPORT_INFO_EXCLUDE=r'(?i)(请勿连接|跳转域名)'
@@ -48,12 +48,22 @@ def remote_profile(source, cat=False):
     result['proxy-providers']['机场']['proxy']=DOWNLOAD_GROUP
     # The provider schedules generic checks as well as distinct URL tasks registered by its groups.
     result['proxy-providers']['机场']['health-check'].update(
-        enable=True, url='https://www.gstatic.com/generate_204', interval=60, lazy=False, timeout=5000, **{'expected-status':204})
+        enable=True, url='https://www.gstatic.com/generate_204', interval=CLASH_CHECK_INTERVAL, lazy=False, timeout=5000, **{'expected-status':204})
     result['proxy-groups'][-1]['expected-status']=204
     # Airports may vary subscription format by User-Agent.
     # Request the same Clash YAML representation as the supported desktop client.
     result['proxy-providers']['机场']['header']={'User-Agent':['clash-verge/v2.5.8']}
     result['proxy-providers']['机场']['exclude-filter']=AIRPORT_INFO_EXCLUDE
+    if cat:
+        # A provider can temporarily lose the preferred exit. Never use
+        # DIRECT or the whole airport in its place.
+        for g in list(result['proxy-groups']):
+            if g['name'] in cat_pools.AI_MANUAL:
+                preferred = '首选 · ' + g['name']
+                result['proxy-groups'].append(dict(g, name=preferred))
+                for key in ('use', 'filter', 'tolerance'):
+                    g.pop(key)
+                g.update(type='fallback', proxies=[preferred, cat_pools.TOP])
     return result
 
 def global_merge(source, cat=False, prefix='Jimmy · '):
@@ -64,9 +74,9 @@ def global_merge(source, cat=False, prefix='Jimmy · '):
     for group in overlay['proxy-groups']:
         original=group['name']
         if original == '最优速组' or original in endpoints:
-            # Keep the desktop cadence the user already likes. Dial failures
-            # trigger health checks independently of this scheduled interval.
-            group['interval']=CLASH_CHECK_INTERVAL
+            # Share the pool schedule. Dial failures can trigger checks independently.
+            group['interval']=MANUAL_CHECK_INTERVAL if original in cat_pools.AI_MANUAL else CLASH_CHECK_INTERVAL
+            group['max-failed-times']=1
         if 'use' in group:
             del group['use']
             group.update({'include-all':True,'empty-fallback':'REJECT'})
@@ -81,8 +91,7 @@ def global_merge(source, cat=False, prefix='Jimmy · '):
             for key in ('include-all','empty-fallback','filter'):
                 group.pop(key,None)
         if original in endpoints:
-            group.update(url=endpoints[original], timeout=6000,
-                         **{'expected-status':200}, **{'max-failed-times':1})
+            group.update(url=endpoints[original], timeout=6000, **{'expected-status':200})
         group['name']=names[original]
         if 'proxies' in group:group['proxies']=[names.get(name,name) for name in group['proxies']]
     for index,rule in enumerate(overlay['rules']):

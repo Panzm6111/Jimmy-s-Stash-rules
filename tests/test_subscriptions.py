@@ -22,8 +22,8 @@ class Subscriptions(unittest.TestCase):
         self.assertTrue(any(key.startswith('rule-set:') and '国内AI' in key.split(':', 1)[1].split(',')
                             for key in dns['nameserver-policy']))
         # Deliberately inject CN GeoIP and competing rejecting rule providers.
-        # Resolver transport must still use the exact AI selector, fail closed
-        # through its existing REJECT sentinel, and not inherit MATCH/ads.
+        # Resolver transport must still use the exact AI selector, without
+        # inheriting MATCH/ads or a builtin bypass.
         poisoned={name:['IP-CIDR,0.0.0.0/0'] for name in config['rule-providers']}
         with patch.object(v,'provider_rules',return_value=poisoned):
             for address in ['1.1.1.1','8.8.8.8']:
@@ -32,7 +32,8 @@ class Subscriptions(unittest.TestCase):
             self.assertEqual(v.route(config,host,country='ZZ'),'DIRECT')
         groups={g['name']:g for g in config['proxy-groups']}
         for name in ['美国','日本','台湾']:
-            self.assertEqual(groups[name]['proxies'],['REJECT'])
+            self.assertEqual(groups[name]['proxies'],[])
+            self.assertEqual(groups[name]['type'],'smart')
         self.assertEqual(groups['AI组']['type'],'select')
         self.assertFalse(config['ipv6'])
 
@@ -58,38 +59,50 @@ class Subscriptions(unittest.TestCase):
             self.assertTrue(all(prefix+'AI · '+r not in groups for r in ('美国','新加坡','日本')))
             self.assertNotIn(prefix+'AI top8',groups)
             default = groups[prefix+'AI Top12']
-            self.assertEqual(default['type'], 'fallback')
-            self.assertEqual(default['proxies'], [prefix+k for k in regions])
-            self.assertFalse(set(default) & {'use', 'include-all', 'filter', 'tolerance'})
             emergency = groups[prefix+'自动节点']
-            self.assertEqual(emergency['type'], 'url-test')
-            if 'clash' in filename:
-                self.assertEqual(emergency['expected-status'], 204)
-                self.assertTrue(emergency['include-all'])
-            else:
+            if filename == 'stash.yaml':
+                self.assertEqual(default['type'], 'smart')
+                self.assertEqual(default['filter'], name_filter(members, False))
+                self.assertEqual(default['policy-priority'].split(';')[0],
+                                 name_filter(regions['美国优先'], False) + ':0.7')
+                self.assertEqual(emergency['type'], 'smart')
                 self.assertEqual(emergency['use'], ['机场'])
-            for group in [default, *(groups[prefix+k] for k in regions)]:
-                self.assertEqual(group['url'], 'https://chatgpt.com/')
-                self.assertEqual(group['interval'], 60 if 'clash' in filename else 3)
-                self.assertFalse(group.get('lazy', True))
-                self.assertTrue(group['hidden'])
-                if 'clash' in filename:
-                    self.assertEqual(group['expected-status'], 200)
-            for region,allowed in regions.items():
-                pool=groups[prefix+region]
-                self.assertEqual(pool['type'], 'url-test')
-                self.assertEqual(pool['filter'], name_filter(allowed))
-                self.assertEqual(pool['use'], ['机场'])
-                self.assertFalse(pool.get('include-all', False))
-                for name in [*members, '美国 G', '美国 D', '新加坡 C', 'HKG B', '香港 4 直连 CTCM',
-                             '日本 B', '新加坡 A', '美国 B 备用', '德国 B', '台湾 D 1', '西班牙加速']:
-                    self.assertEqual(bool(re.search(pool['filter'],name)), name in allowed, name)
+                self.assertFalse(regions.keys() & groups.keys())
+                for name in [*members, '美国 G', '新加坡 C', 'HKG B', '美国 B 备用']:
+                    self.assertEqual(bool(re.search(default['filter'], name)), name in members)
                     self.assertRegex(name, emergency['filter'])
+            else:
+                self.assertEqual(default['type'], 'fallback')
+                self.assertEqual(default['proxies'], [prefix+k for k in regions])
+                self.assertFalse(set(default) & {'use', 'include-all', 'filter', 'tolerance'})
+                self.assertEqual(emergency['type'], 'url-test')
                 if 'clash' in filename:
-                    self.assertEqual(pool['empty-fallback'], 'REJECT')
-                    self.assertFalse(pool.get('proxies'))
+                    self.assertEqual(emergency['expected-status'], 204)
+                    self.assertTrue(emergency['include-all'])
                 else:
-                    self.assertEqual(pool['proxies'], ['REJECT'])
+                    self.assertEqual(emergency['use'], ['机场'])
+                for group in [default, *(groups[prefix+k] for k in regions)]:
+                    self.assertEqual(group['url'], 'https://chatgpt.com/')
+                    self.assertEqual(group['interval'], 180)
+                    self.assertFalse(group.get('lazy', True))
+                    self.assertTrue(group['hidden'])
+                    if 'clash' in filename:
+                        self.assertEqual(group['expected-status'], 200)
+                for region,allowed in regions.items():
+                    pool=groups[prefix+region]
+                    self.assertEqual(pool['type'], 'url-test')
+                    self.assertEqual(pool['filter'], name_filter(allowed))
+                    self.assertEqual(pool['use'], ['机场'])
+                    self.assertFalse(pool.get('include-all', False))
+                    for name in [*members, '美国 G', '美国 D', '新加坡 C', 'HKG B', '香港 4 直连 CTCM',
+                                 '日本 B', '新加坡 A', '美国 B 备用', '德国 B', '台湾 D 1', '西班牙加速']:
+                        self.assertEqual(bool(re.search(pool['filter'],name)), name in allowed, name)
+                        self.assertRegex(name, emergency['filter'])
+                    if 'clash' in filename:
+                        self.assertEqual(pool['empty-fallback'], 'REJECT')
+                        self.assertFalse(pool.get('proxies'))
+                    else:
+                        self.assertEqual(pool['proxies'], ['REJECT'])
             for name in ('剩余流量：12 GB', '跳转域名(请勿连接)', '套餐到期：测试'):
                 self.assertNotRegex(name, emergency['filter'])
             resolvers = [url + '#' + target for url in AI_RESOLVERS] if 'clash' in filename else list(AI_RESOLVERS)
@@ -157,11 +170,15 @@ class Subscriptions(unittest.TestCase):
         for path, prefix in [('config/stash.yaml',''), ('config/clash-verge-auto.yaml','')]:
             with self.subTest(path=path):
                 groups = v.load(path)['proxy-groups']
+                if path == 'config/stash.yaml':
+                    self.assertEqual({g['name'] for g in groups if g['type']=='smart'},
+                                     (set(expected) - set(AI_REGIONS)) | {'AI Top12'})
+                    continue
                 self.assertEqual({g['name']:g['tolerance'] for g in groups if g['type']=='url-test'},
                                  {prefix + name: ms for name,ms in expected.items()})
                 for group in groups:
                     if group['name'].removeprefix(prefix) in LEAF_MEMBERS:
-                        self.assertEqual(group['interval'], 60 if 'clash' in path else 3)
+                        self.assertEqual(group['interval'], 180)
 
 
     def test_only_general_and_manual_selectors_show_airport_nodes(self):
@@ -193,7 +210,7 @@ class Subscriptions(unittest.TestCase):
             self.assertEqual(groups[prefix+'TikTok'],dict(name=prefix+'TikTok',type='select',
                 proxies=[prefix+n for n in ('AI组','自动节点','日本','台湾','香港','新加坡','欧洲')]))
             europe=groups[prefix+'欧洲']
-            self.assertEqual(europe['type'],'url-test')
+            self.assertEqual(europe['type'],'url-test' if 'clash' in filename else 'smart')
             for item in ('英国 A','英国 B','德国','西班牙','荷兰','意大利','俄罗斯 B','土耳其'):
                 self.assertRegex(item,europe['filter'])
             for item in ('剩余流量：100 GB','美国 A','香港','台湾 B','加拿大','新加坡 C','印度','日本 A'):
@@ -227,7 +244,7 @@ class Subscriptions(unittest.TestCase):
             if group['type'] in ('url-test','fallback'):
                 self.assertEqual(group['url'],'https://chatgpt.com/')
                 if group['name'] in ('AI Top12','美国优先','亚洲后备','欧洲后备','最优速组'):
-                    self.assertEqual(group['interval'],3)
+                    self.assertEqual(group['interval'],180)
         self.assertNotIn('secret',config)
         self.assertNotIn('external-controller',config)
         self.assertNotIn('cron',config)

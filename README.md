@@ -1,6 +1,6 @@
 # Jimmy 的 Stash 与 Clash 规则
 
-**ROUTE-20261221.1** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
+**ROUTE-20261221.2** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
 
 ## 选择导入方式
 
@@ -23,10 +23,14 @@
 
 | 版本 | 最优速组 · 日常 | AI组 · 默认 |
 | --- | --- | --- |
-| NCloud Rules | 8 条 | AI Top12，依次为美国、欧洲、亚洲 |
+| NCloud Rules | 8 条 | AI Top12，美国优先，另含欧洲、亚洲 |
 | Cat Rules | 7 条，换入马来西亚 02、韩国家宽 03 | AI Top7 美国优先。另可选自动节点、日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 |
 
-Cat 的总代理和未匹配流量默认 AI组，手动节点首选美国-IEPL 01。NCloud 保持原选择。详见[两家初始选择](docs/ROUTING.md#selector-defaults)。最优速组的切换容差为 50 ms，AI Top 组内为 200 ms。只在当前层失效后才进入下一层，恢复后优先回到前一层。AI组可手动选择全机场的「自动节点」，含香港，使用后需手动切回 Top。三条固定手选独立于 Top7，不相互切换。[节点与规则顺序](docs/ROUTING.md)
+Cat 的总代理和未匹配流量默认 AI组，手动节点首选美国-IEPL 01。NCloud 保持原选择。[两家初始选择](docs/ROUTING.md#selector-defaults)
+
+Stash 5.1 起，多节点自动组使用 [smart](https://stash.wiki/proxy-protocols/smart-group)，按实际连接表现为新连接选路，空闲时不主动测速。美国优先属于偏好，出口可能变化。Cat 的日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 各自优先，备选范围限 Top7。
+
+Clash 的 Top 和最优速组每 3 分钟检查。AI 同层容差 200 ms，最优速组 50 ms。Cat 三项首选每 20 分钟检查，失效退回 Top7，确认恢复后优先原节点。连接失败可触发额外检查。全机场的「自动节点」需要在 AI组内单独选择，含香港。[节点与规则顺序](docs/ROUTING.md)
 
 TikTok 在 Cat 默认日本，在 NCloud 默认 AI组。两个版本都能从手动节点选择任一有效线路。Cat 的总代理还列出六个常用地区、六个大区，不展开单节点。
 
@@ -39,7 +43,7 @@ ChatGPT、Gemini、Claude、国产 AI、Apple 智能以及已确认的登录和�
 
 ## 自动更新
 
-私人订阅建议主配置每 24 小时更新。Stash 在设置中选择周期，Clash Verge 检查自动更新和 1440 分钟间隔。GitHub 公共配置的机场默认每 6 小时刷新。远程规则和脚本每 24 小时尝试更新。GitHub 每天北京时间 12:17 计划检查需要转换的公开规则。详见[各层更新方式](docs/UPDATES.md)。
+私人订阅建议主配置每 24 小时更新。Stash 在设置中选择周期，Clash Verge 检查自动更新和 1440 分钟间隔。GitHub 公共配置的机场默认每 24 小时刷新。远程规则和脚本每 24 小时尝试更新。GitHub 每天北京时间 12:17 计划检查需要转换的公开规则。详见[各层更新方式](docs/UPDATES.md)。
 
 ## 需求、沟通和维护源
 

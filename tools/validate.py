@@ -149,8 +149,11 @@ def validate_structure(config):
     provider_names = set(config['proxy-providers'])
     graph = {}
     for group in groups:
-        assert group['type'] in {'select', 'fallback', 'url-test'}, 'unverified group type'
-        assert group.get('proxies') or (group['name']=='手动节点' and group.get('use')==['机场']
+        assert group['type'] in {'select', 'fallback', 'url-test', 'smart'}, 'unverified group type'
+        if group['type'] == 'smart':
+            assert group['use'] == ['机场'] and group['filter'] and group['proxies'] == []
+            assert not {'interval', 'lazy', 'url', 'tolerance'} & group.keys()
+        assert group.get('proxies') or ((group['name']=='手动节点' or group['type']=='smart') and group.get('use')==['机场']
                                        and group.get('proxies')==[]), 'empty static candidate list'
         assert set(group.get('use', [])) <= provider_names, 'missing proxy provider'
         assert set(group['proxies']) <= defined, 'missing policy target'
@@ -503,7 +506,7 @@ class ProjectChecks(unittest.TestCase):
         for name in pools:
             group = self.groups[name]
             self.assertEqual(group['url'], 'https://www.gstatic.com/generate_204')
-            self.assertEqual(group['interval'], 3 if name in curated else 1800)
+            self.assertEqual(group['interval'], 180 if name in curated else 1800)
             self.assertEqual(group['proxies'], ['REJECT'])
             self.assertRegex('REJECT', group['filter'])
             self.assertEqual(group['use'], ['机场'])
@@ -522,7 +525,7 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(default['proxies'], list(AI_REGIONS))
         self.assertTrue(default['hidden'])
         self.assertFalse(set(default) & {'use', 'include-all', 'filter', 'tolerance'})
-        self.assertEqual(default['interval'],3)
+        self.assertEqual(default['interval'],180)
         self.assertNotIn('AI top8', self.groups)
 
     def test_independent_software_choices(self):
@@ -663,7 +666,7 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual(route(config,'api.github.com'),'AI组')
 
     def test_curated_pools_and_choices(self):
-        from curated_pools import LEAF_MEMBERS, name_filter
+        from curated_pools import LEAF_MEMBERS, MEMBERS, name_filter
         defaults = {'AI组':'AI Top12', '总代理':'最优速组', 'TikTok':'AI组',
                     'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组',
                     'Apple':'DIRECT', 'Microsoft':'DIRECT', 'Adobe':'DIRECT',
@@ -673,12 +676,13 @@ class ProjectChecks(unittest.TestCase):
             groups = {g['name']: g for g in config['proxy-groups']}
             self.assertTrue({'AI最速组','GeminiClaude','海外AI','Gemini','Claude','日本+美国'}.isdisjoint(groups))
             self.assertFalse(any(name.startswith('AI稳备 · ') for name in groups))
-            for name, members in LEAF_MEMBERS.items():
-                pool = groups[name]
-                self.assertEqual(pool['type'], 'url-test')
-                self.assertEqual(pool['filter'], name_filter(members))
+            mobile = config is not self.config
+            for key, members in (MEMBERS if mobile else LEAF_MEMBERS).items():
+                pool = groups['AI Top12' if key == 'AI组' else key]
+                self.assertEqual(pool['type'], 'smart' if mobile else 'url-test')
+                self.assertEqual(pool['filter'], name_filter(members, reject=not mobile))
                 self.assertEqual(pool['use'], ['机场'])
-                self.assertEqual(pool['proxies'], ['REJECT'])
+                self.assertEqual(pool['proxies'], [] if mobile else ['REJECT'])
             self.assertEqual({g['name']:g['proxies'][0] for g in groups.values()
                               if g['type']=='select' and g['name']!='手动节点'}, defaults)
             for group in groups.values():

@@ -18,7 +18,8 @@ from validate import ROOT, load
 class PrivateConfigChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.template = load('config/stash.yaml')
+        from build_private_config import offline_template
+        cls.template = offline_template(load('config/stash.yaml'))
         cls.source = load('examples/provider-simulated.yaml')
         extra = copy.deepcopy(cls.source['proxies'][0])
         extra['name'] = '未收录的远方线路'
@@ -90,7 +91,7 @@ class PrivateConfigChecks(unittest.TestCase):
                 group = groups[name]
                 self.assertEqual(group['type'], 'url-test')
                 self.assertGreater(len(group['proxies']), 1)
-                self.assertEqual({key: group[key] for key in PROBE_SETTINGS}, dict(PROBE_SETTINGS, interval=3 if name in CURATED else 1800))
+                self.assertEqual({key: group[key] for key in PROBE_SETTINGS}, dict(PROBE_SETTINGS, interval=180 if name in CURATED else 1800))
         self.assertEqual(groups['手动节点']['type'], 'select')
         self.assertEqual(groups['手动节点']['proxies'], groups['自动节点']['proxies'][:-1])
         for name, policy in {'Netflix':'美国', 'YouTube':'最优速组', 'Telegram':'最优速组', '未匹配流量':'DIRECT'}.items():
@@ -218,7 +219,7 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(groups['AI Top12']['proxies'], ['美国优先', '欧洲后备', '亚洲后备'])
         self.assertEqual(groups['AI Top12']['type'], 'fallback')
         self.assertTrue(groups['AI Top12']['hidden'])
-        self.assertEqual(groups['AI Top12']['interval'], 3)
+        self.assertEqual(groups['AI Top12']['interval'], 180)
         for region, members in AI_REGIONS.items():
             self.assertEqual(groups[region]['proxies'], [*members, 'REJECT'])
             self.assertEqual(groups[region]['type'], 'url-test')

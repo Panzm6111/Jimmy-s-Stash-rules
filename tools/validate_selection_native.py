@@ -42,23 +42,27 @@ def main():
     TOP = (cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
     REGIONS = [name for name in AI_REGIONS]
     manual = cat_pools.AI_MANUAL if args.cat else {}
+    primary = ['首选 · ' + key for key in manual]
     pinned = sum(manual.values(), ())
     CHOICES = [TOP, AUTOMATIC, *manual]
     (ROOT / '.local').mkdir(exist_ok=True)
     runtime = Path(tempfile.mkdtemp(prefix='selection-', dir=ROOT / '.local'))
     cfg = yaml.safe_load((ROOT / (CAT_CLASH if args.cat else NCLOUD_CLASH)).read_bytes())
     declarations = {g['name']: g for g in cfg['proxy-groups']}
-    ordered = [copy.deepcopy(declarations[k]) for k in [TARGET, *CHOICES, *REGIONS]]
+    ordered = [copy.deepcopy(declarations[k]) for k in [TARGET, *CHOICES, *REGIONS, *primary]]
     selector, top, automatic, *pools = ordered
     assert selector['proxies'] == CHOICES and selector['type'] == 'select'
     assert top['type'] == 'fallback' and top['proxies'] == REGIONS
     assert len(set(AI)) == len(AI) == (7 if args.cat else 12)
     for group in [top, *pools]:
         assert group['url'] == 'https://chatgpt.com/' and group['expected-status'] == 200
-        assert group['interval'] == CLASH_CHECK_INTERVAL and group['lazy'] is False and group['hidden']
+        assert group['interval'] == (1200 if group['name'] in (*manual, *primary) else CLASH_CHECK_INTERVAL) and group['lazy'] is False and group['hidden']
         group.update(url=PROBE, interval=2)
     for group in pools:
-        assert group['use'] == ['机场'] and group['tolerance'] == (50 if group['name'] in manual else 200)
+        if group['name'] in manual:
+            assert group['proxies'] == ['首选 · ' + group['name'], TOP] and group['type'] == 'fallback'
+            continue
+        assert group['use'] == ['机场'] and group['tolerance'] == (50 if group['name'] in primary else 200)
         assert group['type'] == 'url-test' and group['empty-fallback'] == 'REJECT'
     health = copy.deepcopy(cfg['proxy-providers']['机场']['health-check'])
     assert health['expected-status'] == automatic['expected-status'] == 204
@@ -162,6 +166,8 @@ def main():
         groups = api('/proxies')['proxies']
         pool = groups[TARGET]['now']
         assert pool in CHOICES
+        if pool in manual:
+            pool = groups[pool]['now']
         if pool == TOP:
             pool = groups[TOP]['now']
             assert pool in REGIONS
@@ -191,7 +197,7 @@ def main():
         while not condition():
             if proc.poll() is not None or time.monotonic() >= end:
                 groups = api('/proxies')['proxies']
-                print({k: (groups[k]['now'], groups[k]['alive']) for k in (TARGET, *CHOICES, *REGIONS)})
+                print({k: (groups[k]['now'], groups[k]['alive']) for k in (TARGET, *CHOICES, *REGIONS, *primary)})
                 raise AssertionError('selection did not converge after ' + str(checks[-1:]))
             time.sleep(.25)
 

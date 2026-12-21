@@ -30,6 +30,44 @@ class SplitRules(unittest.TestCase):
     def setUpClass(cls):
         cls.profiles = {path: load(path) for path, _ in PROFILES}
 
+    def test_pool_periods_and_domestic_fallbacks(self):
+        for path, cfg in self.profiles.items():
+            groups = {g['name']: g for g in cfg['proxy-groups']}
+            is_cat = path in (CAT_STASH, CAT_CLASH)
+            top = cat.TOP if is_cat else curated_pools.AI_TOP12
+            if path in (CAT_CLASH, NCLOUD_CLASH):
+                for name in (top, *groups[top]['proxies'], '最优速组'):
+                    self.assertEqual(groups[name]['interval'], 180, (path, name))
+                    self.assertEqual(groups[name]['max-failed-times'], 1)
+                self.assertEqual(groups['最优速组']['tolerance'], 50)
+                if is_cat:
+                    for name in cat.AI_MANUAL:
+                        for key in (name, '首选 · ' + name):
+                            self.assertEqual(groups[key]['interval'], 1200)
+                            self.assertEqual(groups[key]['max-failed-times'], 1)
+            else:
+                self.assertFalse(cfg['proxy-providers']['机场']['health-check']['enable'])
+                for group in groups.values():
+                    if group['type'] == 'select':
+                        continue
+                    if is_cat and group['name'] == cat.MANUAL_FIRST:
+                        self.assertEqual(group['interval'], 1200)
+                        continue
+                    self.assertEqual(group['type'], 'smart')
+                    self.assertEqual(group['proxies'], [])
+                    self.assertFalse({'tolerance', 'lazy', 'interval', 'url'} & group.keys())
+            self.assertFalse(any(0 < g.get('interval', 0) < 180 for g in groups.values()))
+            self.assertEqual(cfg['proxy-providers']['机场']['interval'], 86400)
+            for label in ('国内服务', '通用代理'):
+                provider = cfg['rule-providers'][label]
+                self.assertEqual((provider['behavior'], provider['format']), ('domain', 'yaml'))
+                self.assertTrue(provider['url'].endswith('.yaml'))
+                if 'path' in provider:
+                    self.assertTrue(provider['path'].endswith('.yaml'))
+            for host in ('www.jd.com', 'www.taobao.com', 'www.bilibili.com'):
+                self.assertLess(cfg['rules'].index('DOMAIN,'+host+',DIRECT'),
+                                cfg['rules'].index('RULE-SET,国内服务,DIRECT'))
+
     def test_display_names_and_references(self):
         for path, cfg in self.profiles.items():
             groups = cfg['proxy-groups']
@@ -55,13 +93,21 @@ class SplitRules(unittest.TestCase):
             self.assertNotIn('jimmy', visible.lower())
             self.assertTrue(all(n.strip() and n == n.strip(' ·') for n in names))
 
-    def test_no_cross_region_or_direct_fallback_for_pins(self):
+    def test_only_top_as_secondary_for_pins(self):
         for path in (CAT_STASH, CAT_CLASH):
             groups = {g['name']: g for g in self.profiles[path]['proxy-groups']}
             for key, (label,) in cat.AI_MANUAL.items():
                 g = groups[key]
                 self.assertTrue(g['hidden'])
-                self.assertEqual(g['url'], 'https://chatgpt.com/')
+                if path == CAT_CLASH:
+                    self.assertEqual(g['type'], 'fallback')
+                    self.assertEqual(g['proxies'], ['首选 · ' + key, cat.TOP])
+                    g = groups['首选 · ' + key]
+                    self.assertEqual(g['url'], 'https://chatgpt.com/')
+                else:
+                    self.assertEqual(g['type'], 'smart')
+                    self.assertEqual(g['policy-priority'].split(';')[0],
+                                     curated_pools.name_filter([label], False) + ':0.25')
                 self.assertEqual(g['use'], ['机场'])
                 self.assertNotIn('DIRECT', g.get('proxies', []))
                 matcher = re.compile(g['filter'])
@@ -133,6 +179,10 @@ class SplitRules(unittest.TestCase):
             tiktok = ('日本', *(n for n in curated_pools.TIKTOK_CHOICES if n != '日本'))
             for key, choices in [('AI组', (cat.TOP, '自动节点', *cat.AI_MANUAL)), ('TikTok', tiktok),
                                  (cat.TOP, cat.TIERS)]:
+                if key == cat.TOP and path == CAT_STASH:
+                    self.assertTrue(groups[key]['policy-priority'].startswith(
+                        curated_pools.name_filter(cat.TIERS['美国优先'], False) + ':0.7;'))
+                    continue
                 self.assertEqual(groups[key]['type'], 'fallback' if key == cat.TOP else 'select')
                 self.assertEqual(groups[key]['proxies'], [prefix+n for n in choices])
                 self.assertNotIn('use', groups[key])
@@ -145,13 +195,27 @@ class SplitRules(unittest.TestCase):
             self.assertEqual([n for n in names if skip.search(n)], ['🇺🇸|美国-IEPL 01'])
             pools = {**cat.TIERS, **cat.AI_MANUAL, **cat.SHORTCUTS, **cat.REGIONS,
                      '最优速组': cat.FAST, cat.MANUAL_FIRST: (cat.MANUAL_EXIT,)}
+            if path == CAT_STASH:
+                top = sum(cat.TIERS.values(), ())
+                for key in cat.TIERS:
+                    self.assertNotIn(key, groups)
+                    pools.pop(key)
+                pools[cat.TOP] = top
+                for key in cat.AI_MANUAL:
+                    pools[key] += top
+            else:
+                for key in cat.AI_MANUAL:
+                    pools['首选 · ' + key] = pools.pop(key)
             for key, expected in pools.items():
                 g = groups[key]
-                self.assertEqual(g['type'], 'url-test')
-                self.assertEqual(g['tolerance'], 200 if key in cat.TIERS else 50)
                 self.assertEqual(g['use'], ['机场'])
                 self.assertNotIn('include-all', g)
-                self.assertEqual(g['empty-fallback'] if 'clash' in path else g['proxies'][0], 'REJECT')
+                if path == CAT_STASH and key != cat.MANUAL_FIRST:
+                    self.assertEqual(g['type'], 'smart')
+                else:
+                    self.assertEqual(g['type'], 'url-test')
+                    self.assertEqual(g['tolerance'], 200 if key in cat.TIERS else 50)
+                    self.assertEqual(g['empty-fallback'] if 'clash' in path else g['proxies'][0], 'REJECT')
                 regex = re.compile(g['filter'])
                 self.assertEqual({n for n in names if regex.search(n)}, set(expected), key)
                 self.assertFalse(set(expected) - set(approved))
