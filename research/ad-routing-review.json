@@ -1,6 +1,6 @@
 {
-  "version": "AD-20261215.1",
-  "routing_revision": "ROUTE-20261219.2",
+  "version": "AD-20261221.1",
+  "routing_revision": "ROUTE-20261221.1",
   "review": "Public candidate sets examined offline. Domain matches alone do not establish ad delivery. No upstream code, shared CDN suffixes, IP lists, tracking bundles or raw traffic imported.",
   "sources": {
     "sukka": {
@@ -157,6 +157,17 @@
       ],
       "hosts": [
         "p9-ad-sign.byteimg.com"
+      ]
+    },
+    {
+      "scope": "Only these two advertising measurement hosts. No parent wildcard or app content filtering.",
+      "checks": [
+        "rules/vendor/clash-ads-community.yaml",
+        "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt"
+      ],
+      "hosts": [
+        "muf.app-ads-services.com",
+        "odf.app-ads-services.com"
       ]
     }
   ],

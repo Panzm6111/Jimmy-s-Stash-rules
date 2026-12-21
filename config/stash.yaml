@@ -1,10 +1,10 @@
 #SUBSCRIBED https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
-# Jimmy Stash · NCloud Rules · 由 tools/build_subscription.py 生成。
+# Stash · NCloud Rules · 由 tools/build_subscription.py 生成。
 # 固定地址：https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
-# JIMMY-STASH AD-20261215.1；精选组使用原生自动测速。
-# JIMMY-ROUTING ROUTE-20261219.2；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
+# STASH AD-20261221.1；精选组使用原生自动测速。
+# ROUTING ROUTE-20261221.1；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
 # AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。
-# JIMMY-MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。
+# MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。
 # 已整合40款现有专项，12份响应JS使用原生URL加载；扩展域名规则默认启用。
 # Safari打开https://example.com/jimmy-stash-check可手动开始15分钟排查；默认不记录。
 # 新增example.com精确MITM仅供自检；自检成功不代表App开屏已去除。
@@ -16,7 +16,7 @@
 # 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md
 # 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认最优速组，旧设备可能保留手选。
 # 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。
-# JIMMY-CONFIG 1ce8451a71543975
+# CONFIG 42343ff1280ec640
 proxy-providers:
   机场:
     type: http
@@ -2569,119 +2569,119 @@ http:
   - ^https?://app\.58\.com/api/home/(?:advertising|appadv)/[^?#]*(?:\?|$) - reject
   script:
   - match: ^https?://example\.com(?::(?:80|443))?/jimmy-stash-check/?(?:\?[^#]*)?$
-    name: jimmy_ads_self_check
+    name: ads_self_check
     type: request
     require-body: false
     timeout: 5
   - match: ^https://api\.zhihu\.com/topstory/recommend/?(?:\?|$)
-    name: jimmy_zhihu_ads
+    name: zhihu_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https?://(?:edith\.xiaohongshu\.com/api/sns/v\d+/system_service/(?:splash_config|config)|(?:edith|rec|www)\.xiaohongshu\.com/api/sns/v6/homefeed)/?(?:\?|$)
-    name: jimmy_xiaohongshu_ads
+    name: xiaohongshu_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https?://m?api\.weibo\.c(?:n|om)/2/(?:searchall|page|flowpage|comments/mix_comments|search/container_(?:timeline|discover)|groups/timeline|statuses/(?:unread_(?:hot|friends)_timeline|friends[/_]timeline|container_(?:timeline(?:_topic(?:page)?)?|detail_comment|detail_mix)))/?(?:\?|$)
-    name: jimmy_weibo_ads
+    name: weibo_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://mp\.weixin\.qq\.com/mp/getappmsgad/?(?:\?|$)
-    name: jimmy_wechat_articles_ads
+    name: wechat_articles_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https:\/\/tiebac\.baidu\.com\/c\/f\/ad\/getSplashAd(\?|$)
-    name: jimmy_tieba_ads
+    name: tieba_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get(\/\d+(\.\d+)*\/?)?(\?|$)
-    name: jimmy_taobao_ads
+    name: taobao_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https?://wmapi\.meituan\.com/api/v\d+/loadInfo/?(?:\?|$)
-    name: jimmy_meituan_ads
+    name: meituan_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://capi\.lkcoffee\.com/resource/m/sys/app/adposNew/?(?:\?|$)
-    name: jimmy_luckin_ads
+    name: luckin_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://api\.m\.jd\.com/client\.action\?(?:[^#&]*&)*functionId=start(?:&|$)
-    name: jimmy_jingdong_ads
+    name: jingdong_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.show\.cn(?:/[0-9]+(?:\.[0-9]+)*)?/?(?:\?|$)
-    name: jimmy_cainiao_ads
+    name: cainiao_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https:\/\/app\.bilibili\.com\/x\/v2\/(splash\/(list|show)|feed\/index)(\?|$)
-    name: jimmy_bilibili_ads
+    name: bilibili_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://member\.alipan\.com/v1/users/onboard_list/?(?:\?|$)
-    name: jimmy_alipan_ads
+    name: alipan_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
 script-providers:
-  jimmy_alipan_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/alipan.js?v=AD-20261215.1
+  alipan_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/alipan.js?v=AD-20261221.1
     interval: 86400
-  jimmy_bilibili_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/bilibili.js?v=AD-20261215.1
+  bilibili_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/bilibili.js?v=AD-20261221.1
     interval: 86400
-  jimmy_cainiao_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/cainiao.js?v=AD-20261215.1
+  cainiao_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/cainiao.js?v=AD-20261221.1
     interval: 86400
-  jimmy_jingdong_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js?v=AD-20261215.1
+  jingdong_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js?v=AD-20261221.1
     interval: 86400
-  jimmy_luckin_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/luckin.js?v=AD-20261215.1
+  luckin_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/luckin.js?v=AD-20261221.1
     interval: 86400
-  jimmy_meituan_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/meituan.js?v=AD-20261215.1
+  meituan_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/meituan.js?v=AD-20261221.1
     interval: 86400
-  jimmy_taobao_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/taobao.js?v=AD-20261215.1
+  taobao_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/taobao.js?v=AD-20261221.1
     interval: 86400
-  jimmy_tieba_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/tieba.js?v=AD-20261215.1
+  tieba_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/tieba.js?v=AD-20261221.1
     interval: 86400
-  jimmy_wechat_articles_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/wechat-articles.js?v=AD-20261215.1
+  wechat_articles_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/wechat-articles.js?v=AD-20261221.1
     interval: 86400
-  jimmy_weibo_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/weibo.js?v=AD-20261215.1
+  weibo_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/weibo.js?v=AD-20261221.1
     interval: 86400
-  jimmy_xiaohongshu_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/xiaohongshu.js?v=AD-20261215.1
+  xiaohongshu_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/xiaohongshu.js?v=AD-20261221.1
     interval: 86400
-  jimmy_zhihu_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/zhihu.js?v=AD-20261215.1
+  zhihu_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/zhihu.js?v=AD-20261221.1
     interval: 86400
-  jimmy_ads_self_check:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/self-check.js?v=AD-20261215.1
+  ads_self_check:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/self-check.js?v=AD-20261221.1
     interval: 86400

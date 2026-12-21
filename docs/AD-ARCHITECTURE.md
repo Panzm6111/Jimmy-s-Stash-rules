@@ -1,6 +1,6 @@
 # Stash 去广告：当前实现、修复证据与排查规格
 
-当前分流 **ROUTE-20261219.2**，广告脚本版 **AD-20261215.1**。两端共享 43 条精确广告主机规则，Stash 另有 49 条原生动作、12 份响应脚本和 1 份手动自检。原有 59 个精确 MITM 主机不变，包含自检域名。技术清单见第 9 节。历史版本的设备记录仅作对照。
+当前分流 **ROUTE-20261221.1**，广告脚本版 **AD-20261221.1**。两端共享 45 条精确广告主机规则，Stash 另有 49 条原生动作、12 份响应脚本和 1 份手动自检。原有 59 个精确 MITM 主机不变，包含自检域名。技术清单见第 9 节。历史版本的设备记录仅作对照。
 
 本轮将两个独立广告主机移入共享精确表，优先于通用分流。Stash 另参考 [Blackmatrix7 的高德开屏端点](https://github.com/blackmatrix7/ios_rule_script/blob/master/rewrite/Stash/Advertising/Advertising.stoverride#L530)，限 `m5.amap.com` 的完整 `/ws/valueadded/alimama/splash_screen` 路径。允许尾斜杠和查询，不扩至目录、其他主机或子路径。Clash 保持域名层处理。离线核对无法证明手机实际发出该开屏请求。
 
@@ -27,11 +27,11 @@
 https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
 ```
 
-主配置保留私人“机场”接入，策略组见[订阅说明](SUBSCRIBE.md)。**AD-20261215.1 整合全部 40 款已有 App 专项、12 份响应 JS、1 份手动自检 JS 及扩展域名规则集。** 40 个远程规则集中，“基础广告”沿用名称，直接订阅 blackmatrix7 的 AdvertisingLite 扩展规则。本仓库保留离线审查快照，配置中已有 RULE-SET 引用，无需再导入 expanded。38 条基础包仅保留作维护和旧分层安装兼容。扩展快照的规则数会随维护更新，实际数量见第 9 节自动生成的清单。扩展包可能误拦，也不能代替开屏接口处理。设备效果仍待验收。
+主配置保留私人“机场”接入，策略组见[订阅说明](SUBSCRIBE.md)。**AD-20261221.1 整合全部 40 款已有 App 专项、12 份响应 JS、1 份手动自检 JS 及扩展域名规则集。** 40 个远程规则集中，“基础广告”沿用名称，直接订阅 blackmatrix7 的 AdvertisingLite 扩展规则。本仓库保留离线审查快照，配置中已有 RULE-SET 引用，无需再导入 expanded。38 条基础包仅保留作维护和旧分层安装兼容。扩展快照的规则数会随维护更新，实际数量见第 9 节自动生成的清单。扩展包可能误拦，也不能代替开屏接口处理。设备效果仍待验收。
 
-13份JS通过`script-providers.<name>.url`引用本仓库原路径，并带公开`?v=AD-20261215.1`版本参数以与旧资源缓存区分，`interval: 86400`。刷新主配置取得新URL、主机和handler，脚本正文仍由Stash联网加载；自检页及观察行显示实际运行版本，下载成功不能冒充执行成功。新主机/handler必须刷新主配置。恢复的非空URL声明继续保留，不回到content-only；精确版本URL也加入发布后下载和字节校验。本轮补齐微博广告字段、相关主机与HTTP匹配；逐项范围见接入明细。
+13份JS通过`script-providers.<name>.url`引用本仓库原路径，并带公开`?v=AD-20261221.1`版本参数以与旧资源缓存区分，`interval: 86400`。刷新主配置取得新URL、主机和handler，脚本正文仍由Stash联网加载；自检页及观察行显示实际运行版本，下载成功不能冒充执行成功。新主机/handler必须刷新主配置。恢复的非空URL声明继续保留，不回到content-only；精确版本URL也加入发布后下载和字节校验。本轮补齐微博广告字段、相关主机与HTTP匹配；逐项范围见接入明细。
 
-首次更新时保留已能用的本机私人覆写和证书。停用额外 App 专项、旧整合“广告增强”、expanded 及其同名副本。刷新**原主配置**并确认头部 ROUTE-20261219.2、MOBILE-AD-20261102.1 及 AD-20261215.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人 URL 不写进公共配置，不需要重填已生效的私人接入。
+首次更新时保留已能用的本机私人覆写和证书。停用额外 App 专项、旧整合“广告增强”、expanded 及其同名副本。刷新**原主配置**并确认头部 ROUTE-20261221.1、MOBILE-AD-20261102.1 及 AD-20261221.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人 URL 不写进公共配置，不需要重填已生效的私人接入。
 
 **当前需求是整合入口，不设置逐App开关，也不另装expanded。** 主配置内的专项随主配置共同启用；额外覆写的启停不能撤销内置处理。“广告拦截→DIRECT”只控制域名路由，暂停HTTPS改写需关闭HTTP/MITM并重建连接。单App模块文件不是手机上的待安装清单。
 
@@ -93,7 +93,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 - try/finally确保本地执行恰好调用一次`$done`。没有异步请求/重试。**原生5秒超时由Stash记录，JS被终止后不能自己补发timeout日志或保证回退**。
 - 当前推荐诊断：使用下节内置自检页开始15分钟观察，无需副本、覆写或修改YAML。原`diagnostic=1`参数日志仅为维护兼容保留；主入口继续为0，避免日常控制台输出。
 
-日志示例：`[JimmyAds][taobao][AD-20261215.1] changed`。状态仅为固定枚举：url-unmatched、unsupported-method、body-unavailable、body-too-large、http-error、unsupported-status、non-json、parse-error、unsupported-schema、unsafe-json、unchanged、changed、exception。没有异常详情、账号值、完整URL/查询或正文。默认参数0不输出控制台日志；参数日志开启时每次调用最多一条。页面开启的观察独立于参数日志，最多持续15分钟，失效后不再写入；测试包含私人哨兵、损坏记录和故障存储。并发写入可能覆盖计数，因此只用于命中线索，不是精确流量统计。
+日志示例：`[Ads][taobao][AD-20261221.1] changed`。状态仅为固定枚举：url-unmatched、unsupported-method、body-unavailable、body-too-large、http-error、unsupported-status、non-json、parse-error、unsupported-schema、unsafe-json、unchanged、changed、exception。没有异常详情、账号值、完整URL/查询或正文。默认参数0不输出控制台日志；参数日志开启时每次调用最多一条。页面开启的观察独立于参数日志，最多持续15分钟，失效后不再写入；测试包含私人哨兵、损坏记录和故障存储。并发写入可能覆盖计数，因此只用于命中线索，不是精确流量统计。
 
 <a id="6-临时只读诊断先确定请求有没有进入引擎"></a>
 
@@ -101,7 +101,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 在Stash运行时，用Safari打开 **https://example.com/jimmy-stash-check**。这个页面由本机请求脚本返回，没有远程后台、外部图片、统计或上传。HTTPS页面显示成功只证明这次example.com的HTTP引擎、请求脚本和MITM链工作；不代表淘宝/微博等App已解密、响应已被修改或广告已去除。页面显示实际http/https枚举，避免把Safari自动升级误当明文HTTP验证。
 
-1. 刷新原公共配置至AD-20261215.1，私人覆写与证书沿用。打开上述地址，看到“Jimmy Stash 自检”与新版标记。
+1. 刷新原公共配置至AD-20261221.1，私人覆写与证书沿用。打开上述地址，看到“Stash 自检”与新版标记。
 2. 点开始15分钟诊断，再进入结果页。正常使用淘宝、小红书等关注的App，包含冷启动、后台返回及预载后再次启动；不要求重装App。
 3. 回到无查询参数的结果页刷新，仅反馈App名称与页面中文固定状态。不要再次刷新带start=1的地址，否则会开始新会话；页面提供固定返回链接。
 4. 点停止或等15分钟到期。没有后台任务、定时联网或通知；观察只在已经匹配的响应脚本执行时记录。旧计数保留在设备专用键里、开启新会话后不会混用，不含私人请求内容。
@@ -114,7 +114,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 | 观察到的证据 | 可以判断的方向 | 不能直接下的结论 |
 |---|---|---|
-| 主配置或自检页面不是AD-20261215.1，或者观察行显示其他脚本版本 | 检查选中配置和远程脚本加载；新主配置为JS URL添加公开v版本参数以区分旧缓存 | 只刷新机场不能更新本项目；HTTP200下载也不证明执行或App效果 |
+| 主配置或自检页面不是AD-20261221.1，或者观察行显示其他脚本版本 | 检查选中配置和远程脚本加载；新主配置为JS URL添加公开v版本参数以区分旧缓存 | 只刷新机场不能更新本项目；HTTP200下载也不证明执行或App效果 |
 | TCP443连接存在，但没有解密HTTP记录 | 检查实际主机/端口、HTTP/MITM适用范围、证书固定或其他加密；既有CA信任记录保留 | 不先要求重装证书；不关闭TLS验证 |
 | 已解密，探针request-url-unmatched | 请求进入引擎，但不匹配目前专用广告端点，需核对当前App接口 | 不把同主机所有业务请求当广告 |
 | request-url-matched后，正式响应日志body-unavailable/non-json/parse-error | handler进入，但没有可处理的JSON正文/解析失败 | 不自动删未知业务数据 |
@@ -167,7 +167,7 @@ AD-20261020.5补充：微博增加api/mapi的weibo.cn与weibo.com精确主机，
 | public_main_rules | 1,402 |
 | basic_ad_payload | 38 |
 | expanded_ad_payload | 38,066 |
-| app_domain_rules | 43 |
+| app_domain_rules | 45 |
 | native_url_rewrites | 49 |
 | response_handlers | 12 |
 | request_handlers | 1 |
@@ -592,121 +592,121 @@ http:
   - ^https?://app\.58\.com/api/home/(?:advertising|appadv)/[^?#]*(?:\?|$) - reject
   script:
   - match: ^https?://example\.com(?::(?:80|443))?/jimmy-stash-check/?(?:\?[^#]*)?$
-    name: jimmy_ads_self_check
+    name: ads_self_check
     type: request
     require-body: false
     timeout: 5
   - match: ^https://api\.zhihu\.com/topstory/recommend/?(?:\?|$)
-    name: jimmy_zhihu_ads
+    name: zhihu_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https?://(?:edith\.xiaohongshu\.com/api/sns/v\d+/system_service/(?:splash_config|config)|(?:edith|rec|www)\.xiaohongshu\.com/api/sns/v6/homefeed)/?(?:\?|$)
-    name: jimmy_xiaohongshu_ads
+    name: xiaohongshu_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https?://m?api\.weibo\.c(?:n|om)/2/(?:searchall|page|flowpage|comments/mix_comments|search/container_(?:timeline|discover)|groups/timeline|statuses/(?:unread_(?:hot|friends)_timeline|friends[/_]timeline|container_(?:timeline(?:_topic(?:page)?)?|detail_comment|detail_mix)))/?(?:\?|$)
-    name: jimmy_weibo_ads
+    name: weibo_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://mp\.weixin\.qq\.com/mp/getappmsgad/?(?:\?|$)
-    name: jimmy_wechat_articles_ads
+    name: wechat_articles_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https:\/\/tiebac\.baidu\.com\/c\/f\/ad\/getSplashAd(\?|$)
-    name: jimmy_tieba_ads
+    name: tieba_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get(\/\d+(\.\d+)*\/?)?(\?|$)
-    name: jimmy_taobao_ads
+    name: taobao_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https?://wmapi\.meituan\.com/api/v\d+/loadInfo/?(?:\?|$)
-    name: jimmy_meituan_ads
+    name: meituan_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://capi\.lkcoffee\.com/resource/m/sys/app/adposNew/?(?:\?|$)
-    name: jimmy_luckin_ads
+    name: luckin_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://api\.m\.jd\.com/client\.action\?(?:[^#&]*&)*functionId=start(?:&|$)
-    name: jimmy_jingdong_ads
+    name: jingdong_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.show\.cn(?:/[0-9]+(?:\.[0-9]+)*)?/?(?:\?|$)
-    name: jimmy_cainiao_ads
+    name: cainiao_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https:\/\/app\.bilibili\.com\/x\/v2\/(splash\/(list|show)|feed\/index)(\?|$)
-    name: jimmy_bilibili_ads
+    name: bilibili_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
   - match: ^https://member\.alipan\.com/v1/users/onboard_list/?(?:\?|$)
-    name: jimmy_alipan_ads
+    name: alipan_ads
     type: response
     require-body: true
     timeout: 5
     argument: diagnostic=0
 script-providers:
-  jimmy_alipan_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/alipan.js?v=AD-20261215.1
+  alipan_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/alipan.js?v=AD-20261221.1
     interval: 86400
-  jimmy_bilibili_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/bilibili.js?v=AD-20261215.1
+  bilibili_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/bilibili.js?v=AD-20261221.1
     interval: 86400
-  jimmy_cainiao_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/cainiao.js?v=AD-20261215.1
+  cainiao_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/cainiao.js?v=AD-20261221.1
     interval: 86400
-  jimmy_jingdong_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js?v=AD-20261215.1
+  jingdong_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/jingdong.js?v=AD-20261221.1
     interval: 86400
-  jimmy_luckin_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/luckin.js?v=AD-20261215.1
+  luckin_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/luckin.js?v=AD-20261221.1
     interval: 86400
-  jimmy_meituan_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/meituan.js?v=AD-20261215.1
+  meituan_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/meituan.js?v=AD-20261221.1
     interval: 86400
-  jimmy_taobao_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/taobao.js?v=AD-20261215.1
+  taobao_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/taobao.js?v=AD-20261221.1
     interval: 86400
-  jimmy_tieba_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/tieba.js?v=AD-20261215.1
+  tieba_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/tieba.js?v=AD-20261221.1
     interval: 86400
-  jimmy_wechat_articles_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/wechat-articles.js?v=AD-20261215.1
+  wechat_articles_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/wechat-articles.js?v=AD-20261221.1
     interval: 86400
-  jimmy_weibo_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/weibo.js?v=AD-20261215.1
+  weibo_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/weibo.js?v=AD-20261221.1
     interval: 86400
-  jimmy_xiaohongshu_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/xiaohongshu.js?v=AD-20261215.1
+  xiaohongshu_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/xiaohongshu.js?v=AD-20261221.1
     interval: 86400
-  jimmy_zhihu_ads:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/zhihu.js?v=AD-20261215.1
+  zhihu_ads:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/zhihu.js?v=AD-20261221.1
     interval: 86400
-  jimmy_ads_self_check:
-    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/self-check.js?v=AD-20261215.1
+  ads_self_check:
+    url: https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/scripts/ads/self-check.js?v=AD-20261221.1
     interval: 86400
 ```
 
@@ -760,26 +760,26 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `dd96589b7cb5db1255256cd975ebc4907230c386a353bee14b1399a29db949fb` |
-| [config/clash-verge-auto.yaml](../config/clash-verge-auto.yaml) | `795fd5e61b81b21d88c4cea713d2d90c40c0a780c5369cbebe3e57802d279c20` |
-| [config/stash-cat.yaml](../config/stash-cat.yaml) | `04f617f8fbb9877de6fa08b5c5a3b577ab057769be1bc0e78759e046488f179c` |
-| [config/clash-verge-cat.yaml](../config/clash-verge-cat.yaml) | `b897620bf449ff369378107ecc5dbc670a2ecc1b779857ef6d59e351013060ab` |
-| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `bf09c444a14650ef59d89da7c18eadc9df52a9cc94cd566c8df4ebe522139faf` |
-| [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `8daae0c1efc970b87928ce533d3d52112c94fad7e1f302ba7c747ccda22cddf3` |
-| [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `a4a574b8dc007ed12500348ae4986218f9628784f619e492e6f6de41a016db4a` |
-| [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `dc16f5c28e969bbac660ee02b87ca5a2c83fb462b4c1f893ea35219ffc2fb93c` |
-| [scripts/ads/cainiao.js](../scripts/ads/cainiao.js) | `d76e0f196323ae14cf47fb52c690d049b33c32568c29927997a3403fff0681f3` |
-| [scripts/ads/jingdong.js](../scripts/ads/jingdong.js) | `c50800cf736fd588ff97e4617d77e2d7e6740ac37fa986e7a2dff9f4ae00fefe` |
-| [scripts/ads/luckin.js](../scripts/ads/luckin.js) | `a4ca6aae29d45899b3c2dcc8fc7992a859e10f84e4ff53497181930acf6a7b79` |
-| [scripts/ads/meituan.js](../scripts/ads/meituan.js) | `a96df861e1055682cb9a1c0de99d8cec90133abba935018764a77c28c18898c9` |
-| [scripts/ads/probe.js](../scripts/ads/probe.js) | `f6ff59ab692c57b228bee98226b93b4d0f7806ee2059c14d7c61e52883ae17b7` |
-| [scripts/ads/self-check.js](../scripts/ads/self-check.js) | `aadf2ace438601f183205161d34561795e03e7c4f9d9f83ccac51477a9b1fbec` |
-| [scripts/ads/taobao.js](../scripts/ads/taobao.js) | `670fe146ea2e305462f05b51fa0751036cff866658e4f025905c5ed5ae78bdd4` |
-| [scripts/ads/tieba.js](../scripts/ads/tieba.js) | `ed4986a45cbaf0c2bbeb1393d6adc85930530feca2553deb9388b02567b7c826` |
-| [scripts/ads/wechat-articles.js](../scripts/ads/wechat-articles.js) | `7ba2f044beaf69eba799e681699f257261506757659e2a1d0b911573d0b7785d` |
-| [scripts/ads/weibo.js](../scripts/ads/weibo.js) | `b168ec161a63816a112335abf91c3d744e1aaf077951ac52225014ae60295c3f` |
-| [scripts/ads/xiaohongshu.js](../scripts/ads/xiaohongshu.js) | `5cde8d13f4eef43d43562f7006cdcd734e7ee3c9a3b257d8bcf3f7242a3b7b99` |
-| [scripts/ads/zhihu.js](../scripts/ads/zhihu.js) | `8cb9db2297560a1ce969852807104881857aebb97202e8ccc6473350bfdf93ee` |
+| [config/stash.yaml](../config/stash.yaml) | `76289767a11ce0496e4aac3c82e7929b5504dcff2b28053992ea1d1f245ba232` |
+| [config/clash-verge-auto.yaml](../config/clash-verge-auto.yaml) | `d2dbc1ecdb26c7ae68800e1d0e5b2785ce49444e2bc97b33fa0812ae51ec7086` |
+| [config/stash-cat.yaml](../config/stash-cat.yaml) | `1b2b78e23a60fe182cbe99b47989eb922b499b926c98d352a61445d838aa28e0` |
+| [config/clash-verge-cat.yaml](../config/clash-verge-cat.yaml) | `4eb95470fabe35d119e16aab2d99ec461be866517a5a6c103ea30af45d303f10` |
+| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `45d044a2fd074810ea2fc33d3cdacc9eb32d903ffd499b99b81b03ef7d66a664` |
+| [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `31e3c2536e6923d3f01ffffe90f3b7a23f1dbf202e1f9940eb4aee3ddd8d7d7f` |
+| [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `d02e7aa2843c84ce9f0d56f3d94fa9cfd5415c17eb9beda4d8b175af4ecdeac3` |
+| [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `135e739ac5db8cb636c54618f99aa69c959cc535ee5461b29019c88cbd7eeeec` |
+| [scripts/ads/cainiao.js](../scripts/ads/cainiao.js) | `99ac3705a638dfc21905dd5522feffaab2857b43269540240a56c3f363caa508` |
+| [scripts/ads/jingdong.js](../scripts/ads/jingdong.js) | `4eb35969e28232af19f1421ae8167a2dc3345313b8582f35495716dccb40227a` |
+| [scripts/ads/luckin.js](../scripts/ads/luckin.js) | `9af6ac82c8a3ca3ec8265125fc9cc1ab358f19306b0333da86da905fd5e3b3fc` |
+| [scripts/ads/meituan.js](../scripts/ads/meituan.js) | `89116005aa47fc7139381fe847e8648322e51ac9f381a480faf6e58e95543a32` |
+| [scripts/ads/probe.js](../scripts/ads/probe.js) | `c610cd55306daaad5a5a353fc0c2f0ed2da69546f017f2d755eb3b29f914ac61` |
+| [scripts/ads/self-check.js](../scripts/ads/self-check.js) | `554e65cb6507294dd5386c6eb2d42de62bbc397fe941a3799bea6275c315f9c7` |
+| [scripts/ads/taobao.js](../scripts/ads/taobao.js) | `bb5a8e21f79a7db521126a25dd1037da091441d8a0dc165de0b41d527cb1a9dc` |
+| [scripts/ads/tieba.js](../scripts/ads/tieba.js) | `8b8da7a524d58091a6e941ecfedc5902187e85e4bed34b0699381753c1311bda` |
+| [scripts/ads/wechat-articles.js](../scripts/ads/wechat-articles.js) | `726af2c90148b971913f17b0c33d2f89dd3010d65c5ce76debc0c21122de7584` |
+| [scripts/ads/weibo.js](../scripts/ads/weibo.js) | `e96f6206ae54d4e6a8d8656c12f164aba51866745a3eb9a55a3ef58b9d7cbdf4` |
+| [scripts/ads/xiaohongshu.js](../scripts/ads/xiaohongshu.js) | `0382edb806ffeb1b04e09df97937d1b54faf5f39fa9f2fb00a2adc27530d71a8` |
+| [scripts/ads/zhihu.js](../scripts/ads/zhihu.js) | `12f5106a28e8e3b999a0a1f8d31bf5c7143020ab0b13a163d34f73f8dec78dc7` |
 
 完整输入哈希和结构计数见 [ad-architecture-audit.json](../research/ad-architecture-audit.json)。
 
@@ -799,11 +799,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "alipan";
+  const version = "AD-20261221.1", id = "alipan";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -945,7 +945,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -964,11 +964,11 @@ payload:
  * Copyright (c) 2023 app2smile.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "bilibili";
+  const version = "AD-20261221.1", id = "bilibili";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1122,7 +1122,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -1140,11 +1140,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "cainiao";
+  const version = "AD-20261221.1", id = "cainiao";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1287,7 +1287,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -1305,11 +1305,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "jingdong";
+  const version = "AD-20261221.1", id = "jingdong";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1469,7 +1469,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -1487,11 +1487,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "luckin";
+  const version = "AD-20261221.1", id = "luckin";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1636,7 +1636,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -1654,11 +1654,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "meituan";
+  const version = "AD-20261221.1", id = "meituan";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -1803,7 +1803,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -1825,8 +1825,8 @@ payload:
     const url = String(req.url || '');
     const routes = [{"id": "58tongcheng", "match": "^https?://app\\.58\\.com/api/home/(?:advertising|appadv)/[^?#]*(?:\\?|$)"}, {"id": "alipan", "match": "^https://member\\.alipan\\.com/v1/users/onboard_list/?(?:\\?|$)"}, {"id": "amap", "match": "^https?://m5\\.amap\\.com/ws/shield/dsp/app/startup/init/?(?:\\?|$)"}, {"id": "amap", "match": "^https?://m5\\.amap\\.com/ws/valueadded/alimama/splash_screen/?(?:\\?|$)"}, {"id": "amap", "match": "^https?://amap\\-aos\\-info\\-nogw\\.amap\\.com/ws/aos/alimama/splash_screen(?:_rt)?/?(?:\\?|$)"}, {"id": "baidu-netdisk", "match": "^https?://pan\\.baidu\\.com/rest/\\d+\\.\\d+/pcs/(?:adx|ad)(?:/[^?#]*)?(?:\\?|$)"}, {"id": "bilibili", "match": "^https:\\/\\/app\\.bilibili\\.com\\/x\\/v2\\/(splash\\/(list|show)|feed\\/index)(\\?|$)"}, {"id": "cainiao", "match": "^https://cn-acs\\.m\\.cainiao\\.com/gw/mtop\\.cainiao\\.guoguo\\.nbnetflow\\.ads\\.show\\.cn(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "cmcc", "match": "^https?://client\\.app\\.coc\\.10086\\.cn/biz-orange/DN/explorePage/getAdverList/?(?:\\?|$)"}, {"id": "damai", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.damai\\.wireless\\.home\\.welcome(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "dianping", "match": "^https?://mapi\\.dianping\\.com/mapi/operating/loadsplashconfig/?(?:\\?|$)"}, {"id": "dianping", "match": "^https?://mapi\\.dianping\\.com/adshopping/?(?:\\?|$)"}, {"id": "huazhu", "match": "^https?://appapi\\.huazhu\\.com(?::\\d+)?/client/app/getAppStartPage/(?:\\?|$)"}, {"id": "jingdong", "match": "^https://api\\.m\\.jd\\.com/client\\.action\\?functionId=queryMaterialAdverts(?:&(?:client|clientVersion|body|appid|uuid|t|sign|st|sv|build|partner|networkType|osVersion|screen|d_brand|d_model|lang|area|uts|h5st)=[^&#]*)*$"}, {"id": "jingdong", "match": "^https://api\\.m\\.jd\\.com/client\\.action\\?(?:[^#&]*&)*functionId=start(?:&|$)"}, {"id": "kfc", "match": "^https?://res\\.kfc\\.com\\.cn/advertisement/[^?#]*(?:\\?|$)"}, {"id": "liepin", "match": "^https?://api\\-ac\\.liepin\\.com/api/com\\.liepin\\.cyclops\\.live\\.get-ad-cards/?(?:\\?|$)"}, {"id": "luckin", "match": "^https://capi\\.lkcoffee\\.com/resource/m/sys/app/adposNew/?(?:\\?|$)"}, {"id": "maimai", "match": "^https://open\\.taou\\.com/maimai/adshow/?(?:\\?|$)"}, {"id": "maimai", "match": "^https://h3\\.open\\.taou\\.com/maimai/adshow/?(?:\\?|$)"}, {"id": "mcdonalds", "match": "^https?://api\\.mcd\\.cn/bff/portal/home/splash/?(?:\\?|$)"}, {"id": "meituan", "match": "^https?://wmapi\\.meituan\\.com/api/v7/(?:openscreen|startpicture)/?(?:\\?|$)"}, {"id": "meituan", "match": "^https?://img\\.meituan\\.net/bizad/bizad_brandCpt_\\d+\\.jpg(?:\\?|$)"}, {"id": "meituan", "match": "^https?://(?:s3plus|flowplus)\\.meituan\\.net/v\\d+/\\w+/linglong/\\w+\\.(?:gif|jpg)(?:\\?|$)"}, {"id": "meituan", "match": "^https?://(?:s3plus|flowplus)\\.meituan\\.net/v\\d+/\\w+/linglong/\\w+\\.mp4(?:\\?|$)"}, {"id": "meituan", "match": "^https?://wmapi\\.meituan\\.com/api/v\\d+/loadInfo/?(?:\\?|$)"}, {"id": "mijia", "match": "^https?://home\\.mi\\.com/cgi-op/api/v1/(?:recommendation|resource/realtime)/openingBanner/?(?:\\?|$)"}, {"id": "netease-mail", "match": "^https?://appconf\\.mail\\.163\\.com/mmad/[^?#]*(?:\\?|$)"}, {"id": "netease-mail", "match": "^https?://client\\.mail\\.163\\.com/apptrack/confinfo/(?:searchMultiAds|showAds)/?(?:\\?|$)"}, {"id": "netease-music", "match": "^https?://interface\\.music\\.163\\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\\?|$)"}, {"id": "netease-music", "match": "^https?://interface3\\.music\\.163\\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\\?|$)"}, {"id": "netease-music", "match": "^https?://ipv4\\.music\\.163\\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\\?|$)"}, {"id": "netease-music", "match": "^https?://interface[124-9]\\.music\\.163\\.com/(?:xe|e)?api/(?:ocpc/)?ad(?:/[^?#]*)?(?:\\?|$)"}, {"id": "pinduoduo", "match": "^https?://api\\.pinduoduo\\.com/api/cappuccino/splash/?(?:\\?|$)"}, {"id": "pinduoduo", "match": "^https?://api\\.yangkeduo\\.com/api/cappuccino/splash/?(?:\\?|$)"}, {"id": "taobao", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.alibaba\\.advertisementservice\\.getadv(?:/\\d+(?:\\.\\d+)*/?)?(?:\\?|$)"}, {"id": "taobao", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.etao\\.noah\\.query/(?:[0-9.]+/?)?\\?[^#]*(?:%22|%27|[^A-Za-z0-9_])tao_splash(?:%22|%27|[^A-Za-z0-9_]|$)[^#]*$"}, {"id": "taobao", "match": "^https?:\\/\\/guide-acs\\.m\\.taobao\\.com\\/gw\\/mtop\\.taobao\\.wireless\\.home\\.splash\\.awesome\\.get(\\/\\d+(\\.\\d+)*\\/?)?(\\?|$)"}, {"id": "taopiaopiao", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.film\\.mtopadvertiseapi\\.queryloadingbanner(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "taopiaopiao", "match": "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.film\\.mtopadvertiseapi\\.queryadvertise(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "tieba", "match": "^https:\\/\\/tiebac\\.baidu\\.com\\/c\\/f\\/ad\\/getSplashAd(\\?|$)"}, {"id": "umetrip", "match": "^https://oss\\.umetrip\\.com/fs/advert/polite(?:/[^?#]*)?(?:\\?|$)"}, {"id": "unicom", "match": "^https?://m\\.client\\.10010\\.com/mobileService/(?:activity|customer)/(?:get_client_adv|get_startadv)(?:\\.htm)?/?(?:\\?|$)"}, {"id": "unicom", "match": "^https?://m\\.client\\.10010\\.com/uniAdmsInterface/(?:getHomePageAd|getWelcomeAd)/?(?:\\?|$)"}, {"id": "wechat-articles", "match": "^https://mp\\.weixin\\.qq\\.com/mp/getappmsgad/?(?:\\?|$)"}, {"id": "weibo", "match": "^https?://m?api\\.weibo\\.c(?:n|om)/2/ad/preload/?(?:\\?|$)"}, {"id": "weibo", "match": "^https?://bootrealtime\\.uve\\.weibo\\.com/v\\d+/ad/realtime/?(?:\\?|$)"}, {"id": "weibo", "match": "^https?://bootpreload\\.uve\\.weibo\\.com/v\\d+/ad/preload/?(?:\\?|$)"}, {"id": "weibo", "match": "^https?://m?api\\.weibo\\.c(?:n|om)/2/(?:searchall|page|flowpage|comments/mix_comments|search/container_(?:timeline|discover)|groups/timeline|statuses/(?:unread_(?:hot|friends)_timeline|friends[/_]timeline|container_(?:timeline(?:_topic(?:page)?)?|detail_comment|detail_mix)))/?(?:\\?|$)"}, {"id": "wps", "match": "^https?://ios\\.wps\\.cn/ad-statistics-service(?:/[^?#]*)?(?:\\?|$)"}, {"id": "wps", "match": "^https?://mobile\\-pic\\.cache\\.iciba\\.com/feeds_ad/[^?#]*(?:\\?|$)"}, {"id": "xiachufang", "match": "^https?://api\\.xiachufang\\.com/v\\d+/ad/[^?#]*(?:\\?|$)"}, {"id": "xianyu", "match": "^https://acs\\.m\\.goofish\\.com/gw/mtop\\.taobao\\.idlecommerce\\.splash\\.ads(?:/[0-9]+(?:\\.[0-9]+)*)?/?(?:\\?|$)"}, {"id": "xiaohongshu", "match": "^https?://www\\.xiaohongshu\\.com/api/sns/v\\d+/ads/resource/?(?:\\?|$)"}, {"id": "xiaohongshu", "match": "^https?://(?:edith\\.xiaohongshu\\.com/api/sns/v\\d+/system_service/(?:splash_config|config)|(?:edith|rec|www)\\.xiaohongshu\\.com/api/sns/v6/homefeed)/?(?:\\?|$)"}, {"id": "xiaoyuzhou", "match": "^https?://api\\.xiaoyuzhoufm\\.com/v\\d+/flash/?(?:\\?|$)"}, {"id": "zhihu", "match": "^https://api\\.zhihu\\.com/commercial_api/(?:launch_v2|real_time_launch_v2|banners_v3/app_topstory_banner)/?(?:\\?|$)"}, {"id": "zhihu", "match": "^https://api\\.zhihu\\.com/ad-style-service/request/?(?:\\?|$)"}, {"id": "zhihu", "match": "^https://api\\.zhihu\\.com/commercial_api/(?:answer|article)/\\d+/bottom-v2/?(?:\\?|$)"}, {"id": "zhihu", "match": "^https://api\\.zhihu\\.com/distribute/rhea/qa_ad_card/h5/recommendation/?(?:\\?|$)"}, {"id": "zhihu", "match": "^https://api\\.zhihu\\.com/topstory/recommend/?(?:\\?|$)"}];
     const hit = routes.find(r => new RegExp(r.match).test(url));
-    console.log('[JimmyAds][' + (hit ? hit.id : 'probe') + '][AD-20261215.1] ' + (hit ? 'request-url-matched' : 'request-url-unmatched'));
-  } catch (_) { try { console.log('[JimmyAds][probe][AD-20261215.1] exception'); } catch (_) {} }
+    console.log('[Ads][' + (hit ? hit.id : 'probe') + '][AD-20261221.1] ' + (hit ? 'request-url-matched' : 'request-url-unmatched'));
+  } catch (_) { try { console.log('[Ads][probe][AD-20261221.1] exception'); } catch (_) {} }
   finally { $done({}); }
 })();
 ```
@@ -1848,7 +1848,7 @@ payload:
  */
 (() => {
   let output = {};
-  const version = 'AD-20261215.1', key = 'jimmy.ads.diag.session.v1';
+  const version = 'AD-20261221.1', key = 'jimmy.ads.diag.session.v1';
   const modules = [{"id": "alipan", "name": "阿里云盘广告专项"}, {"id": "bilibili", "name": "哔哩哔哩广告处理"}, {"id": "cainiao", "name": "菜鸟广告专项"}, {"id": "jingdong", "name": "京东广告专项"}, {"id": "luckin", "name": "瑞幸咖啡广告专项"}, {"id": "meituan", "name": "美团广告专项"}, {"id": "taobao", "name": "淘宝开屏广告处理"}, {"id": "tieba", "name": "贴吧开屏广告处理"}, {"id": "wechat-articles", "name": "微信广告专项"}, {"id": "weibo", "name": "微博开屏广告处理"}, {"id": "xiaohongshu", "name": "小红书开屏广告处理"}, {"id": "zhihu", "name": "知乎广告专项"}];
   const labels = {
     'url-unmatched':'脚本已进入，但URL未匹配',
@@ -1967,11 +1967,11 @@ payload:
       session.until === 0 ? '已手动停止；不再新增记录。' : '15分钟已结束；不再新增记录。';
     const empty = total === 0 ? '<p>目前没有本轮处理记录。这不能直接证明MITM失败：可能尚未发出新请求、URL未匹配、脚本资源未更新、使用缓存或流量没有进入HTTP引擎。</p>' : '';
     const body = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<meta name="referrer" content="no-referrer"><title>Jimmy Stash 去广告自检</title>' +
+      '<meta name="referrer" content="no-referrer"><title>Stash 去广告自检</title>' +
       '<style>body{font:16px/1.65 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 18px;color:#202124;background:#fff}' +
       'a{display:inline-block;margin:6px 12px 6px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:10px;text-align:left;vertical-align:top}' +
       '.notice{background:#eef4ff;padding:12px;border-radius:8px}small{color:#555}</style></head><body>' +
-      '<h1>Jimmy Stash 去广告自检</h1><p>页面版本：' + version + '；实际请求协议：<strong>' + protocol + '</strong>。</p>' +
+      '<h1>Stash 去广告自检</h1><p>页面版本：' + version + '；实际请求协议：<strong>' + protocol + '</strong>。</p>' +
       '<div class="notice">看到此页面，说明本次自检请求已执行Stash请求脚本。' +
       (protocol === 'https' ? '本次HTTPS请求也通过了example.com的解密处理。' : '本次是HTTP请求，尚不能证明HTTPS解密有效。') +
       '这不证明淘宝等App已命中，也不证明开屏广告已去除。</div>' +
@@ -2008,11 +2008,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "taobao";
+  const version = "AD-20261221.1", id = "taobao";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -2177,7 +2177,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -2196,11 +2196,11 @@ payload:
  * Copyright (c) 2023 app2smile.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "tieba";
+  const version = "AD-20261221.1", id = "tieba";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -2344,7 +2344,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -2362,11 +2362,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "wechat-articles";
+  const version = "AD-20261221.1", id = "wechat-articles";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -2508,7 +2508,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -2526,11 +2526,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "weibo";
+  const version = "AD-20261221.1", id = "weibo";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -2766,7 +2766,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -2784,11 +2784,11 @@ payload:
  * research/ad-repair-evidence.json; license texts: licenses/.
  * Runtime and optional fixed-code diagnostics generated by build_ad_scripts.py.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "xiaohongshu";
+  const version = "AD-20261221.1", id = "xiaohongshu";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -2955,7 +2955,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();
@@ -2972,11 +2972,11 @@ payload:
  * See licenses/app2smile-MIT.txt and research/sources.lock.json.
  * No ID conversions, UI modifications, notifications or payload logging.
  */
-// Generated by tools/build_ad_scripts.py; version AD-20261215.1
+// Generated by tools/build_ad_scripts.py; version AD-20261221.1
 
 (() => {
   let result = {}, state = 'url-unmatched';
-  const version = "AD-20261215.1", id = "zhihu";
+  const version = "AD-20261221.1", id = "zhihu";
   const debug = typeof $argument === 'string' && /(?:^|&)diagnostic=1(?:&|$)/.test($argument);
   /* SPDX-License-Identifier: MIT
    * Optional device-only observation. No request values, headers or bodies.
@@ -3159,7 +3159,7 @@ payload:
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();

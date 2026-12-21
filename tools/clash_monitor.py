@@ -23,7 +23,7 @@ from mihomo_readonly import CoreClient, ROOT as APP_ROOT
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.local' / 'clash-monitor'
 TZ = timezone(timedelta(hours=8))
-AI_ROOTS = ('Jimmy · AI组', 'Jimmy · 海外AI', 'Jimmy · ai')
+AI_ROOTS = ('AI组', 'Jimmy · AI组', 'Jimmy · 海外AI', 'Jimmy · ai')
 GROUP_TYPES = {'Selector', 'URLTest', 'Fallback', 'LoadBalance', 'Relay'}
 DIRECT = {'DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE'}
 AI_DOMAINS = ('openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',

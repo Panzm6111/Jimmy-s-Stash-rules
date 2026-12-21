@@ -1,4 +1,4 @@
-name: Jimmy 公共分流
+name: 公共分流
 desc: 维护用公共分流源与旧分层安装兼容；整合入口已包含，无需另加。总代理默认最优速组，AI业务固定使用AI组，Apple默认直连。
 proxy-groups:
 - name: 总代理

@@ -32,15 +32,18 @@ def main():
         checks.append(label)
     tiers = cat_pools.TIERS if args.cat else curated_pools.AI_REGIONS
     fast = cat_pools.FAST if args.cat else curated_pools.NODE_FAST
-    leaves = {**tiers, '最优速组': fast}
-    top='Jimmy · '+(cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
-    choices=[top, 'Jimmy · 自动节点']
-    regions=['Jimmy · '+r for r in tiers]
+    manual = cat_pools.AI_MANUAL if args.cat else {}
+    leaves = {**tiers, **manual, '最优速组': fast}
+    if args.cat:
+        leaves[cat_pools.MANUAL_FIRST] = (cat_pools.MANUAL_EXIT,)
+    top=(cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
+    choices=[top, '自动节点', *manual]
+    regions=[r for r in tiers]
     usa, *eu_slots, asia = tiers.values()
     europe = sum(eu_slots, ())
     fixtures = set(sum(leaves.values(), ()))
     def rejected_ai(groups):
-        ai=groups['Jimmy · AI组']
+        ai=groups['AI组']
         return (ai['type']=='Selector' and ai['all']==choices and ai['now']==top
                 and groups[top]['type']=='Fallback' and groups[top]['all']==regions
                 and all(groups[g]['type']=='URLTest' and groups[g]['now']=='REJECT' for g in regions))
@@ -161,17 +164,17 @@ def main():
     # non-default saved choice of 总代理, then load the current profile in place.
     old=copy.deepcopy(config)
     # Simulate the previous selector with a saved choice that is now obsolete.
-    old_top='Jimmy · AI Top10'
-    previous=next(g for g in old['proxy-groups'] if g['name']=='Jimmy · AI组')
-    previous.update(proxies=[old_top,'Jimmy · 自动节点'])
+    old_top='AI Top10'
+    previous=next(g for g in old['proxy-groups'] if g['name']=='AI组')
+    previous.update(proxies=[old_top,'自动节点'])
     old_leaf=next(g.copy() for g in old['proxy-groups'] if g['name']==regions[0])
     old_leaf.update(name=old_top,filter='^(美国 B|美国 C|美国 E|美国 G|美国 H|台湾 B|台湾 D|新加坡 C|德国|西班牙)$')
     old['proxy-groups']=[g for g in old['proxy-groups'] if g['name'] not in [top,*regions]]
     old['proxy-groups'].append(old_leaf)
-    idx=next(i for i,g in enumerate(old['proxy-groups']) if g['name']=='Jimmy · TikTok')
-    old['proxy-groups'][idx]={'name':'Jimmy · TikTok','type':'select','proxies':['Jimmy · 香港','Jimmy · 总代理']}
-    old['proxy-groups'].append({'name':'Jimmy · 海外AI','type':'select','proxies':['Jimmy · 香港','Jimmy · 总代理']})
-    old['proxy-groups'].append({'name':'Jimmy · GeminiClaude','type':'select','proxies':['Jimmy · 香港']})
+    idx=next(i for i,g in enumerate(old['proxy-groups']) if g['name']=='TikTok')
+    old['proxy-groups'][idx]={'name':'TikTok','type':'select','proxies':['香港','总代理']}
+    old['proxy-groups'].append({'name':'海外AI','type':'select','proxies':['香港','总代理']})
+    old['proxy-groups'].append({'name':'GeminiClaude','type':'select','proxies':['香港']})
     save(old)
     env={k:v for k,v in os.environ.items() if k.lower() not in {'http_proxy','https_proxy','all_proxy','no_proxy'}}
     process=None
@@ -182,72 +185,76 @@ def main():
             while True:
                 try:
                     groups=api('/proxies')['proxies'];providers=api('/providers/rules')['providers']
-                    if all(v['ruleCount']==1 for v in providers.values()) and 'US-synthetic' in groups['Jimmy · 手动节点']['all']:break
+                    if all(v['ruleCount']==1 for v in providers.values()) and 'US-synthetic' in groups['手动节点']['all']:break
                 except (OSError,ValueError):pass
                 if process.poll() is not None or time.monotonic()>deadline:raise RuntimeError('Fixture initialization failed; inspect local log')
                 time.sleep(.2)
-            tiktok_path='/proxies/'+urllib.parse.quote('Jimmy · TikTok',safe='')
-            api(tiktok_path,'PUT',{'name':'Jimmy · 总代理'})
-            check(api(tiktok_path)['now']=='Jimmy · 总代理','legacy TikTok selector stores an explicit general-pool choice')
-            legacy_path='/proxies/'+urllib.parse.quote('Jimmy · 海外AI',safe='')
-            api(legacy_path,'PUT',{'name':'Jimmy · 香港'})
-            check(api(legacy_path)['now']=='Jimmy · 香港','previous AI selector had an explicit Hong Kong selection')
-            ai_path='/proxies/'+urllib.parse.quote('Jimmy · AI组',safe='')
-            api(ai_path,'PUT',{'name':'Jimmy · 自动节点'})
+            tiktok_path='/proxies/'+urllib.parse.quote('TikTok',safe='')
+            api(tiktok_path,'PUT',{'name':'总代理'})
+            check(api(tiktok_path)['now']=='总代理','legacy TikTok selector stores an explicit general-pool choice')
+            legacy_path='/proxies/'+urllib.parse.quote('海外AI',safe='')
+            api(legacy_path,'PUT',{'name':'香港'})
+            check(api(legacy_path)['now']=='香港','previous AI selector had an explicit Hong Kong selection')
+            ai_path='/proxies/'+urllib.parse.quote('AI组',safe='')
+            api(ai_path,'PUT',{'name':'自动节点'})
             api(ai_path,'PUT',{'name':old_top})
             check(api(ai_path)['now']==old_top,'a saved Top10 choice exists before migration')
             save(config);api('/configs','PUT',{'path':str(path)})
             groups=api('/proxies')['proxies']
-            migrated=groups['Jimmy · TikTok']
-            social_names=['Jimmy · '+n for n in TIKTOK_CHOICES]
+            migrated=groups['TikTok']
+            social_names=list(TIKTOK_CHOICES)
+            if args.cat:
+                social_names.insert(0, social_names.pop(social_names.index('日本')))
             check(migrated['type']=='Selector' and migrated['all']==social_names and migrated['now']==social_names[0],
-                  'TikTok drops invalid prior choices and defaults to AI without individual exits')
-            api(tiktok_path,'PUT',{'name':'Jimmy · 欧洲'})
+                  'TikTok drops invalid prior choices and uses the airport default')
+            api(tiktok_path,'PUT',{'name':'欧洲'})
             check(len(providers)==len(public['rule-providers']),'all remote rule providers load')
             check(state['airport_requests']>0 and not (runtime/'airport.yaml').exists(),
                   'private fallback supplies nodes with failed first download and no cache')
-            check('跳转域名{请勿连接}:example.invalid' not in groups['Jimmy · 手动节点']['all'],
+            check('跳转域名{请勿连接}:example.invalid' not in groups['手动节点']['all'],
                   'airport informational redirect entry is excluded from selectable nodes')
-            api('/proxies/'+urllib.parse.quote('Jimmy · 手动节点',safe=''),'PUT',{'name':'US-synthetic'})
+            api('/proxies/'+urllib.parse.quote('手动节点',safe=''),'PUT',{'name':'US-synthetic'})
             state['airport_available']=True
             api('/providers/proxies/'+urllib.parse.quote('机场',safe=''),'PUT')
             check((runtime/'airport.yaml').exists(),'successful later download replaces startup fallback with a cache')
             check(state['airport_ua_matched']>0,'airport fetch requests Clash YAML through explicit client user agent')
-            check({n for n in groups if n.startswith('Jimmy · ')}=={g['name'] for g in public['proxy-groups']},
+            check({g['name'] for g in public['proxy-groups']} <= groups.keys() and not any(n.startswith('Jimmy · ') for n in groups),
                   'all published policy groups and the download failover group load')
-            check(groups['Jimmy · AI组']['type']=='Selector' and groups['Jimmy · AI组']['now']==top and
-                  {old_top,'Jimmy · 海外AI','Jimmy · GeminiClaude','Jimmy · AI · 美国',
-                   'Jimmy · AI · 新加坡','Jimmy · AI · 日本'}.isdisjoint(groups),
+            check(groups['AI组']['type']=='Selector' and groups['AI组']['now']==top and
+                  {old_top,'海外AI','GeminiClaude','AI · 美国',
+                   'AI · 新加坡','AI · 日本'}.isdisjoint(groups),
                   'AI migration drops the old Top10 choice and starts on Top')
             check(all(not n.startswith('Jimmy · ') and n not in ('DIRECT','REJECT')
-                      for n in groups['Jimmy · 手动节点']['all']), 'manual group contains only real exits')
-            members=groups['Jimmy · 手动节点']['all']
+                      for n in groups['手动节点']['all']), 'manual group contains only real exits')
+            members=groups['手动节点']['all']
             check(all(n in members for n in ['美国','日本','台湾','TikTok']),'same-name airport nodes coexist with groups')
-            check(groups['Jimmy · 总代理']['now']=='Jimmy · 最优速组','initial default is automatic pool')
-            check(not groups['Jimmy · AI组']['hidden'],'unified AI pool is visible')
-            check(all(groups['Jimmy · '+n]['all']==['REJECT'] for n in leaves),
+            check(groups['总代理']['now']==('AI组' if args.cat else '最优速组'),'airport-specific initial default')
+            if args.cat:
+                check(groups['手动节点']['now']==cat_pools.MANUAL_FIRST, 'manual first choice is the pinned US line')
+            check(not groups['AI组']['hidden'],'unified AI pool is visible')
+            check(all(groups[n]['all']==['REJECT'] for n in leaves),
                   'all absent curated names fail closed')
             fixed = {'DIRECT','REJECT'}
             for declaration in public['proxy-groups']:
                 name = declaration['name']
                 if declaration['type'] != 'select':
                     continue
-                if name == 'Jimmy · 手动节点' or (name == 'Jimmy · 总代理' and not args.cat):
+                if name == '手动节点' or (name == '总代理' and not args.cat):
                     check('US-synthetic' in groups[name]['all'], name + ' exposes individual nodes')
                 else:
-                    check(all(member.startswith('Jimmy · ') or member in fixed for member in groups[name]['all']),
+                    check(all(member in {g['name'] for g in public['proxy-groups']} or member in fixed for member in groups[name]['all']),
                           name + ' only exposes groups and built-in policies')
-            check(groups['Jimmy · 新加坡']['all']==['REJECT'],'empty region rejects instead of direct fallback')
+            check(groups['新加坡']['all']==['REJECT'],'empty region rejects instead of direct fallback')
             check(rejected_ai(groups),'empty Top rejects without switching to the available general pool')
             next_public=copy.deepcopy(public)
-            next_public['proxy-groups'].append({'name':'Jimmy · remote-update-fixture','type':'select','proxies':['Jimmy · 美国']})
+            next_public['proxy-groups'].append({'name':'remote-update-fixture','type':'select','proxies':['美国']})
             next_public['rule-providers']['remote-update-fixture']=copy.deepcopy(public['rule-providers']['海外AI'])
-            next_public['rules'].insert(0,'RULE-SET,remote-update-fixture,Jimmy · remote-update-fixture')
+            next_public['rules'].insert(0,'RULE-SET,remote-update-fixture,remote-update-fixture')
             next_config=prepared(next_public);save(next_config)
             api('/configs','PUT',{'path':str(path)})
             groups=api('/proxies')['proxies']
-            check('Jimmy · remote-update-fixture' in groups,'new group arrives after complete profile reload')
-            check(api('/rules')['rules'][0]['proxy']=='Jimmy · remote-update-fixture','new rule priority takes effect')
+            check('remote-update-fixture' in groups,'new group arrives after complete profile reload')
+            check(api('/rules')['rules'][0]['proxy']=='remote-update-fixture','new rule priority takes effect')
             deadline=time.monotonic()+10
             while api('/providers/rules')['providers'].get('remote-update-fixture',{}).get('ruleCount')!=1 and time.monotonic()<deadline:time.sleep(.1)
             check(api('/providers/rules')['providers'].get('remote-update-fixture',{}).get('ruleCount')==1,'new provider declaration loads rules after reload')
@@ -255,27 +262,31 @@ def main():
             check(rejected_ai(groups),'empty AI pool still rejects after reload')
             state['airport_version']=2
             api('/providers/proxies/'+urllib.parse.quote('机场',safe=''),'PUT')
-            members=api('/proxies')['proxies']['Jimmy · 手动节点']['all']
+            members=api('/proxies')['proxies']['手动节点']['all']
             check('US-updated' in members and 'US-synthetic' not in members,'airport node refresh propagates without profile replacement')
             api('/providers/proxies/'+urllib.parse.quote('机场',safe='')+'/healthcheck')
             social=api(tiktok_path)
-            check(social['all']==social_names and social['now']=='Jimmy · 欧洲',
+            check(social['all']==social_names and social['now']=='欧洲',
                   'TikTok keeps the explicit European group across reload and airport checks')
             loaded=api('/proxies')['proxies']
             for name, nodes in leaves.items():
-                check(set(loaded['Jimmy · '+name]['all'])==set(nodes), name+' loads only its exact names')
-            check(loaded['Jimmy · AI组']['all']==choices and loaded['Jimmy · AI组']['now']==top,
+                check(set(loaded[name]['all'])==set(nodes), name+' loads only its exact names')
+            check(loaded['AI组']['all']==choices and loaded['AI组']['now']==top,
                   'AI selector keeps Top as default after provider refresh')
-            check(loaded['Jimmy · 自动节点']['type']=='URLTest' and
-                  set(loaded['Jimmy · 自动节点']['all'])==set(members),
+            if args.cat:
+                check(members[0]==cat_pools.MANUAL_FIRST and cat_pools.MANUAL_EXIT not in members,
+                      'manual US exit occurs exactly once and precedes provider order')
+                members=[cat_pools.MANUAL_EXIT,*members[1:]]
+            check(loaded['自动节点']['type']=='URLTest' and
+                  set(loaded['自动节点']['all'])==set(members),
                   'emergency pool exposes all eligible airport exits including Hong Kong')
-            master=set(loaded['Jimmy · 总代理']['all'])
-            check(master.isdisjoint(members) if args.cat else set(members)<=master, 'master respects airport-specific manual entry')
-            check(set(loaded['Jimmy · 欧洲']['all'])==set(europe), 'European group matches European fixtures')
+            master=set(loaded['总代理']['all'])
+            check(master.isdisjoint(set(members)-{g['name'] for g in public['proxy-groups']}) if args.cat else set(members)<=master, 'master respects airport-specific manual entry')
+            check(set(loaded['欧洲']['all'])==set(europe), 'European group matches European fixtures')
             for choice in social_names:
                 api(tiktok_path,'PUT',{'name':choice})
                 check(api(tiktok_path)['now']==choice, 'TikTok accepts '+choice)
-            api(tiktok_path,'PUT',{'name':'Jimmy · 欧洲'})
+            api(tiktok_path,'PUT',{'name':'欧洲'})
             await_exit(regions[0],usa)
             await_exit(top,{regions[0]})
             def check_dns(host,allowed,scope):
@@ -308,8 +319,8 @@ def main():
             for region in regions:
                 await_exit(region,{'REJECT'})
             check(rejected_ai(api('/proxies')['proxies']),'airport removal leaves Top selection closed')
-            api(ai_path,'PUT',{'name':'Jimmy · 自动节点'})
-            await_exit('Jimmy · 自动节点',{'HKG A'})
+            api(ai_path,'PUT',{'name':'自动节点'})
+            await_exit('自动节点',{'HKG A'})
             check_dns('api.openai.com',{'HKG A'},'the explicitly selected Hong Kong emergency exit')
             state['airport_version']=2
             api(airport_path,'PUT')
@@ -325,9 +336,9 @@ def main():
             rejected=False
             try:api('/configs','PUT',{'path':str(path)})
             except urllib.error.HTTPError:rejected=True
-            check(rejected and 'Jimmy · remote-update-fixture' in api('/proxies')['proxies'],'core rejects invalid reload and keeps running configuration')
+            check(rejected and 'remote-update-fixture' in api('/proxies')['proxies'],'core rejects invalid reload and keeps running configuration')
             save(config);api('/configs','PUT',{'path':str(path)})
-            check('Jimmy · remote-update-fixture' not in api('/proxies')['proxies'],'previous profile can be restored')
+            check('remote-update-fixture' not in api('/proxies')['proxies'],'previous profile can be restored')
     finally:
         if process is not None and process.poll() is None:
             process.terminate()

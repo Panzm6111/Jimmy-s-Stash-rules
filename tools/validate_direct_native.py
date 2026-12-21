@@ -30,7 +30,7 @@ def main():
     server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Fixture);threading.Thread(target=server.serve_forever,daemon=True).start()
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        models = [(path, yaml.safe_load((ROOT / path).read_bytes())) if prefix else
+        models = [(path, yaml.safe_load((ROOT / path).read_bytes())) if 'clash' in path else
                   (path + ' (routing model, not native Stash)', base_profile(cat=path == CAT_STASH))
                   for path, prefix in PROFILES]
         for source,config in models:

@@ -30,6 +30,55 @@ class SplitRules(unittest.TestCase):
     def setUpClass(cls):
         cls.profiles = {path: load(path) for path, _ in PROFILES}
 
+    def test_display_names_and_references(self):
+        for path, cfg in self.profiles.items():
+            groups = cfg['proxy-groups']
+            names = {g['name'] for g in groups}
+            self.assertEqual(len(groups), len(names))
+            targets = names | {'DIRECT', 'REJECT', 'REJECT-DROP', 'PASS'}
+            for g in groups:
+                self.assertTrue(g.get('use') or g.get('proxies') or g.get('include-all'))
+                self.assertFalse(set(g.get('proxies', [])) - targets)
+                self.assertFalse(set(g.get('use', [])) - cfg['proxy-providers'].keys())
+            for kind in ('script-providers', 'rule-providers', 'proxy-providers'):
+                for label, provider in cfg.get(kind, {}).items():
+                    self.assertTrue(label.strip() and 'jimmy' not in label.lower())
+                    if 'proxy' in provider:
+                        self.assertIn(provider['proxy'], targets)
+            for rule in cfg['rules']:
+                fields = rule.split(',')
+                self.assertIn(fields[1 if fields[0] == 'MATCH' else 2], targets)
+            self.assertEqual({s['name'] for s in cfg.get('http', {}).get('script', [])},
+                             set(cfg.get('script-providers', {})))
+            text = (ROOT / path).read_text(encoding='utf8')
+            visible = text.replace('Jimmy-s-Stash-rules', '').replace('/jimmy-stash-check', '')
+            self.assertNotIn('jimmy', visible.lower())
+            self.assertTrue(all(n.strip() and n == n.strip(' ·') for n in names))
+
+    def test_no_cross_region_or_direct_fallback_for_pins(self):
+        for path in (CAT_STASH, CAT_CLASH):
+            groups = {g['name']: g for g in self.profiles[path]['proxy-groups']}
+            for key, (label,) in cat.AI_MANUAL.items():
+                g = groups[key]
+                self.assertTrue(g['hidden'])
+                self.assertEqual(g['url'], 'https://chatgpt.com/')
+                self.assertEqual(g['use'], ['机场'])
+                self.assertNotIn('DIRECT', g.get('proxies', []))
+                matcher = re.compile(g['filter'])
+                for name in ('DIRECT', key, '前缀' + label, label + ' 备用', label.swapcase()):
+                    if name != label:
+                        self.assertFalse(matcher.search(name))
+                self.assertTrue(matcher.search(label))
+
+    def test_previous_manual_selection_only_moves_to_an_exact_live_member(self):
+        from selection_compat import selection_plan
+        old = {'Jimmy · 手动节点': {'type': 'Selector', 'now': cat.MANUAL_EXIT}}
+        current = {'手动节点': {'type': 'Selector', 'all': [cat.MANUAL_FIRST, '其他']},
+                   cat.MANUAL_FIRST: {'type': 'URLTest', 'all': [cat.MANUAL_EXIT]}}
+        self.assertEqual(selection_plan(old, current), ({'手动节点': cat.MANUAL_FIRST}, set()))
+        current[cat.MANUAL_FIRST]['all'] = ['REJECT']
+        self.assertEqual(selection_plan(old, current), ({}, {'手动节点'}))
+
     def test_non_airport_content_is_identical(self):
         for original, variant in [(NCLOUD_STASH, CAT_STASH), (NCLOUD_CLASH, CAT_CLASH)]:
             a, b = self.profiles[original], self.profiles[variant]
@@ -42,15 +91,30 @@ class SplitRules(unittest.TestCase):
             self.assertEqual(left, right)
             self.assertEqual(left['url'], 'https://example.invalid/REPLACE_ON_DEVICE')
             defaults = lambda c: {g['name']: g['proxies'][0] for g in c['proxy-groups']
-                                  if g['type'] == 'select' and g.get('proxies') and not g['name'].endswith('AI组')}
-            self.assertEqual(defaults(a), defaults(b))
+                                  if g['type'] == 'select' and g.get('proxies')}
+            self.assertEqual(defaults(b), {
+                '总代理':'AI组', '手动节点':'美国-IEPL 01', 'AI组':'AI Top7', 'TikTok':'日本',
+                'Netflix':'美国', 'YouTube':'美国', 'Telegram':'自动节点', 'Apple':'DIRECT',
+                'Microsoft':'DIRECT', '未匹配流量':'AI组', '国内直连':'DIRECT',
+                '广告拦截':'REJECT', 'Adobe':'DIRECT'})
+            self.assertEqual(defaults(a), {
+                '总代理':'最优速组', 'AI组':'AI Top12', 'TikTok':'AI组', 'Netflix':'美国',
+                'YouTube':'最优速组', 'Telegram':'最优速组', 'Apple':'DIRECT',
+                'Microsoft':'DIRECT', '未匹配流量':'DIRECT', '国内直连':'DIRECT',
+                '广告拦截':'REJECT', 'Adobe':'DIRECT'})
 
     def test_members_and_manual_boundaries(self):
         approved = sum(cat.REGIONS.values(), ())
         self.assertEqual(len(set(approved)), 90)
         self.assertEqual([len(v) for v in cat.REGIONS.values()], [58, 12, 12, 4, 2, 2])
         self.assertEqual(len(set(cat.FAST)), 7)
-        self.assertIn('🇯🇵|日本原生-直连', cat.FAST)
+        self.assertEqual([n.split('|')[1] for n in cat.FAST], [
+            '香港-IEPL 02', '台湾-IEPL 02', '马来西亚-IEPL 02', '韩国家宽-IEPL 03',
+            '马来西亚-IEPL 01', '日本原生-IEPL 02', '台湾-进阶IEPL 02'])
+        self.assertEqual(tuple(cat.AI_MANUAL), ('日本原生-直连', '韩国家宽-IEPL 03', '台湾-IEPL 02'))
+        self.assertFalse(set(sum(cat.AI_MANUAL.values(), ())) & set(sum(cat.TIERS.values(), ())))
+        self.assertIn('🇸🇬|新加坡-进阶IEPL 02', cat.SHORTCUTS['新加坡'])
+        self.assertIn('🇯🇵|日本原生-直连', cat.SHORTCUTS['日本'])
         self.assertFalse(any('印度' in n for n in cat.FAST))
         self.assertIn('🇮🇳|印度-IEPL 01', cat.REGIONS['亚洲'])
         self.assertEqual(len(set(sum(cat.TIERS.values(), ()))), 7)
@@ -65,8 +129,9 @@ class SplitRules(unittest.TestCase):
             self.assertNotIn('其他地区', groups)
             self.assertNotIn('use', groups['总代理'])
             self.assertEqual(groups['总代理']['proxies'], [prefix+n for n in
-                ('最优速组', 'AI组', *cat.SHORTCUTS, *cat.REGIONS, '自动节点', '手动节点')] + ['DIRECT', 'REJECT'])
-            for key, choices in [('AI组', (cat.TOP, '自动节点')), ('TikTok', curated_pools.TIKTOK_CHOICES),
+                ('AI组', '最优速组', *cat.SHORTCUTS, *cat.REGIONS, '自动节点', '手动节点')] + ['DIRECT', 'REJECT'])
+            tiktok = ('日本', *(n for n in curated_pools.TIKTOK_CHOICES if n != '日本'))
+            for key, choices in [('AI组', (cat.TOP, '自动节点', *cat.AI_MANUAL)), ('TikTok', tiktok),
                                  (cat.TOP, cat.TIERS)]:
                 self.assertEqual(groups[key]['type'], 'fallback' if key == cat.TOP else 'select')
                 self.assertEqual(groups[key]['proxies'], [prefix+n for n in choices])
@@ -76,14 +141,17 @@ class SplitRules(unittest.TestCase):
                 self.assertTrue(all(regex.search(n) for n in names))
                 self.assertFalse(any(regex.search(n) for n in ('套餐到期: 2030', '距离下次重置: 5天', '剩余流量: 10 GB')))
                 self.assertEqual(groups[key]['use'], ['机场'])
-            pools = {**cat.TIERS, **cat.SHORTCUTS, **cat.REGIONS, '最优速组': cat.FAST}
+            skip = re.compile(groups['手动节点']['exclude-filter'])
+            self.assertEqual([n for n in names if skip.search(n)], ['🇺🇸|美国-IEPL 01'])
+            pools = {**cat.TIERS, **cat.AI_MANUAL, **cat.SHORTCUTS, **cat.REGIONS,
+                     '最优速组': cat.FAST, cat.MANUAL_FIRST: (cat.MANUAL_EXIT,)}
             for key, expected in pools.items():
                 g = groups[key]
                 self.assertEqual(g['type'], 'url-test')
                 self.assertEqual(g['tolerance'], 200 if key in cat.TIERS else 50)
                 self.assertEqual(g['use'], ['机场'])
                 self.assertNotIn('include-all', g)
-                self.assertEqual(g['empty-fallback'] if prefix else g['proxies'][0], 'REJECT')
+                self.assertEqual(g['empty-fallback'] if 'clash' in path else g['proxies'][0], 'REJECT')
                 regex = re.compile(g['filter'])
                 self.assertEqual({n for n in names if regex.search(n)}, set(expected), key)
                 self.assertFalse(set(expected) - set(approved))
@@ -96,7 +164,7 @@ class SplitRules(unittest.TestCase):
             for source in ('海外AI', '海外AI补充', '国内AI', 'Apple智能'):
                 sets[source] = []
             dns = cfg['dns']['nameserver-policy']
-            resolvers = [url + ('#Jimmy · AI组' if prefix else '') for url in AI_RESOLVERS]
+            resolvers = [url + ('#AI组' if 'clash' in path else '') for url in AI_RESOLVERS]
             for host in EXACT + SUFFIX:
                 suffix = host in SUFFIX
                 self.assertEqual(dns[('+.' if suffix else '') + host], resolvers)
@@ -118,4 +186,4 @@ class SplitRules(unittest.TestCase):
             # Track divergent upstream behavior. An observed block alone is not an app failure.
             for h in ('im-x.jd.com', 'gw.im.weibo.cn', 'gw1.im.weibo.cn', 'dns.jd.com',
                       'maplocatesdksnapshot.d.meituan.net'):
-                self.assertEqual(decision(cfg, sets, h)[0], 'DIRECT' if prefix else '广告拦截', h)
+                self.assertEqual(decision(cfg, sets, h)[0], 'DIRECT' if 'clash' in path else '广告拦截', h)

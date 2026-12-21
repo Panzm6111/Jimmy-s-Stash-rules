@@ -1,5 +1,22 @@
 # Stash / Clash 规则维护、调试与进度记录
 
+<a id="current"></a>
+
+## 2026-12-21 · ROUTE-20261221.1 · AD-20261221.1
+
+沿用四个[公开入口](README.md)。Stash 与 Clash 同步缩短组名和显示名，分流与广告维护源由两家共用。新增两条精确广告主机规则，合计 45 条。Stash 另有响应脚本，Clash 只拦截域名。
+
+| 机场 | Stash 配置标记 | Clash 配置标记 | 最优速组 | AI 默认 |
+| --- | --- | --- | --- | --- |
+| NCloud | [42343ff1280ec640](config/stash.yaml) | [9dd5298b2e954bcb](config/clash-verge-auto.yaml) | 原 8 条 | AI Top12 |
+| Cat | [1c7e14e3aade4ec4](config/stash-cat.yaml) | [609a7cc1d1e5d675](config/clash-verge-cat.yaml) | 7 条，容差 50 ms | AI Top7 |
+
+Cat 增加日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 三个 AI 手选项。总代理和未匹配流量初始均选 AI组，手动节点优先美国-IEPL 01。详见[初始选择](docs/ROUTING.md#selector-defaults)。NCloud 沿用原有选线和默认值。
+
+刷新前请检查自定义脚本是否引用旧组名。客户端保存的选择可能优先于新默认值，改名后也可能需要重选。请分别核对配置标记、规则资源、实际选择与业务表现。离线测试不能证明手机端的广告效果。
+
+下方为历次版本记录，旧名称和线路安排以本节及[当前配置说明](docs/ROUTING.md)为准。
+
 <a id="airport-rules-20261219"></a>
 
 ### 2026-12-19 NCloud Rules 与 Cat Rules · ROUTE-20261219.2

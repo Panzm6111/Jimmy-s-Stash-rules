@@ -154,11 +154,11 @@ def self_check_rendered():
       session.until === 0 ? '已手动停止；不再新增记录。' : '15分钟已结束；不再新增记录。';
     const empty = total === 0 ? '<p>目前没有本轮处理记录。这不能直接证明MITM失败：可能尚未发出新请求、URL未匹配、脚本资源未更新、使用缓存或流量没有进入HTTP引擎。</p>' : '';
     const body = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<meta name="referrer" content="no-referrer"><title>Jimmy Stash 去广告自检</title>' +
+      '<meta name="referrer" content="no-referrer"><title>Stash 去广告自检</title>' +
       '<style>body{font:16px/1.65 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 18px;color:#202124;background:#fff}' +
       'a{display:inline-block;margin:6px 12px 6px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:10px;text-align:left;vertical-align:top}' +
       '.notice{background:#eef4ff;padding:12px;border-radius:8px}small{color:#555}</style></head><body>' +
-      '<h1>Jimmy Stash 去广告自检</h1><p>页面版本：' + version + '；实际请求协议：<strong>' + protocol + '</strong>。</p>' +
+      '<h1>Stash 去广告自检</h1><p>页面版本：' + version + '；实际请求协议：<strong>' + protocol + '</strong>。</p>' +
       '<div class="notice">看到此页面，说明本次自检请求已执行Stash请求脚本。' +
       (protocol === 'https' ? '本次HTTPS请求也通过了example.com的解密处理。' : '本次是HTTP请求，尚不能证明HTTPS解密有效。') +
       '这不证明淘宝等App已命中，也不证明开屏广告已去除。</div>' +
@@ -182,7 +182,7 @@ def self_check_rendered():
   }
 })();
 '''.replace('__VERSION__', SELF_CHECK_VERSION).replace('__MODULES__', json.dumps(modules, ensure_ascii=False))
-    config = {'name': 'Jimmy 去广告手动自检（整合入口内置）',
+    config = {'name': '去广告手动自检（整合入口内置）',
               'desc': SELF_CHECK_VERSION + '；仅手动打开example.com/jimmy-stash-check触发；本机固定状态诊断，默认不记录，开始后15分钟结束。不单独导入。',
               'http': {'mitm': ['example.com'], 'script': [{
                   'match': SELF_CHECK_MATCH, 'name': 'jimmy_ads_self_check',
@@ -211,12 +211,12 @@ def rendered():
     const url = String(req.url || '');
     const routes = __ROUTES__;
     const hit = routes.find(r => new RegExp(r.match).test(url));
-    console.log('[JimmyAds][' + (hit ? hit.id : 'probe') + '][__VERSION__] ' + (hit ? 'request-url-matched' : 'request-url-unmatched'));
-  } catch (_) { try { console.log('[JimmyAds][probe][__VERSION__] exception'); } catch (_) {} }
+    console.log('[Ads][' + (hit ? hit.id : 'probe') + '][__VERSION__] ' + (hit ? 'request-url-matched' : 'request-url-unmatched'));
+  } catch (_) { try { console.log('[Ads][probe][__VERSION__] exception'); } catch (_) {} }
   finally { $done({}); }
 })();
 '''.replace('__ROUTES__', json.dumps(routes,ensure_ascii=False)).replace('__VERSION__', VERSION)
-    config = {'name':'Jimmy 广告诊断（临时、只观察）',
+    config = {'name':'广告诊断（临时、只观察）',
               'desc':VERSION+'；仅临时排查：先在本地诊断副本停用正式HTTP动作并将广告组设为DIRECT，再单独启用探针。用完恢复原配置。步骤见docs/ADBLOCKING.md；无日志不能证明未进MITM。',
               'http':{'mitm':sorted(hosts), 'script':[{
                   'match':r'^https://(?:'+ '|'.join(re.escape(h) for h in sorted(hosts)) +r')(?::443)?/',

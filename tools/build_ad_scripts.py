@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 'AD-20261215.1'
+VERSION = 'AD-20261221.1'
 
 RUNTIME = r'''
 (() => {
@@ -106,7 +106,7 @@ __TRANSFORM__
     if (state !== 'parse-error') state = 'exception';
   } finally {
     observeAdState(id, version, state);
-    if (debug) { try { console.log('[JimmyAds][' + id + '][' + version + '] ' + state); } catch (_) {} }
+    if (debug) { try { console.log('[Ads][' + id + '][' + version + '] ' + state); } catch (_) {} }
     $done(result);
   }
 })();

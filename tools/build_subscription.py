@@ -137,12 +137,12 @@ def render(cat=False):
     # A historical content-only example was rejected by the user's current core.
     config = {'proxy-providers': config.pop('proxy-providers'), **config}
     return ('#SUBSCRIBED ' + url + '\n'
-            f'# Jimmy Stash · {label} · 由 tools/build_subscription.py 生成。\n'
+            f'# Stash · {label} · 由 tools/build_subscription.py 生成。\n'
             '# 固定地址：' + url + '\n'
-            '# JIMMY-STASH ' + VERSION + '；精选组使用原生自动测速。\n'
-            f'# JIMMY-ROUTING {STASH_ROUTING_VERSION}；AI 业务和专用加密 DNS 使用 AI组；{len(config["rule-providers"])} 个远程规则集。\n'
+            '# STASH ' + VERSION + '；精选组使用原生自动测速。\n'
+            f'# ROUTING {STASH_ROUTING_VERSION}；AI 业务和专用加密 DNS 使用 AI组；{len(config["rule-providers"])} 个远程规则集。\n'
             '# AI-DNS-20261108.1；需Stash iOS 3.6+；节点解析独立，测速不代表ChatGPT地区可用。\n'
-            '# JIMMY-MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。\n'
+            '# MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。\n'
             '# 已整合40款现有专项，12份响应JS使用原生URL加载；扩展域名规则默认启用。\n'
             '# Safari打开https://example.com/jimmy-stash-check可手动开始15分钟排查；默认不记录。\n'
             '# 新增example.com精确MITM仅供自检；自检成功不代表App开屏已去除。\n'
@@ -177,7 +177,7 @@ def verify(text, cat=False):
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400
-    assert len(config['proxy-groups']) == (33 if cat else 26)
+    assert len(config['proxy-groups']) == (37 if cat else 26)
     assert config['proxy-providers']['机场']['url'] == 'https://example.invalid/REPLACE_ON_DEVICE'
     # Compare the complete module model with the optimized published layout.
     # Both reference the current AI sources, including the China AI category.

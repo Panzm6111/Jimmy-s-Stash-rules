@@ -12,9 +12,25 @@ TIERS = {
     '日本后备': ('🇯🇵|日本原生-IEPL 01', '🇯🇵|日本原生-IEPL 02'),
 }
 FAST = (
-    '🇭🇰|香港-IEPL 02', '🇹🇼|台湾-IEPL 02', '🇸🇬|新加坡-进阶IEPL 02',
-    '🇯🇵|日本原生-直连', '🇲🇾|马来西亚-IEPL 01', '🇯🇵|日本原生-IEPL 02', '🇹🇼|台湾-进阶IEPL 02',
+    '🇭🇰|香港-IEPL 02', '🇹🇼|台湾-IEPL 02', '🇲🇾|马来西亚-IEPL 02',
+    '🇰🇷|韩国家宽-IEPL 03', '🇲🇾|马来西亚-IEPL 01', '🇯🇵|日本原生-IEPL 02', '🇹🇼|台湾-进阶IEPL 02',
 )
+
+
+# Visible selector labels differ from the airport's full names. Resolve only
+# the exact live provider member, never the DIRECT policy or a similar exit.
+AI_MANUAL = {n.split('|', 1)[1]: (n,) for n in (
+    '🇯🇵|日本原生-直连', '🇰🇷|韩国家宽-IEPL 03', '🇹🇼|台湾-IEPL 02',
+)}
+AI_CHOICES = (TOP, '自动节点', *AI_MANUAL)
+MANUAL_EXIT = '🇺🇸|美国-IEPL 01'
+MANUAL_FIRST = MANUAL_EXIT.split('|')[1]
+DEFAULTS = {
+    '总代理': 'AI组', '手动节点': MANUAL_FIRST, 'AI组': TOP, 'TikTok': '日本',
+    'Netflix': '美国', 'YouTube': '美国', 'Telegram': '自动节点', 'Apple': 'DIRECT',
+    'Microsoft': 'DIRECT', '未匹配流量': 'AI组', '国内直连': 'DIRECT',
+    '广告拦截': 'REJECT', 'Adobe': 'DIRECT',
+}
 
 
 def numbered(base, count=2):
@@ -53,15 +69,22 @@ REGIONS = {
 
 
 def groups(source):
-    """Keep the common business selectors and defaults, replace only airport choices."""
+    """Apply Cat-specific choices and initial selections without touching NCloud."""
     base = {g['name']: deepcopy(g) for g in source}
     general = dict(base['总代理'], proxies=['最优速组', 'AI组', *SHORTCUTS, *REGIONS,
                                           '自动节点', '手动节点', 'DIRECT', 'REJECT'])
     for key in ('use', 'filter'):
         general.pop(key, None)
-    result = [general, base['手动节点'], base['自动节点'],
-              dict(base['AI组'], proxies=[TOP, '自动节点']),
-              dict(base[AI_TOP12], name=TOP, proxies=list(TIERS))]
+    # A provider is populated after profile parsing. Use one exact, fail-closed
+    # member first, then let the provider supply the remaining manual choices.
+    manual = dict(base['手动节点'], proxies=[MANUAL_FIRST])
+    manual['exclude-filter'] = name_filter([MANUAL_EXIT], reject=False)
+    result = [general, manual, base['自动节点'],
+              dict(base['AI组'], proxies=list(AI_CHOICES)),
+              dict(base[AI_TOP12], name=TOP, proxies=list(TIERS)),
+              dict(base['日本'], name=MANUAL_FIRST, hidden=True, filter=name_filter([MANUAL_EXIT]))]
+    for name, members in AI_MANUAL.items():
+        result.append(dict(base['美国优先'], name=name, hidden=True, filter=name_filter(members)))
     for name, members in {**TIERS, '最优速组': FAST, **SHORTCUTS, **REGIONS}.items():
         prototype = '美国优先' if name in TIERS else '最优速组' if name == '最优速组' else '日本'
         result.append(dict(base[prototype], name=name, filter=name_filter(members)))
@@ -74,4 +97,9 @@ def groups(source):
             index = choices.index('其他地区')
             choices[index:index + 1] = [n for n in ('韩国', *REGIONS) if n not in choices]
         result.append(group)
+    for group in result:
+        if group['type'] == 'select':
+            first = DEFAULTS[group['name']]
+            choices = group['proxies']
+            choices.insert(0, choices.pop(choices.index(first)))
     return result

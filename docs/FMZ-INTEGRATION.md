@@ -1,19 +1,19 @@
 # fmz200 去广告接入明细
 
-当前广告脚本版本 **AD-20261215.1**，仍使用原 `config/stash.yaml`。无需新增覆写、换机场或重新安装证书。实际发布状态以 [PROGRESS](../PROGRESS.md) 为准。
+当前广告脚本版本 **AD-20261221.1**，仍使用原 `config/stash.yaml`。无需新增覆写、换机场或重新安装证书。实际发布状态以 [PROGRESS](../PROGRESS.md) 为准。
 
 以下接入记录来自 2026-10-20 审查的 [fmz200/wool_scripts](https://github.com/fmz200/wool_scripts) 固定提交 `5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97`，按 GPL-3.0 许可适配。本次仅收紧本项目的响应处理，未重新引入上游整包。
 
 ## 手机怎么更新
 
-1. 发布后在 Stash 配置列表刷新原公共配置，确认文本开头含 `AD-20261215.1`。
+1. 发布后在 Stash 配置列表刷新原公共配置，确认文本开头含 `AD-20261221.1`。
 
    ```text
    https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml
    ```
 
 2. 保留原私人机场覆写及自建证书，继续使用规则模式和已有选择。需要广告过滤时使用“广告拦截 → REJECT”，HTTPS 脚本依赖 HTTP/MITM。
-3. 脚本地址包含 `?v=AD-20261215.1`，脚本正文由 Stash 联网加载。使用无更新地址的本地副本时，可从上述 URL 导入并关联已有私人覆写。
+3. 脚本地址包含 `?v=AD-20261221.1`，脚本正文由 Stash 联网加载。使用无更新地址的本地副本时，可从上述 URL 导入并关联已有私人覆写。
 4. 需要排查时可打开[本机自检页](https://example.com/jimmy-stash-check)。页头显示自检脚本版本，各模块行显示对应响应脚本的执行版本。原生拒绝不写入响应计数。
 
 不需要添加 fmz200 的 Quantumult X/Surge 链接，不需要另开 expanded。已有额外广告覆写应停用，避免与整合入口重复。

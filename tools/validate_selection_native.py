@@ -19,8 +19,8 @@ import cat_pools
 from airports import CAT_CLASH, NCLOUD_CLASH
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = 'Jimmy · AI组'
-AUTOMATIC = 'Jimmy · 自动节点'
+TARGET = 'AI组'
+AUTOMATIC = '自动节点'
 PROBE = 'http://probe.example.invalid/ai'
 GENERIC = 'http://probe.example.invalid/generic'
 PROVIDER = '/providers/proxies/' + urllib.parse.quote('机场', safe='')
@@ -39,16 +39,18 @@ def main():
     args = parser.parse_args()
     AI_REGIONS = cat_pools.TIERS if args.cat else curated_pools.AI_REGIONS
     AI = sum(AI_REGIONS.values(), ())
-    TOP = 'Jimmy · ' + (cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
-    REGIONS = ['Jimmy · ' + name for name in AI_REGIONS]
-    CHOICES = [TOP, AUTOMATIC]
+    TOP = (cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
+    REGIONS = [name for name in AI_REGIONS]
+    manual = cat_pools.AI_MANUAL if args.cat else {}
+    pinned = sum(manual.values(), ())
+    CHOICES = [TOP, AUTOMATIC, *manual]
     (ROOT / '.local').mkdir(exist_ok=True)
     runtime = Path(tempfile.mkdtemp(prefix='selection-', dir=ROOT / '.local'))
     cfg = yaml.safe_load((ROOT / (CAT_CLASH if args.cat else NCLOUD_CLASH)).read_bytes())
     declarations = {g['name']: g for g in cfg['proxy-groups']}
     ordered = [copy.deepcopy(declarations[k]) for k in [TARGET, *CHOICES, *REGIONS]]
     selector, top, automatic, *pools = ordered
-    assert selector['proxies'] == CHOICES == [TOP, AUTOMATIC] and selector['type'] == 'select'
+    assert selector['proxies'] == CHOICES and selector['type'] == 'select'
     assert top['type'] == 'fallback' and top['proxies'] == REGIONS
     assert len(set(AI)) == len(AI) == (7 if args.cat else 12)
     for group in [top, *pools]:
@@ -56,7 +58,7 @@ def main():
         assert group['interval'] == CLASH_CHECK_INTERVAL and group['lazy'] is False and group['hidden']
         group.update(url=PROBE, interval=2)
     for group in pools:
-        assert group['use'] == ['机场'] and group['tolerance'] == 200
+        assert group['use'] == ['机场'] and group['tolerance'] == (50 if group['name'] in manual else 200)
         assert group['type'] == 'url-test' and group['empty-fallback'] == 'REJECT'
     health = copy.deepcopy(cfg['proxy-providers']['机场']['health-check'])
     assert health['expected-status'] == automatic['expected-status'] == 204
@@ -123,7 +125,7 @@ def main():
         return Proxy
 
     nodes = []
-    for name in (*AI, 'HKG A', '香港 1', '美国 b', '美国 B 双倍', '美国 G', '新加坡 C'):
+    for name in (*AI, *pinned, *(x + ' 备用' for x in pinned), 'HKG A', '香港 1', '美国 b', '美国 B 双倍', '美国 G', '新加坡 C'):
         server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler(name))
         servers.append(server)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -220,12 +222,12 @@ def main():
                    for k,members in zip(REGIONS,AI_REGIONS.values())), 'Ordered pools contain only exact eligible exits')
             record(set(groups[AUTOMATIC]['all']) == {n['name'] for n in nodes},
                    'Emergency mode includes the entire eligible airport, including Hong Kong')
-            wait_for(lambda: all(GENERIC in h and (key not in AI or PROBE in h)
+            wait_for(lambda: all(GENERIC in h and (key not in AI + pinned or PROBE in h)
                                  for key, h in providers().items()))
             history = providers()
             record(not history[us[0]][PROBE]['alive'] and history[us[0]][GENERIC]['alive'],
                    'Generic 204 does not mask an invalid AI response')
-            record(all(PROBE not in h for key, h in history.items() if key not in AI),
+            record(all(PROBE not in h for key, h in history.items() if key not in AI + pinned),
                    'Airport lookalikes outside the curated names do not enter the AI probe')
             expected([us[1]], 'US beats faster European and Asian alternatives')
             state[contender] = (200, .19)
@@ -267,6 +269,12 @@ def main():
             reload(['HKG A'])
             wait_for(lambda: selected() == 'REJECT')
             record(fresh_request() is None, 'An empty curated pool rejects until manual intervention')
+            for group, (exit_name,) in manual.items():
+                choose(group)
+                record(selected() == 'REJECT' and fresh_request() is None, group + ' fails closed when absent')
+                reload([exit_name + ' 备用', exit_name, 'HKG A'])
+                expected([exit_name], group + ' selects exactly its named exit')
+                reload(['HKG A'])
             choose(AUTOMATIC)
             expected(['HKG A'], 'Explicit emergency selection can reach Hong Kong')
             reload(['香港 1'])
@@ -277,6 +285,15 @@ def main():
             state[us[1]] = (200, .02)
             reload([us[1], 'HKG A'])
             expected([us[1]], 'Returning eligible members restore default curated routing')
+            # Replay a saved legacy selection only in this throw-away controller.
+            from selection_compat import selection_plan
+            before = {'Jimmy · AI组': {'type': 'Selector', 'now': 'Jimmy · 自动节点'},
+                      'Jimmy · 自动节点': {'type': 'URLTest'},
+                      'Jimmy · 已下架': {'type': 'Selector', 'now': 'DIRECT'}}
+            plan, unresolved = selection_plan(before, api('/proxies')['proxies'])
+            record(plan == {TARGET: AUTOMATIC} and unresolved == {'已下架'}, 'Old selector names map unambiguously')
+            choose(plan[TARGET])
+            record(selected() in (us[1], 'HKG A'), 'Migrated selection references the current provider')
             result = dict(passed=len(checks), checks=checks, all_failed_exit=all_failed_exit,
                           interval_seconds=2, shipped_interval_seconds=CLASH_CHECK_INTERVAL,
                           boundary='Synthetic loopback HTTP, accelerated timer; no phone, region or account verification.')

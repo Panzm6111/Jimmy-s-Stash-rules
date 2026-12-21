@@ -47,7 +47,7 @@ class Subscriptions(unittest.TestCase):
         }
         members = [node for names in regions.values() for node in names]
         self.assertEqual(len(set(members)), 12)
-        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
+        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', '')]:
             config = v.load('config/' + filename)
             target = prefix + 'AI组'
             groups = {group['name']: group for group in config['proxy-groups']}
@@ -63,17 +63,17 @@ class Subscriptions(unittest.TestCase):
             self.assertFalse(set(default) & {'use', 'include-all', 'filter', 'tolerance'})
             emergency = groups[prefix+'自动节点']
             self.assertEqual(emergency['type'], 'url-test')
-            if prefix:
+            if 'clash' in filename:
                 self.assertEqual(emergency['expected-status'], 204)
                 self.assertTrue(emergency['include-all'])
             else:
                 self.assertEqual(emergency['use'], ['机场'])
             for group in [default, *(groups[prefix+k] for k in regions)]:
                 self.assertEqual(group['url'], 'https://chatgpt.com/')
-                self.assertEqual(group['interval'], 60 if prefix else 3)
+                self.assertEqual(group['interval'], 60 if 'clash' in filename else 3)
                 self.assertFalse(group.get('lazy', True))
                 self.assertTrue(group['hidden'])
-                if prefix:
+                if 'clash' in filename:
                     self.assertEqual(group['expected-status'], 200)
             for region,allowed in regions.items():
                 pool=groups[prefix+region]
@@ -85,14 +85,14 @@ class Subscriptions(unittest.TestCase):
                              '日本 B', '新加坡 A', '美国 B 备用', '德国 B', '台湾 D 1', '西班牙加速']:
                     self.assertEqual(bool(re.search(pool['filter'],name)), name in allowed, name)
                     self.assertRegex(name, emergency['filter'])
-                if prefix:
+                if 'clash' in filename:
                     self.assertEqual(pool['empty-fallback'], 'REJECT')
                     self.assertFalse(pool.get('proxies'))
                 else:
                     self.assertEqual(pool['proxies'], ['REJECT'])
             for name in ('剩余流量：12 GB', '跳转域名(请勿连接)', '套餐到期：测试'):
                 self.assertNotRegex(name, emergency['filter'])
-            resolvers = [url + '#' + target for url in AI_RESOLVERS] if prefix else list(AI_RESOLVERS)
+            resolvers = [url + '#' + target for url in AI_RESOLVERS] if 'clash' in filename else list(AI_RESOLVERS)
             policy = config['dns']['nameserver-policy']
             for rule in config['rules']:
                 fields = rule.split(',')
@@ -131,7 +131,7 @@ class Subscriptions(unittest.TestCase):
                 config = v.load(filename)
                 target = prefix + 'AI组'
                 dns = config['dns']['nameserver-policy']
-                resolvers = [url + '#' + target if prefix else url for url in AI_RESOLVERS]
+                resolvers = [url + '#' + target if 'clash' in filename else url for url in AI_RESOLVERS]
                 rules = config['rules']
                 first_set = next(i for i, r in enumerate(rules) if r.startswith('RULE-SET,'))
                 empty = {name: [] for name in config['rule-providers']}
@@ -154,18 +154,18 @@ class Subscriptions(unittest.TestCase):
         from curated_pools import LEAF_MEMBERS, AI_REGIONS
         expected = dict.fromkeys(('自动节点','美国','日本','香港','台湾','新加坡','其他地区','欧洲',*LEAF_MEMBERS), 50)
         expected.update(dict.fromkeys(AI_REGIONS,200))
-        for path, prefix in [('config/stash.yaml',''), ('config/clash-verge-auto.yaml','Jimmy · ')]:
+        for path, prefix in [('config/stash.yaml',''), ('config/clash-verge-auto.yaml','')]:
             with self.subTest(path=path):
                 groups = v.load(path)['proxy-groups']
                 self.assertEqual({g['name']:g['tolerance'] for g in groups if g['type']=='url-test'},
                                  {prefix + name: ms for name,ms in expected.items()})
                 for group in groups:
                     if group['name'].removeprefix(prefix) in LEAF_MEMBERS:
-                        self.assertEqual(group['interval'], 60 if prefix else 3)
+                        self.assertEqual(group['interval'], 60 if 'clash' in path else 3)
 
 
     def test_only_general_and_manual_selectors_show_airport_nodes(self):
-        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
+        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', '')]:
             groups = {g['name']: g for g in v.load('config/' + filename)['proxy-groups']}
             for name, group in groups.items():
                 if group.get('hidden'):
@@ -179,7 +179,7 @@ class Subscriptions(unittest.TestCase):
                 for n in ('最优速组','REJECT','美国','日本','香港','新加坡','台湾','欧洲','其他地区','自动节点','手动节点','DIRECT','AI组')])
 
     def test_retired_service_selectors_cannot_pin_the_native_stable_pool(self):
-        for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','Jimmy · ')]:
+        for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','')]:
             config=v.load('config/'+filename)
             groups={g['name']:g for g in config['proxy-groups']}
             self.assertEqual(groups[prefix+'AI组']['type'],'select')
@@ -188,7 +188,7 @@ class Subscriptions(unittest.TestCase):
             self.assertNotIn('cron',config)
 
     def test_tiktok_is_a_manual_group_selector(self):
-        for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','Jimmy · ')]:
+        for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','')]:
             groups={g['name']:g for g in v.load('config/'+filename)['proxy-groups']}
             self.assertEqual(groups[prefix+'TikTok'],dict(name=prefix+'TikTok',type='select',
                 proxies=[prefix+n for n in ('AI组','自动节点','日本','台湾','香港','新加坡','欧洲')]))
@@ -235,7 +235,7 @@ class Subscriptions(unittest.TestCase):
     def test_both_service_routes_retain_offline_coverage_and_ad_priority(self):
         from stash_ai_guard import AI_SUFFIXES, TIKTOK_ENTRY_HOSTS
         from app_route_audit import decision
-        for config_name, prefix in [('stash', ''), ('clash-verge-auto', 'Jimmy · ')]:
+        for config_name, prefix in [('stash', ''), ('clash-verge-auto', '')]:
             cfg = v.load('config/' + config_name + '.yaml')
             data = {k: [] for k in cfg['rule-providers']}
             for key in AI_SUFFIXES:
@@ -270,7 +270,7 @@ class Subscriptions(unittest.TestCase):
         from app_route_audit import decision
         from stash_ai_guard import AI_RESOLVERS
         domains = ('claude.ai', 'anthropic.com', 'claude.com', 'claudeusercontent.com')
-        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
+        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', '')]:
             cfg = v.load('config/' + filename)
             target = prefix + 'AI组'
             groups = {g['name']: g for g in cfg['proxy-groups']}
@@ -294,9 +294,9 @@ class Subscriptions(unittest.TestCase):
             keys = {'+.' + host for host in domains} | {'accounts.google.com', 'oauth2.googleapis.com'}
             self.assertNotIn('+.oauth2.googleapis.com', policy)
             self.assertNotIn('+.googleapis.com', policy)
-            if prefix:
+            if 'clash' in filename:
                 self.assertEqual(cfg['dns']['proxy-server-nameserver'], cfg['dns']['nameserver'])
-            expected = [r + '#' + target for r in AI_RESOLVERS] if prefix else list(AI_RESOLVERS)
+            expected = [r + '#' + target for r in AI_RESOLVERS] if 'clash' in filename else list(AI_RESOLVERS)
             for k in keys:
                 self.assertEqual(policy[k], expected)
 

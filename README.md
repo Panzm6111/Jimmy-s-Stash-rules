@@ -1,34 +1,45 @@
 # Jimmy 的 Stash 与 Clash 规则
 
-**ROUTE-20261219.2** 将三个实时中继域名后缀的匹配提前到远程规则集之前。[实时连接和首次加载](docs/AI-COVERAGE.md#实时连接和首次加载)
+**ROUTE-20261221.1** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
 
-按机场和客户端复制表中对应链接。原有地址继续有效，已订阅的设备刷新对应主配置即可。首次使用 Cat Rules 时另建配置并关联自己的私人机场。两个版本各自使用自己的节点名单。
+## 选择导入方式
+
+| 手上的链接 | 操作 |
+|---|---|
+| 本人专用订阅或 Stash 导入码 | 按机场和客户端导入一条，已包含节点与分流。无需另加机场覆写或 Merge。链接、二维码和下载文件都要保密。 |
+| 下表中的 GitHub 公共配置 | 含规则、DNS 和分组。按机场接入自己的节点，见 [Stash 本地覆写](docs/SUBSCRIBE.md) 或 [Clash 卡片 Merge](docs/CLASH-VERGE.md)。 |
+| 已在用的配置 | 刷新原地址即可。试用另一种方式时单独新建，保留原配置以便切回。 |
+
+### GitHub 公共配置
+
+下表保留四个稳定地址。两个机场共享分流、DNS 和广告处理逻辑，各自维护线路名单。
 
 | 版本 | Stash | Clash Verge |
 | --- | --- | --- |
 | NCloud Rules | [下载 stash.yaml](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash.yaml) | [下载 clash-verge-auto.yaml](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/clash-verge-auto.yaml) |
 | Cat Rules | [下载 stash-cat.yaml](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash-cat.yaml) | [下载 clash-verge-cat.yaml](https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/clash-verge-cat.yaml) |
 
+## 日常选线
+
 | 版本 | 最优速组 · 日常 | AI组 · 默认 |
 | --- | --- | --- |
 | NCloud Rules | 8 条 | AI Top12，依次为美国、欧洲、亚洲 |
-| Cat Rules | 7 条，不含印度 | AI Top7，依次为美国、欧洲、日本。欧洲按挪威 01、英国 02、挪威 02 回退 |
+| Cat Rules | 7 条，换入马来西亚 02、韩国家宽 03 | AI Top7 美国优先。另可选自动节点、日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 |
 
-总代理、YouTube 和 Telegram 默认最优速组，Netflix 默认美国。最优速组的切换容差为 50 ms，AI Top 组内为 200 ms。只在当前层失效后才进入下一层，恢复后优先回到前一层。AI组可手动选择全机场的「自动节点」，含香港，使用后需手动切回 Top。两者不自动互换。[节点与规则顺序](docs/ROUTING.md)
+Cat 的总代理和未匹配流量默认 AI组，手动节点首选美国-IEPL 01。NCloud 保持原选择。详见[两家初始选择](docs/ROUTING.md#selector-defaults)。最优速组的切换容差为 50 ms，AI Top 组内为 200 ms。只在当前层失效后才进入下一层，恢复后优先回到前一层。AI组可手动选择全机场的「自动节点」，含香港，使用后需手动切回 Top。三条固定手选独立于 Top7，不相互切换。[节点与规则顺序](docs/ROUTING.md)
 
-TikTok 默认选 AI组，可改选自动节点、日本、台湾、香港、新加坡、欧洲。两个版本都能从手动节点选择任一有效线路。Cat 的总代理还列出六个常用地区、六个大区，不展开单节点。
+TikTok 在 Cat 默认日本，在 NCloud 默认 AI组。两个版本都能从手动节点选择任一有效线路。Cat 的总代理还列出六个常用地区、六个大区，不展开单节点。
 
 ChatGPT、Gemini、Claude、国产 AI、Apple 智能以及已确认的登录和共享主机走 AI组。Google 搜索、GitHub 和 X 的共享主站也受影响。健康检查无法判断账号、实际地区或模型可用性。[覆盖范围与设备核对](docs/AI-COVERAGE.md)
 
 ## 使用
 
-- [Stash 导入](docs/SUBSCRIBE.md)时关联设备上的私人机场覆写，保留自有证书并刷新“机场”。如仅看到分组，请查看[节点排查](docs/SUBSCRIPTION.md#更新后只有分组没有节点)。
-- [Clash Verge 导入](docs/CLASH-VERGE.md)时将对应地址作为完整远程配置，建议开启 1440 分钟自动更新。私人机场与启动后备放在对应配置的私人 Merge。两套配置不要共用含节点的缓存或全局规则快照。
-- 两套规则共用分流、DNS、广告规则及更新流程。Stash 保留 HTTP 改写和脚本，Clash 做域名拦截。切换版本后检查机场名称、AI组、总代理和历史手选。
+- [iPhone 核对](docs/PHONE-CHECKLIST.md) · [节点缺失](docs/SUBSCRIPTION.md#更新后只有分组没有节点) · [Clash 规则集合](docs/CLASH-VERGE.md#首次启用后检查规则集合)
+- [广告排查](docs/ADBLOCKING.md) · [实时连接和首次加载](docs/AI-COVERAGE.md#实时连接和首次加载) · [节点稳定性监测](docs/NODE-STABILITY.md)
 
 ## 自动更新
 
-Stash 直订 29 份上游规则，Clash 直订 28 份。客户端每 24 小时尝试刷新。另有 7 份来源由 GitHub 每天北京时间 12:17 计划转换，有变化并通过检查后发布。策略组、内联后备和规则顺序随主配置更新。[更新说明](docs/UPDATES.md)
+私人订阅建议主配置每 24 小时更新。Stash 在设置中选择周期，Clash Verge 检查自动更新和 1440 分钟间隔。GitHub 公共配置的机场默认每 6 小时刷新。远程规则和脚本每 24 小时尝试更新。GitHub 每天北京时间 12:17 计划检查需要转换的公开规则。详见[各层更新方式](docs/UPDATES.md)。
 
 ## 需求、沟通和维护源
 

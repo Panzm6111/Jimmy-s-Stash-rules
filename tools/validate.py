@@ -449,8 +449,11 @@ class ProjectChecks(unittest.TestCase):
         from build_subscription import integrated, verify
         config = verify((ROOT / 'config/stash.yaml').read_text())
         expected = integrated()
-        self.assertEqual(config['http'], {
-            **expected['http'], 'mitm': list(dict.fromkeys(expected['http']['mitm']))})
+        expected['http']['mitm'] = list(dict.fromkeys(expected['http']['mitm']))
+        for call in expected['http']['script']:
+            call['name'] = call['name'].removeprefix('jimmy_')
+        self.assertEqual(config['http'], expected['http'])
+        self.assertEqual(set(config['script-providers']), {s['name'] for s in config['http']['script']})
         self.assertEqual(len(config['script-providers']), 13)
         # A LAN destination keeps the earlier direct exception even with an ad
         # hostname; private whitelist prepends and can override public ads.
@@ -474,7 +477,7 @@ class ProjectChecks(unittest.TestCase):
         requests = [h for h in config['http']['script'] if h['type'] == 'request']
         self.assertEqual(len(requests), 1)
         check = requests[0]
-        self.assertEqual(check['name'], 'jimmy_ads_self_check')
+        self.assertEqual(check['name'], 'ads_self_check')
         self.assertFalse(check['require-body'])
         self.assertIn('example.com', config['http']['mitm'])
         for url in ['https://example.com/jimmy-stash-check', 'http://example.com/jimmy-stash-check?start=1']:
@@ -545,10 +548,10 @@ class ProjectChecks(unittest.TestCase):
 
     def test_representative_route_order(self):
         fixtures = json.loads((ROOT / 'tests/fixtures/routes.json').read_text())
-        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', 'Jimmy · ')]:
+        for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', '')]:
             config = load('config/' + filename)
             for case in fixtures:
-                policy = case.get('clash_policy', case['policy']) if prefix else case['policy']
+                policy = case.get('clash_policy', case['policy']) if 'clash' in filename else case['policy']
                 expected = policy if policy in BUILTINS else prefix + policy
                 self.assertEqual(route(config, case.get('domain', ''), case.get('ip', ''),
                                        case.get('country', '')), expected, case)

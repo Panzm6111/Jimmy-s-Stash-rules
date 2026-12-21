@@ -22,7 +22,7 @@ class ClashChecks(unittest.TestCase):
                'api.frame.io','f.io','frameio-assets.s3.amazonaws.com',
                'adobegenuine.com',
                'adobe-services.com','adobe-identity.com','adobesunbreak.com']
-        for path,target in [('config/stash.yaml','Adobe'),('config/clash-verge-auto.yaml','Jimmy · Adobe')]:
+        for path,target in [('config/stash.yaml','Adobe'),('config/clash-verge-auto.yaml','Adobe')]:
             config=load(path)
             for host in hosts:self.assertEqual(route(config,host,country='CN'),target,host)
             for host in ['unrelated.s3.amazonaws.com','notadobe.com']:
@@ -37,7 +37,7 @@ class ClashChecks(unittest.TestCase):
         stash=load('config/stash.yaml')
         clash=load('config/clash-verge-auto.yaml')
         for config, domestic, ai, social in [(stash,'DIRECT','AI组','TikTok'),
-                                              (clash,'DIRECT','Jimmy · AI组','Jimmy · TikTok')]:
+                                              (clash,'DIRECT','AI组','TikTok')]:
             for host in ['eastmoneysec.com','eastmoneyloans.com',
                          'api.bilibili.com','api.m.jd.com','api.m.taobao.com',
                          'alibabacloud.com','quote.10jqka.com.cn']:
@@ -51,7 +51,7 @@ class ClashChecks(unittest.TestCase):
 
     def test_verified_fallback_domains_keep_their_proxy_policy_without_widening(self):
         from validate import route, load
-        for path, prefix in [('config/stash.yaml', ''), ('config/clash-verge-auto.yaml', 'Jimmy · ')]:
+        for path, prefix in [('config/stash.yaml', ''), ('config/clash-verge-auto.yaml', '')]:
             with self.subTest(path=path):
                 config = load(path)
                 for host in ['www.grammarly.com', 'auth.grammarly.com', 'config.extension.grammarly.com',
@@ -93,7 +93,7 @@ class ClashChecks(unittest.TestCase):
         self.assertEqual(set(render()), {'config/clash-verge-auto.yaml', 'config/clash-verge-cat.yaml'})
         for filename in ('config/clash-verge-auto.yaml',):
             config = yaml.safe_load((ROOT/filename).read_text(encoding='utf-8'))
-            prefix = 'Jimmy · '
+            prefix = ''
             groups = {g['name']:g for g in config['proxy-groups']}
             self.assertNotIn(prefix+'日本+美国', groups)
             pool = groups[prefix+'AI组']
@@ -177,11 +177,11 @@ class ClashChecks(unittest.TestCase):
     def test_full_remote_profile_has_all_structure_and_basic_maintained_ads(self):
         source=base_profile()
         full=yaml.safe_load(render()['config/clash-verge-auto.yaml'])
-        overlay=global_merge(source)
+        overlay=global_merge(source, prefix='')
         expected_groups=copy.deepcopy(overlay['proxy-groups'])
         from curated_pools import LEAF_MEMBERS
         for group in expected_groups:
-            if group['name'].removeprefix('Jimmy · ') in LEAF_MEMBERS:
+            if group['name'] in LEAF_MEMBERS:
                 del group['include-all']
                 group['use']=['机场']
         self.assertEqual(full['proxy-groups'][:-1],expected_groups)
@@ -197,7 +197,7 @@ class ClashChecks(unittest.TestCase):
         self.assertEqual(full['rules'],expected)
         self.assertNotIn('http',full);self.assertNotIn('script-providers',full)
         self.assertTrue(full['rule-providers']['基础广告']['url'].endswith('/meta/geo/geosite/category-ads.yaml'))
-        self.assertEqual(full['proxy-providers']['机场']['proxy'],'Jimmy · 订阅更新')
+        self.assertEqual(full['proxy-providers']['机场']['proxy'],'订阅更新')
         self.assertEqual(full['proxy-providers']['机场']['header'],{'User-Agent':['clash-verge/v2.5.8']})
         self.assertEqual(full['proxy-providers']['机场']['interval'],21600)
         health=full['proxy-providers']['机场']['health-check']
@@ -215,7 +215,7 @@ class ClashChecks(unittest.TestCase):
         from service_health import ENDPOINTS
         self.assertEqual(len(pools), 12)
         for group in pools:
-            name = group['name'].removeprefix('Jimmy · ')
+            name = group['name']
             self.assertEqual(group['hidden'], name != 'TikTok')
             if name in LEAF_MEMBERS:
                 self.assertEqual(group['use'], ['机场'])
@@ -228,12 +228,12 @@ class ClashChecks(unittest.TestCase):
             self.assertEqual(group['url'], ENDPOINTS.get(name, 'https://www.gstatic.com/generate_204'))
         for g in full['proxy-groups']:
             if g['type']!='select':continue
-            if g['name'] in {'Jimmy · 手动节点','Jimmy · 总代理'}:self.assertTrue(g['include-all'])
+            if g['name'] in {'手动节点','总代理'}:self.assertTrue(g['include-all'])
             else:
                 self.assertFalse(g.get('include-all',False));self.assertNotIn('use',g)
         groups={g['name']:g for g in full['proxy-groups']}
         for name in ('Adobe','总代理'):
-            self.assertIn('Jimmy · 手动节点',groups['Jimmy · '+name]['proxies'])
+            self.assertIn('手动节点',groups[name]['proxies'])
 
     def test_new_remote_structure_is_not_frozen_in_local_private_merge(self):
         source=base_profile()
@@ -245,8 +245,8 @@ class ClashChecks(unittest.TestCase):
         updated=remote_profile(source)
         updated['proxy-providers']['机场'].update(private['proxy-providers']['机场'])
         updated['dns'].update(private['dns'])
-        self.assertEqual(updated['rules'][0],'RULE-SET,新增测试集,Jimmy · 新增测试组')
-        self.assertIn('Jimmy · 新增测试组',{g['name'] for g in updated['proxy-groups']})
+        self.assertEqual(updated['rules'][0],'RULE-SET,新增测试集,新增测试组')
+        self.assertIn('新增测试组',{g['name'] for g in updated['proxy-groups']})
         self.assertEqual(updated['proxy-providers']['机场']['url'],private['proxy-providers']['机场']['url'])
         self.assertFalse(updated['dns']['enable'])
 
@@ -257,9 +257,9 @@ class ClashChecks(unittest.TestCase):
                      'roovza-launches.appsflyersdk.com','roovza.inapps.appsflyersdk.com',
                      'roovza.launches.appsflyersdk.com','roovza.skadsdk.appsflyersdk.com',
                      'www.instagram.com','help.x.com','www.facebook.com','discord.com','web.whatsapp.com']:
-            self.assertEqual(route(config,host,country='CN'),'Jimmy · TikTok',host)
-        self.assertEqual(route(config,'analytics.tiktok.com'),'Jimmy · 广告拦截')
-        self.assertEqual(route(config,'github.com'),'Jimmy · AI组')
+            self.assertEqual(route(config,host,country='CN'),'TikTok',host)
+        self.assertEqual(route(config,'analytics.tiktok.com'),'广告拦截')
+        self.assertEqual(route(config,'github.com'),'AI组')
 
 if __name__ == '__main__':
     unittest.main()

@@ -58,7 +58,7 @@ class RouteDeltaTests(unittest.TestCase):
             self.assertEqual(report['sources'], 1)
             self.assertEqual([p['changed'] for p in report['profiles']], [1, 1, 1, 1])
             self.assertEqual([p['changes'][0]['before'] for p in report['profiles']],
-                             ['Unknown', 'Jimmy · Unknown'] * 2)
+                             ['Unknown', 'Unknown'] * 2)
             with self.assertRaises(ValueError):
                 delta.audit_changes(root, [])
             (root / path).write_bytes(b'payload: ["different.example.org"]')

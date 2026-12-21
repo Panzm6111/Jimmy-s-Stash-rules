@@ -256,7 +256,7 @@ def compose(source, template=None):
 
 
 def render(config):
-    return ('# JIMMY-STASH 本机私人节点快照；含连接凭据，不公开、不提交、不转发。\n'
+    return ('# STASH 本机私人节点快照；含连接凭据，不公开、不提交、不转发。\n'
             '# 本文件可直接作为主配置导入，不需要私人覆写或替换订阅URL。\n'
             '# 首次导入：总代理默认最优速组；使用规则模式。\n'
             '# 自动节点和地区池按 URL 测试延迟选最快节点；其他地区为五地区以外的全部候选。\n'

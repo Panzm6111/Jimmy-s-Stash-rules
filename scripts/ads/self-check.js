@@ -9,7 +9,7 @@
  */
 (() => {
   let output = {};
-  const version = 'AD-20261215.1', key = 'jimmy.ads.diag.session.v1';
+  const version = 'AD-20261221.1', key = 'jimmy.ads.diag.session.v1';
   const modules = [{"id": "alipan", "name": "阿里云盘广告专项"}, {"id": "bilibili", "name": "哔哩哔哩广告处理"}, {"id": "cainiao", "name": "菜鸟广告专项"}, {"id": "jingdong", "name": "京东广告专项"}, {"id": "luckin", "name": "瑞幸咖啡广告专项"}, {"id": "meituan", "name": "美团广告专项"}, {"id": "taobao", "name": "淘宝开屏广告处理"}, {"id": "tieba", "name": "贴吧开屏广告处理"}, {"id": "wechat-articles", "name": "微信广告专项"}, {"id": "weibo", "name": "微博开屏广告处理"}, {"id": "xiaohongshu", "name": "小红书开屏广告处理"}, {"id": "zhihu", "name": "知乎广告专项"}];
   const labels = {
     'url-unmatched':'脚本已进入，但URL未匹配',
@@ -128,11 +128,11 @@
       session.until === 0 ? '已手动停止；不再新增记录。' : '15分钟已结束；不再新增记录。';
     const empty = total === 0 ? '<p>目前没有本轮处理记录。这不能直接证明MITM失败：可能尚未发出新请求、URL未匹配、脚本资源未更新、使用缓存或流量没有进入HTTP引擎。</p>' : '';
     const body = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<meta name="referrer" content="no-referrer"><title>Jimmy Stash 去广告自检</title>' +
+      '<meta name="referrer" content="no-referrer"><title>Stash 去广告自检</title>' +
       '<style>body{font:16px/1.65 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 18px;color:#202124;background:#fff}' +
       'a{display:inline-block;margin:6px 12px 6px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:10px;text-align:left;vertical-align:top}' +
       '.notice{background:#eef4ff;padding:12px;border-radius:8px}small{color:#555}</style></head><body>' +
-      '<h1>Jimmy Stash 去广告自检</h1><p>页面版本：' + version + '；实际请求协议：<strong>' + protocol + '</strong>。</p>' +
+      '<h1>Stash 去广告自检</h1><p>页面版本：' + version + '；实际请求协议：<strong>' + protocol + '</strong>。</p>' +
       '<div class="notice">看到此页面，说明本次自检请求已执行Stash请求脚本。' +
       (protocol === 'https' ? '本次HTTPS请求也通过了example.com的解密处理。' : '本次是HTTP请求，尚不能证明HTTPS解密有效。') +
       '这不证明淘宝等App已命中，也不证明开屏广告已去除。</div>' +

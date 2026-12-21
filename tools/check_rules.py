@@ -20,9 +20,9 @@ def release_identity():
     version = CLASH_ROUTING_VERSION
     for filename, _ in PROFILES:
         source = (ROOT / filename).read_text(encoding='utf8')
-        markers = re.findall(r'^# JIMMY-ROUTING (ROUTE-[0-9.]+)', source, re.M)
+        markers = re.findall(r'^# ROUTING (ROUTE-[0-9.]+)', source, re.M)
         stamp = config_stamp(yaml.safe_load(source)).strip()
-        if markers != [version] or re.findall(r'^# JIMMY-CONFIG .*$', source, re.M) != [stamp]:
+        if markers != [version] or re.findall(r'^# CONFIG .*$', source, re.M) != [stamp]:
             raise ValueError('Wrong routing version or configuration checksum: ' + filename)
         print(filename, version, stamp, flush=True)
     for filename in ('README.md', 'docs/AI-COVERAGE.md', 'docs/ROUTING.md', 'docs/SUBSCRIBE.md'):

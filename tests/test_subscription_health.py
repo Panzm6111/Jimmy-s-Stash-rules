@@ -13,7 +13,7 @@ import validate as v
 class HealthChecks(unittest.TestCase):
     def test_reviewed_domain_ads_both_clients_and_clock_order(self):
         expected = set(v.load('rules/app-ads.yaml')['payload'])
-        self.assertEqual(len(expected), 43)
+        self.assertEqual(len(expected), 45)
         for file, prefix in a.PROFILES:
             cfg = v.load(file)
             sets = v.provider_rules(cfg)
@@ -47,7 +47,7 @@ class HealthChecks(unittest.TestCase):
         self.assertEqual(len(convert(raw,'classical_text')[0]),3)
         with self.assertRaises(ValueError):
             convert(raw+b'DOMAIN-KEYWORD,newai\n','sukka_ai_text')
-        for filename,prefix in [('stash',''),('clash-verge-auto','Jimmy · ')]:
+        for filename,prefix in [('stash',''),('clash-verge-auto','')]:
             cfg=v.load('config/'+filename+'.yaml')
             for sets in (v.provider_rules(cfg),{name:[] for name in cfg['rule-providers']}):
                 for host in ('openai-hub.com','openai.wf','openailab.com','not-openai.example',
@@ -147,7 +147,7 @@ class HealthChecks(unittest.TestCase):
                      'emcharts.dftzj.com', 'marketing.dfcfs.com', 'api.bilibili.com',
                      'edith.xiaohongshu.com', 'www.douyin.com', 'api.weixin.qq.com',
                      'open.weixin.qq.com', 'mobilegw.alipay.com', 'ebsnew.boc.cn')
-        for filename, prefix in [('stash', ''), ('clash-verge-auto', 'Jimmy · ')]:
+        for filename, prefix in [('stash', ''), ('clash-verge-auto', '')]:
             cfg = v.load('config/' + filename + '.yaml')
             sets = {name: [] for name in cfg['rule-providers']}
             sets['基础广告'] = ['DOMAIN,' + host for host in sensitive]
@@ -163,7 +163,7 @@ class HealthChecks(unittest.TestCase):
             # Explicit ad-only rules still take priority over domestic fallbacks.
             sets['TikTok广告'] = ['DOMAIN,ads.eastmoney.com']
             self.assertEqual(a.decision(cfg, sets, 'ads.eastmoney.com')[0], prefix + '广告拦截')
-            if not prefix:
+            if 'clash' not in filename:
                 sets['App广告域名'] = ['DOMAIN,ad123.eastmoney.com']
                 self.assertEqual(a.decision(cfg, sets, 'ad123.eastmoney.com')[0], '广告拦截')
 
@@ -226,7 +226,7 @@ class HealthChecks(unittest.TestCase):
             self.assertTrue(direct<=monitored)
 
     def test_domestic_routes_cannot_inherit_group_proxy(self):
-        for filename,prefix in [('config/stash.yaml',''),('config/clash-verge-auto.yaml','Jimmy · ')]:
+        for filename,prefix in [('config/stash.yaml',''),('config/clash-verge-auto.yaml','')]:
             config=v.load(filename)
             domestic=next(g for g in config['proxy-groups'] if g['name']==prefix+'国内直连')
             domestic['proxies']=[prefix+'ai','DIRECT']

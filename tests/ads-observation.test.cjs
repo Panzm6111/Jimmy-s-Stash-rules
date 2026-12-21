@@ -156,7 +156,7 @@ test('missing storage, read/write failures and failed writes never change done o
 
 test('legacy diagnostic argument still emits exactly its fixed log without requiring a session', () => {
   for (const store of [undefined, storage(), storage({[sessionKey]: JSON.stringify(session)})]) {
-    assert.deepEqual(execute(store, 'diagnostic=1'), [`[JimmyAds][${moduleId}][${version}] changed`]);
+    assert.deepEqual(execute(store, 'diagnostic=1'), [`[Ads][${moduleId}][${version}] changed`]);
   }
 });
 

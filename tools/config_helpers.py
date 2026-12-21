@@ -14,7 +14,7 @@ class ConfigDumper(yaml.SafeDumper): pass
 def config_stamp(config):
     """Stable across line endings and key ordering. Sequence order is significant."""
     raw = json.dumps(config, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
-    return '# JIMMY-CONFIG ' + hashlib.sha256(raw.encode('utf-8')).hexdigest()[:16] + '\n'
+    return '# CONFIG ' + hashlib.sha256(raw.encode('utf-8')).hexdigest()[:16] + '\n'
 
 def dump(data):
     return yaml.dump(data, Dumper=ConfigDumper, allow_unicode=True, sort_keys=False, width=120)
@@ -61,6 +61,16 @@ def script_references(config):
         if set(provider) != {'url', 'interval'} or provider['interval'] != 86400:
             raise ValueError('unexpected script provider declaration')
         provider['url'] = RAW + path.relative_to(ROOT).as_posix() + '?v=' + SCRIPT_VERSION
+    # Names in imported profiles and the corresponding HTTP invocations must
+    # change together. Preserve upstream URLs and the module identifiers.
+    providers = result.get('script-providers', {})
+    if providers:
+        aliases = {name: name.removeprefix('jimmy_') for name in providers}
+        if not all(aliases.values()) or len(set(aliases.values())) != len(aliases):
+            raise ValueError('ambiguous script names')
+        for call in result['http']['script']:
+            call['name'] = aliases[call['name']]
+        result['script-providers'] = {aliases[k]: v for k, v in providers.items()}
     if 'mitm' in result.get('http', {}):
         result['http']['mitm'] = list(dict.fromkeys(result['http']['mitm']))
     return result
