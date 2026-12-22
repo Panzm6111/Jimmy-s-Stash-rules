@@ -9,6 +9,31 @@ import cloud_update as cloud
 import validate as v
 
 class Subscriptions(unittest.TestCase):
+    def test_ai_app_and_widget_routes_do_not_depend_on_match_or_the_parent_app(self):
+        from airports import PROFILES
+        from stash_ai_guard import APP_AUTH, APP_SUFFIXES, RTC_HOSTS, AI_RESOLVERS
+        for filename, _ in PROFILES:
+            config = v.load(filename)
+            resolvers = [s+'#AI组' if 'clash' in filename else s for s in AI_RESOLVERS]
+            dns = config['dns']['nameserver-policy']
+            # An installed selector can keep DIRECT. Exercise cold starts too.
+            config['rules'][-1] = 'MATCH,DIRECT'
+            with patch.object(v, 'provider_rules', return_value={k:[] for k in config['rule-providers']}):
+                for host in ('ios.chat.openai.com', 'ws.chatgpt.com', 'auth.openai.com',
+                             'files.oaiusercontent.com', 'cdn.oaistatic.com', 'gemini.google.com',
+                             'api.anthropic.com', 'api.perplexity.ai', 'grok.com', 'api.deepseek.com',
+                             'hatch-api.meta.ai', 'copilot.microsoft.com', 'www.kimi.com',
+                             *APP_AUTH, *RTC_HOSTS):
+                    self.assertEqual(v.route(config, host, country='CN'), 'AI组', (filename,host))
+                for host in APP_AUTH + RTC_HOSTS:
+                    self.assertEqual(dns[host], resolvers)
+                for host in APP_SUFFIXES:
+                    self.assertEqual(v.route(config, 'api.'+host, country='CN'), 'AI组')
+                    self.assertEqual(dns['+.'+host], resolvers)
+                for host in ('unrelated.googleapis.com','api.apple-cloudkit.com','stun.qq.com',
+                             'api.revenuecat.com.invalid','notchatgpt.com','other.cloudflare.com'):
+                    self.assertNotEqual(v.route(config,host), 'AI组', host)
+
     def test_muse_and_shared_services_on_both_airports(self):
         from airports import PROFILES
         from stash_ai_guard import AI_RESOLVERS
@@ -40,7 +65,7 @@ class Subscriptions(unittest.TestCase):
             for host, expected in [('m.facebook.com','AI组'), ('www.instagram.com','TikTok'),
                                    ('analytics.tiktok.com','广告拦截'), ('www.jd.com','DIRECT'),
                                    ('prod.do.dsp.mp.microsoft.com','Microsoft'),
-                                   ('substrate.office.com','Microsoft'), ('api.revenuecat.com','总代理')]:
+                                   ('substrate.office.com','Microsoft'), ('api.revenuecat.com','AI组')]:
                 self.assertEqual(v.route(config, host), expected, (filename, host))
             with patch.object(v,'provider_rules', return_value={
                     k: ['DOMAIN,pixel.facebook.com'] if k == '基础广告' else []

@@ -1,6 +1,6 @@
 # Jimmy 的 Stash 与 Clash 规则
 
-**ROUTE-20261223.1** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
+**ROUTE-20261223.2** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
 
 ## 选择导入方式
 

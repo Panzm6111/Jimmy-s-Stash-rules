@@ -135,8 +135,6 @@ def remote_integrated(cat=False, *, smart=True):
         'DOMAIN,prod.do.dsp.mp.microsoft.com,Microsoft',
         'DOMAIN,substrate.office.com,Microsoft',
     ]
-    slot = config['rules'].index('RULE-SET,通用代理,总代理')
-    config['rules'][slot:slot] = ['DOMAIN,api.revenuecat.com,总代理']
     config['proxy-providers']['机场']['interval'] = 86400
     if smart:
         from stash_smart import apply_smart

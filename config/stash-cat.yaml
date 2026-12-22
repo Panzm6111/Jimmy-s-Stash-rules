@@ -2,7 +2,7 @@
 # Stash · Cat Rules · 由 tools/build_subscription.py 生成。
 # 固定地址：https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash-cat.yaml
 # STASH AD-20261221.1；多节点组使用 smart。
-# ROUTING ROUTE-20261223.1；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
+# ROUTING ROUTE-20261223.2；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
 # AI-DNS-20261108.1；需Stash iOS 5.1+；节点解析独立，测速不代表ChatGPT地区可用。
 # MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。
 # 已整合40款现有专项，12份响应JS使用原生URL加载；扩展域名规则默认启用。
@@ -16,7 +16,7 @@
 # 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md
 # 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认AI组，旧设备可能保留手选。
 # 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。
-# CONFIG dc79883f295e7494
+# CONFIG 9b3f418ee89cf027
 proxy-providers:
   机场:
     type: http
@@ -58,12 +58,31 @@ dns:
     +.metaaivm.com: *id001
     +.metaaiusercontent.com: *id001
     +.xx.fbcdn.net: *id001
+    +.chub.ai: *id001
+    +.charhub.io: *id001
+    +.wyvern.chat: *id001
+    +.sillytavern.app: *id001
+    +.sillytavern.wiki: *id001
+    +.aicharactercards.com: *id001
+    +.parallel.ai: *id001
     ar.graph.meta.com: *id001
     www.meta.com: *id001
     graph.facebook.com: *id001
     www.facebook.com: *id001
     accountscenter.instagram.com: *id001
     graph.instagram.com: *id001
+    api.revenuecat.com: *id001
+    oauthaccountmanager.googleapis.com: *id001
+    identitytoolkit.googleapis.com: *id001
+    securetoken.googleapis.com: *id001
+    stun.cloudflare.com: *id001
+    turn.cloudflare.com: *id001
+    stun.l.google.com: *id001
+    stun1.l.google.com: *id001
+    stun2.l.google.com: *id001
+    stun3.l.google.com: *id001
+    stun4.l.google.com: *id001
+    desktopcommander.app: *id001
     +.gemini.google.com: *id001
     +.gemini.google: *id001
     +.gemini.gstatic.com: *id001
@@ -917,12 +936,31 @@ rules:
 - DOMAIN-SUFFIX,metaaivm.com,AI组
 - DOMAIN-SUFFIX,metaaiusercontent.com,AI组
 - DOMAIN-SUFFIX,xx.fbcdn.net,AI组
+- DOMAIN-SUFFIX,chub.ai,AI组
+- DOMAIN-SUFFIX,charhub.io,AI组
+- DOMAIN-SUFFIX,wyvern.chat,AI组
+- DOMAIN-SUFFIX,sillytavern.app,AI组
+- DOMAIN-SUFFIX,sillytavern.wiki,AI组
+- DOMAIN-SUFFIX,aicharactercards.com,AI组
+- DOMAIN-SUFFIX,parallel.ai,AI组
 - DOMAIN,ar.graph.meta.com,AI组
 - DOMAIN,www.meta.com,AI组
 - DOMAIN,graph.facebook.com,AI组
 - DOMAIN,www.facebook.com,AI组
 - DOMAIN,accountscenter.instagram.com,AI组
 - DOMAIN,graph.instagram.com,AI组
+- DOMAIN,api.revenuecat.com,AI组
+- DOMAIN,oauthaccountmanager.googleapis.com,AI组
+- DOMAIN,identitytoolkit.googleapis.com,AI组
+- DOMAIN,securetoken.googleapis.com,AI组
+- DOMAIN,stun.cloudflare.com,AI组
+- DOMAIN,turn.cloudflare.com,AI组
+- DOMAIN,stun.l.google.com,AI组
+- DOMAIN,stun1.l.google.com,AI组
+- DOMAIN,stun2.l.google.com,AI组
+- DOMAIN,stun3.l.google.com,AI组
+- DOMAIN,stun4.l.google.com,AI组
+- DOMAIN,desktopcommander.app,AI组
 - DOMAIN-SUFFIX,gemini.google.com,AI组
 - DOMAIN-SUFFIX,gemini.google,AI组
 - DOMAIN-SUFFIX,gemini.gstatic.com,AI组
@@ -2304,7 +2342,6 @@ rules:
 - RULE-SET,网络校时,DIRECT
 - DOMAIN-SUFFIX,pool.ntp.org,DIRECT
 - DOMAIN,ntp.nasa.gov,DIRECT
-- DOMAIN,api.revenuecat.com,总代理
 - RULE-SET,通用代理,总代理
 - GEOIP,CN,DIRECT
 - RULE-SET,手机广告补充,广告拦截

@@ -1,6 +1,14 @@
 # AI 分流与设备核对
 
-ROUTE-20261223.1 保留一个 AI 入口。两端都显示为 `AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+ROUTE-20261223.2 保留一个 AI 入口。两端都显示为 `AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+
+## iPhone 小组件
+
+Stash 保持规则模式。ChatGPT、Gemini、Claude、Grok、DeepSeek、Muse 等应用和小组件只要通过隧道请求相同服务域名，就会使用相同的 AI 规则和 DNS。无需按小组件名称配置。普通 Apple 服务仍按 Apple 组处理。
+
+Google 账号、Firebase 认证与令牌刷新、RevenueCat 订阅校验，以及指定的 Google 和 Cloudflare 实时通信主机会跟随 AI 组。其他应用访问这些共用主机也会使用 AI 出口。没有把整片云服务域名或全部 UDP 放入 AI 组。
+
+核实时先看主配置已刷新，再打开小组件并检查新增连接。对 ChatGPT 可核对 `ios.chat.openai.com`、`ws.chatgpt.com` 和资源域名。小组件有时只显示已有数据或打开应用，系统也会调度刷新。看不到新连接时，不能单凭界面判断代理失败。[Apple 小组件网络说明](https://developer.apple.com/documentation/widgetkit/making-network-requests-in-a-widget-extension) · [OpenAI 网络说明](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)
 
 ## Meta Muse
 
@@ -80,7 +88,7 @@ Google 登录页 `accounts.google.com` 与令牌交换、刷新主机 `oauth2.go
 
 两端为 AI 域名分类及明确主机配置 1.1.1.1、8.8.8.8 的加密 DNS，通过 AI组发起。机场节点自己的域名单独解析，避免连接代理时循环依赖。本版 Stash iOS 5.1+ 使用 `follow-rule`，Clash 绑定具名代理组。语音 IP 规则使用 `no-resolve`。[Stash DNS](https://stash.wiki/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
-1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261223.1**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
+1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261223.2**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
 2. 查看 `AI组` 当前选择，日常使用对应的 `AI Top12` 或 `AI Top7`。如果客户端保留了上次应急选择，需手动切回。等候规则集更新，重新打开 AI 应用并新建连接。旧的长连接可能继续使用原出口。
 3. 在连接记录看业务域名、命中策略与最终节点。例如 ChatGPT 的 `ws.chatgpt.com`、Claude 的 `api.anthropic.com`、Gemini 的 `generativelanguage.googleapis.com` 应当收敛到同一 AI组。若发现香港，先检查是否选中了全机场。默认池出现香港出口或出现意外直连时，核对规则模式、主配置版本、私人覆写和机场出口。
 

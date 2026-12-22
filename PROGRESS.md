@@ -2,16 +2,16 @@
 
 <a id="current"></a>
 
-## 2026-12-23 · ROUTE-20261223.1 · AD-20261221.1
+## 2026-12-23 · ROUTE-20261223.2 · AD-20261221.1
 
-刷新原主配置。两家订阅同步 [Meta Muse 分流和 DNS](docs/AI-COVERAGE.md#meta-muse)，覆盖共用登录与素材域名。增加 Microsoft 和 RevenueCat 接口。Clash 新增可见的[规则下载](docs/CLASH-VERGE.md#规则下载)组，机场更新和业务出口保持独立。Stash 沿用 Smart 与完整国内服务。广告脚本版本不变。
+刷新原主配置。两家订阅同步 [Meta Muse 分流和 DNS](docs/AI-COVERAGE.md#meta-muse)，覆盖共用登录与素材域名。本次补充 [AI 应用与小组件](docs/AI-COVERAGE.md#iphone-小组件)用到的服务、共享登录、订阅校验和实时通信主机。Microsoft 组补充 Office 和更新接口。Clash 新增可见的[规则下载](docs/CLASH-VERGE.md#规则下载)组，机场更新和业务出口保持独立。Stash 沿用 Smart 与完整国内服务。广告脚本版本不变。
 
 | 版本 | Stash 标记 | Clash 标记 |
 | --- | --- | --- |
-| Cat | dc79883f295e7494 | d9ffa74528cb7ada |
-| NCloud | a05eaac89d6c7132 | 8eefcaa5a1554573 |
+| Cat | 9b3f418ee89cf027 | cceb969028a46b93 |
+| NCloud | a4eacc4fb7a3c2a5 | 48a6869a121926c9 |
 
-本版公版 Stash 1,421 条、40 个集合，Clash 1,415 条、38 个集合。30 个直订源和 7 个转换源已复核，884 项应用分流检查通过。下载试验使用隔离内核，实际服务可用性与应用登录需分别验证。
+本版公版 Stash 1,439 条、40 个集合，Clash 1,433 条、38 个集合。30 个直订源和 7 个转换源已复核，928 项应用分流检查通过。下载试验使用隔离内核，实际服务可用性与应用登录需分别验证。
 
 ## 2026-12-21 · ROUTE-20261221.2 · AD-20261221.1
 

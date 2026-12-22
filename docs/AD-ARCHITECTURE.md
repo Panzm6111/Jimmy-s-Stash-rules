@@ -1,6 +1,6 @@
 # Stash 去广告：当前实现、修复证据与排查规格
 
-当前分流 **ROUTE-20261223.1**，广告脚本版 **AD-20261221.1**。两端共享 45 条精确广告主机规则，Stash 另有 49 条原生动作、12 份响应脚本和 1 份手动自检。原有 59 个精确 MITM 主机不变，包含自检域名。技术清单见第 9 节。历史版本的设备记录仅作对照。
+当前分流 **ROUTE-20261223.2**，广告脚本版 **AD-20261221.1**。两端共享 45 条精确广告主机规则，Stash 另有 49 条原生动作、12 份响应脚本和 1 份手动自检。原有 59 个精确 MITM 主机不变，包含自检域名。技术清单见第 9 节。历史版本的设备记录仅作对照。
 
 本轮将两个独立广告主机移入共享精确表，优先于通用分流。Stash 另参考 [Blackmatrix7 的高德开屏端点](https://github.com/blackmatrix7/ios_rule_script/blob/master/rewrite/Stash/Advertising/Advertising.stoverride#L530)，限 `m5.amap.com` 的完整 `/ws/valueadded/alimama/splash_screen` 路径。允许尾斜杠和查询，不扩至目录、其他主机或子路径。Clash 保持域名层处理。离线核对无法证明手机实际发出该开屏请求。
 
@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 13份JS通过`script-providers.<name>.url`引用本仓库原路径，并带公开`?v=AD-20261221.1`版本参数以与旧资源缓存区分，`interval: 86400`。刷新主配置取得新URL、主机和handler，脚本正文仍由Stash联网加载；自检页及观察行显示实际运行版本，下载成功不能冒充执行成功。新主机/handler必须刷新主配置。恢复的非空URL声明继续保留，不回到content-only；精确版本URL也加入发布后下载和字节校验。本轮补齐微博广告字段、相关主机与HTTP匹配；逐项范围见接入明细。
 
-首次更新时保留已能用的本机私人覆写和证书。停用额外 App 专项、旧整合“广告增强”、expanded 及其同名副本。刷新**原主配置**并确认头部 ROUTE-20261223.1、MOBILE-AD-20261102.1 及 AD-20261221.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人 URL 不写进公共配置，不需要重填已生效的私人接入。
+首次更新时保留已能用的本机私人覆写和证书。停用额外 App 专项、旧整合“广告增强”、expanded 及其同名副本。刷新**原主配置**并确认头部 ROUTE-20261223.2、MOBILE-AD-20261102.1 及 AD-20261221.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人 URL 不写进公共配置，不需要重填已生效的私人接入。
 
 **当前需求是整合入口，不设置逐App开关，也不另装expanded。** 主配置内的专项随主配置共同启用；额外覆写的启停不能撤销内置处理。“广告拦截→DIRECT”只控制域名路由，暂停HTTPS改写需关闭HTTP/MITM并重建连接。单App模块文件不是手机上的待安装清单。
 
@@ -164,7 +164,7 @@ AD-20261020.5补充：微博增加api/mapi的weibo.cn与weibo.com精确主机，
 | 项目 | 实际值 |
 |---|---|
 | app_modules | 40 |
-| public_main_rules | 1,421 |
+| public_main_rules | 1,439 |
 | basic_ad_payload | 38 |
 | expanded_ad_payload | 38,066 |
 | app_domain_rules | 45 |
@@ -760,10 +760,10 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `b34dad15db404fbcb30922c0d967792830133f65e422384ce2802ddd92fb71c4` |
-| [config/clash-verge-auto.yaml](../config/clash-verge-auto.yaml) | `667af1345d7afb9678fb9dd1137e11019a8d6127996b6e8ef002ef6da6752b9b` |
-| [config/stash-cat.yaml](../config/stash-cat.yaml) | `321d31b19257ea56ee6059f60366ddad39c61b47909e37b8799934ad4fe121dc` |
-| [config/clash-verge-cat.yaml](../config/clash-verge-cat.yaml) | `eceb5becdf03ae4dd8b663f76689c4fcb9fae384318d85d3e414841466f40c6f` |
+| [config/stash.yaml](../config/stash.yaml) | `93769a1f1d43ec564cd7eae082fdf611d1b0bd8adb9e70dbf42872fb1c9cf32f` |
+| [config/clash-verge-auto.yaml](../config/clash-verge-auto.yaml) | `1d7a785431cc1ee0ffdb1f4ee3f021918a1c36d352837887cb3be99bfd7cf9f2` |
+| [config/stash-cat.yaml](../config/stash-cat.yaml) | `b1966b05c403ef31348f7a518fa1adc7cbc6a8b79572014523b5414530bb0031` |
+| [config/clash-verge-cat.yaml](../config/clash-verge-cat.yaml) | `c67b02d1b21bc83370b16d772d8ca161f7af3d06e3b05ab848ead83eaebd2944` |
 | [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `2a54d9ee2776da276c4c8cbfb428fbdbbb191b15bb92fba1f5c454c7faffa169` |
 | [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `31e3c2536e6923d3f01ffffe90f3b7a23f1dbf202e1f9940eb4aee3ddd8d7d7f` |
 | [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `d02e7aa2843c84ce9f0d56f3d94fa9cfd5415c17eb9beda4d8b175af4ecdeac3` |

@@ -1,8 +1,8 @@
 # 分流与地区节点池
 
-## 当前分流（Stash / Clash ROUTE-20261223.1）
+## 当前分流（Stash / Clash ROUTE-20261223.2）
 
-Meta Muse 及共用的 Meta、Facebook 登录和资源优先走 [AI组](AI-COVERAGE.md#meta-muse)。Office 和 Windows 更新服务的两个补充主机走 Microsoft，RevenueCat 订阅接口走总代理。Clash 增加可见的[规则下载](CLASH-VERGE.md#规则下载)组。Stash 沿用原生资源更新和完整国内规则。
+Meta Muse 及共用的 Meta、Facebook 登录和资源优先走 [AI组](AI-COVERAGE.md#meta-muse)。Office 和 Windows 更新服务的两个补充主机走 Microsoft，Google 账号、Firebase 认证和 RevenueCat 订阅校验走 AI组。Clash 增加可见的[规则下载](CLASH-VERGE.md#规则下载)组。Stash 沿用原生资源更新和完整国内规则。
 
 本版保留 NCloud Rules 的原入口，新增 Cat Rules 的两个[订阅入口](../README.md)。分流、DNS 和广告规则在同一客户端的两版之间保持一致。选线、线路名称和机场缓存分开维护。
 
@@ -52,7 +52,7 @@ App 广告域名仅含审核过的完整主机，沿用广告策略组。仅凭 
 GPT/TikTok 私有服务检测覆写继续停用。AI 业务直接进入 AI组，TikTok 手动选择组。
 
 1. 确认旧 **GPT 与 TikTok 服务检测私人本地版** 已停用。使用 GitHub 公共配置时核对私人机场覆写对应 NCloud 或 Cat，使用私人单链接时无需关联旧机场覆写。已有可信自建证书可继续使用。
-2. 刷新原主配置，确认文件头为 **ROUTE-20261223.1**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
+2. 刷新原主配置，确认文件头为 **ROUTE-20261223.2**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
 3. 日常分流不需要外部控制密钥。若另有 Stash MCP 采集在运行，保留原外部访问设置。不要提供密钥或导出含密钥的旧覆写。
 4. 有故障时先记下北京时间、Wi-Fi 或蜂窝、前后台状态与 App 报错，再决定是否手动测速或重连。
 

@@ -26,8 +26,16 @@ MUSE_SUFFIXES = ('meta.ai', 'muse.ai', 'metaaivm.com', 'metaaiusercontent.com', 
 MUSE_HOSTS = ('ar.graph.meta.com', 'www.meta.com', 'graph.facebook.com', 'www.facebook.com',
               'accountscenter.instagram.com', 'graph.instagram.com')
 META_SHARED = ('meta.com', 'facebook.com', 'facebook.net', 'fbcdn.net', 'fbsbx.com', 'fb.com')
-CORE_ROUTES = (tuple('DOMAIN-SUFFIX,' + host + ',AI组' for host in AI_SUFFIXES + MUSE_SUFFIXES)
-               + tuple('DOMAIN,' + host + ',AI组' for host in MUSE_HOSTS))
+# Route app and extension requests identically without relying on a process
+# name. Do not match all of googleapis.com, Cloudflare, Apple or UDP traffic.
+APP_SUFFIXES = ('chub.ai', 'charhub.io', 'wyvern.chat', 'sillytavern.app', 'sillytavern.wiki',
+                'aicharactercards.com', 'parallel.ai')
+APP_AUTH = ('api.revenuecat.com', 'oauthaccountmanager.googleapis.com',
+            'identitytoolkit.googleapis.com', 'securetoken.googleapis.com')
+RTC_HOSTS = ('stun.cloudflare.com', 'turn.cloudflare.com', 'stun.l.google.com',
+             'stun1.l.google.com', 'stun2.l.google.com', 'stun3.l.google.com', 'stun4.l.google.com')
+CORE_ROUTES = (tuple('DOMAIN-SUFFIX,' + h + ',AI组' for h in AI_SUFFIXES + MUSE_SUFFIXES + APP_SUFFIXES)
+               + tuple('DOMAIN,' + h + ',AI组' for h in MUSE_HOSTS + APP_AUTH + RTC_HOSTS + ('desktopcommander.app',)))
 TIKTOK_ENTRY_HOSTS = ('www.tiktok.com', 'api16-normal-c-useast1a.tiktokv.com',
                      'api16-normal-c-alisg.tiktokv.com', 'v16.tiktokcdn.com')
 TIKTOK_ROUTES = tuple('DOMAIN,' + host + ',TikTok' for host in TIKTOK_ENTRY_HOSTS)
