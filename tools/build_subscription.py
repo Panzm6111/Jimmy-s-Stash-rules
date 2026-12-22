@@ -12,7 +12,7 @@ from scan_secrets import inspect
 from service_health import STASH_ROUTING_VERSION
 from build_ad_scripts import VERSION
 
-from airports import NCLOUD_STASH, CAT_STASH
+from airports import NCLOUD_STASH, CAT_STASH, align_business
 import cat_pools
 
 OUTPUT = NCLOUD_STASH
@@ -80,6 +80,8 @@ def remote_integrated(cat=False, *, smart=True):
     config = script_references(integrated())
     if cat:
         config['proxy-groups'] = cat_pools.groups(config['proxy-groups'])
+    elif smart:
+        align_business(config['proxy-groups'])
     core = merged()
     slot = core['rules'].index('RULE-SET,基础广告,广告拦截')
     extra = [('系统直连例外','rules/system-direct.yaml','DIRECT'),
@@ -164,7 +166,7 @@ def render(cat=False):
             '# 不需另加App或expanded覆写；停用已额外添加的广告覆写，保留私人订阅/白名单。\n'
             '# 当前需求统一为整合入口，不再要求逐App开关；原模块保留作维护来源与旧安装兼容。\n'
             '# 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md\n'
-            f'# 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认{"AI组" if cat else "最优速组"}，旧设备可能保留手选。\n'
+            '# 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认AI组，旧设备可能保留手选。\n'
             '# 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。\n'
             + config_stamp(config) + dump(config))
 
@@ -189,7 +191,7 @@ def verify(text, cat=False):
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400
-    assert len(config['proxy-groups']) == (32 if cat else 23)
+    assert len(config['proxy-groups']) == (34 if cat else 25)
     assert config['proxy-providers']['机场']['url'] == 'https://example.invalid/REPLACE_ON_DEVICE'
     # Compare the complete module model with the optimized published layout.
     # Both reference the current AI sources, including the China AI category.

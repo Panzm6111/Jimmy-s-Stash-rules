@@ -2,6 +2,19 @@
 
 <a id="current"></a>
 
+## 2026-12-23 · ROUTE-20261223.3 · AD-20261221.1
+
+刷新原主配置，两家在 Stash 和 Clash 都有 [14 个可见菜单](docs/ROUTING.md#selector-defaults)。分流和业务默认值相同，节点名单随机场变化。设备可能保留旧选择。只更新远程资源不会新增菜单。
+
+[规则下载](docs/UPDATES.md#stash-rule-download)默认选「下载优选」，也可切换 DIRECT、自动节点或手动节点。Stash 用 Smart，按资源主机匹配进入隧道的请求。Clash 用故障回退，由远程规则集指定此组。
+
+| 版本 | Stash 标记 | Clash 标记 |
+| --- | --- | --- |
+| Cat | 3d62a94339b45f11 | d21446168c8f21ad |
+| NCloud | 3fbe3e504a76759c | 50a05dc0764eb155 |
+
+公版 Stash 1,440 条、40 个规则集，Clash 1,433 条、38 个规则集。30 个来源、928 项应用检查通过。电脑隔离测试中，入选的四条线路均可下载 40 份规则和 13 份脚本。两家 Clash 首次加载均通过 38 个规则集和 14 项初始选择检查。iPhone 需另验菜单、更新和实际连接。
+
 ## 2026-12-23 · ROUTE-20261223.2 · AD-20261221.1
 
 刷新原主配置。两家订阅同步 [Meta Muse 分流和 DNS](docs/AI-COVERAGE.md#meta-muse)，覆盖共用登录与素材域名。本次补充 [AI 应用与小组件](docs/AI-COVERAGE.md#iphone-小组件)用到的服务、共享登录、订阅校验和实时通信主机。Microsoft 组补充 Office 和更新接口。Clash 新增可见的[规则下载](docs/CLASH-VERGE.md#规则下载)组，机场更新和业务出口保持独立。Stash 沿用 Smart 与完整国内服务。广告脚本版本不变。

@@ -47,6 +47,7 @@ class PrivateConfigChecks(unittest.TestCase):
         self.assertEqual(policy['+.openai.com'], self.template['dns']['nameserver-policy']['+.openai.com'])
         self.assertNotIn('external-controller', config)
         self.assertNotIn('proxy-providers', config)
+        self.assertFalse(any(r.endswith(',规则下载') for r in config['rules']))
         self.assertEqual(config.get('http'), self.template.get('http'))
         self.assertEqual(report['inline_scripts'], 0)
         self.assertEqual(report['remote_scripts'], 13)

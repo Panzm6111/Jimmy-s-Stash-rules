@@ -110,10 +110,10 @@ class ClashChecks(unittest.TestCase):
             for name,members in AI_REGIONS.items():
                 self.assertEqual(groups[prefix+name]['filter'], name_filter(members))
             for group in groups.values():
-                self.assertEqual(group.get('proxies',[]).count(prefix+'AI组'), int(group['type']=='select' and group['name'] not in (prefix+'手动节点',prefix+'AI组')))
+                self.assertEqual(group.get('proxies',[]).count(prefix+'AI组'), int(group['type']=='select' and group['name'] not in (prefix+'手动节点',prefix+'AI组',prefix+'规则下载')))
                 self.assertNotIn(prefix+'日本+美国', group.get('proxies',[]))
             self.assertEqual(groups[prefix+'手动节点'].get('proxies',[]), [])
-            self.assertEqual(groups[prefix+'总代理']['proxies'][0], prefix+'最优速组')
+            self.assertEqual(groups[prefix+'总代理']['proxies'][0], prefix+'AI组')
             self.assertNotIn(prefix+'海外AI', groups)
             self.assertEqual(groups[prefix+'TikTok']['type'], 'select')
             for name in ('Apple','Microsoft','国内直连'):
@@ -166,7 +166,7 @@ class ClashChecks(unittest.TestCase):
             self.assertNotIn('use',group)
             if group.get('include-all'):self.assertEqual(group['empty-fallback'],'REJECT')
         groups={g['name']:g for g in overlay['proxy-groups']}
-        self.assertEqual(groups['Jimmy · 总代理']['proxies'][0],'Jimmy · 最优速组')
+        self.assertEqual(groups['Jimmy · 总代理']['proxies'][0],'Jimmy · AI组')
         self.assertNotIn('Jimmy · GeminiClaude', groups)
 
     def test_merge_refuses_unknown_route_syntax(self):
@@ -184,9 +184,9 @@ class ClashChecks(unittest.TestCase):
             if group['name'] in LEAF_MEMBERS:
                 del group['include-all']
                 group['use']=['机场']
-        self.assertEqual(full['proxy-groups'][:-2],expected_groups)
-        self.assertEqual(len(full['proxy-groups']),28)
-        download=full['proxy-groups'][-2]
+        self.assertEqual(full['proxy-groups'][:-3],expected_groups)
+        self.assertEqual(len(full['proxy-groups']),29)
+        download=full['proxy-groups'][-3]
         self.assertEqual(download['type'],'fallback')
         self.assertFalse(download['lazy'])
         self.assertEqual(download['use'],['机场'])
@@ -228,7 +228,7 @@ class ClashChecks(unittest.TestCase):
             self.assertEqual(group['url'], ENDPOINTS.get(name, 'https://www.gstatic.com/generate_204'))
         for g in full['proxy-groups']:
             if g['type']!='select':continue
-            if g['name'] in {'手动节点','总代理'}:self.assertTrue(g['include-all'])
+            if g['name']=='手动节点':self.assertTrue(g['include-all'])
             else:
                 self.assertFalse(g.get('include-all',False));self.assertNotIn('use',g)
         groups={g['name']:g for g in full['proxy-groups']}

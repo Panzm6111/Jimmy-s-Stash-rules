@@ -685,10 +685,13 @@ class ProjectChecks(unittest.TestCase):
                 self.assertEqual(pool['filter'], name_filter(members, reject=not mobile))
                 self.assertEqual(pool['use'], ['机场'])
                 self.assertEqual(pool['proxies'], [] if mobile else ['REJECT'])
+            mobile_defaults = {'规则下载':'下载优选','总代理':'AI组','TikTok':'日本',
+                               'YouTube':'美国','Telegram':'自动节点','未匹配流量':'AI组'} if mobile else {}
             self.assertEqual({g['name']:g['proxies'][0] for g in groups.values()
-                              if g['type']=='select' and g['name']!='手动节点'}, defaults)
+                              if g['type']=='select' and g['name']!='手动节点'}, defaults | mobile_defaults)
             for group in groups.values():
-                self.assertEqual(group['proxies'].count('AI组'), int(group['type']=='select' and group['name'] not in ('AI组','手动节点')))
+                # Business selectors retain AI. The resource selector is independent.
+                self.assertEqual(group['proxies'].count('AI组'), int(group['type']=='select' and group['name'] not in ('AI组','手动节点','规则下载')))
 
 
     def test_social_routes_share_tiktok_policy(self):

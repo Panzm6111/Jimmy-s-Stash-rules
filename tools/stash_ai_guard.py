@@ -5,6 +5,7 @@ Keep this out of Mihomo: follow-rule is a Stash option, not respect-rules.
 """
 import copy
 import ipaddress
+from airports import STASH_DOWNLOAD_RULE, align_business
 from curated_pools import tolerance_ms, STASH_CHECK_TIMEOUT
 from provider_sources import ai_snapshot_routes
 
@@ -39,7 +40,7 @@ CORE_ROUTES = (tuple('DOMAIN-SUFFIX,' + h + ',AI组' for h in AI_SUFFIXES + MUSE
 TIKTOK_ENTRY_HOSTS = ('www.tiktok.com', 'api16-normal-c-useast1a.tiktokv.com',
                      'api16-normal-c-alisg.tiktokv.com', 'v16.tiktokcdn.com')
 TIKTOK_ROUTES = tuple('DOMAIN,' + host + ',TikTok' for host in TIKTOK_ENTRY_HOSTS)
-STASH_ONLY_ROUTES = DNS_ROUTES
+STASH_ONLY_ROUTES = (*DNS_ROUTES, STASH_DOWNLOAD_RULE)
 
 
 def paired_ai_dns_policy(rules, resolvers):
@@ -118,7 +119,7 @@ def for_clash(source, baseline):
     """Retain the established Clash DNS/groups; do not copy Stash-only options."""
     config = copy.deepcopy(source)
     config['dns'] = copy.deepcopy(baseline['dns'])
-    config['proxy-groups'] = copy.deepcopy(baseline['proxy-groups'])
+    config['proxy-groups'] = align_business(copy.deepcopy(baseline['proxy-groups']))
     for provider in config.get('proxy-providers',{}).values():
         provider.pop('benchmark-url',None)
         provider.pop('benchmark-timeout',None)

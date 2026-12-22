@@ -4,7 +4,8 @@ import argparse, copy, hashlib
 from pathlib import Path
 import yaml
 import cat_pools
-from airports import NCLOUD_STASH, NCLOUD_CLASH, CAT_STASH, CAT_CLASH
+from airports import (NCLOUD_STASH, NCLOUD_CLASH, CAT_STASH, CAT_CLASH, RULE_DOWNLOAD,
+                      RULE_EXITS, download_selector)
 from config_helpers import config_stamp
 from service_health import ENDPOINTS, CLASH_ROUTING_VERSION
 from curated_pools import LEAF_MEMBERS, CLASH_CHECK_INTERVAL, MANUAL_CHECK_INTERVAL, tolerance_ms
@@ -12,13 +13,6 @@ from stash_ai_guard import AI_RESOLVERS, paired_ai_dns_policy
 ROOT=Path(__file__).resolve().parents[1]
 AIRPORT_INFO_EXCLUDE=r'(?i)(请勿连接|跳转域名)'
 DOWNLOAD_GROUP='订阅更新'
-RULE_DOWNLOAD='规则下载'
-# Review each airport against actual parallel rule downloads. This is
-# intentionally independent of the airport subscription and user traffic.
-RULE_EXITS = {
-    'cat': ('🇯🇵|日本原生-IEPL 02', '🇺🇸|美国-IEPL 02'),
-    'ncloud': ('日本 B', 'HKG M', '美国 E'),
-}
 
 def remote_profile(source, cat=False):
     """Full remotely replaceable structure; only the airport URL belongs in local Merge."""
@@ -59,10 +53,11 @@ def remote_profile(source, cat=False):
     result['proxy-groups'][-1]['expected-status']=204
     from curated_pools import name_filter
     exits = RULE_EXITS['cat' if cat else 'ncloud']
+    result['proxy-groups'].append(download_selector())
     result['proxy-groups'].append({
-        'name': RULE_DOWNLOAD, 'type': 'fallback', 'use': ['机场'],
+        'name': '下载优选', 'type': 'fallback', 'use': ['机场'],
         'filter': name_filter(exits, reject=False), 'empty-fallback': 'REJECT',
-        'hidden': False, 'lazy': True, 'max-failed-times': 1,
+        'hidden': True, 'lazy': True, 'max-failed-times': 1,
         'url': 'https://www.gstatic.com/generate_204', 'expected-status': 204,
         'interval': CLASH_CHECK_INTERVAL, 'timeout': 5000,
     })

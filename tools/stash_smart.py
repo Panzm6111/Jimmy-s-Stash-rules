@@ -1,5 +1,7 @@
 """Stash 5.1 adaptive groups. Only real provider entries can be smart members."""
 import cat_pools
+from urllib.parse import urlsplit
+from airports import download_selector, STASH_DOWNLOAD_RULE, RULE_EXITS
 from curated_pools import AI_REGIONS, AI_TOP12, MANUAL_CHECK_INTERVAL, name_filter
 
 
@@ -29,6 +31,22 @@ def apply_smart(config, cat):
         else:
             smart['filter'] = group['filter'].replace('|^REJECT$', '').replace('|REJECT)$', ')$')
         groups.append(smart)
+    # Keep a visible selector even on clients which collapse automatic groups.
+    # The Smart child uses real provider entries only and never sweeps on idle.
+    exits = RULE_EXITS['cat' if cat else 'ncloud']
+    groups.extend([
+        download_selector(),
+        dict(name='下载优选', type='smart', hidden=True, use=['机场'],
+             proxies=[], filter=name_filter(exits, False)),
+    ])
     config['proxy-groups'] = groups
+    # Stash routes tunnelled downloads by destination. Never rely on Mihomo's
+    # provider.proxy or on a remote provider to route its own first request.
+    hosts = {urlsplit(p['url']).hostname for section in ('rule-providers', 'script-providers')
+             for p in config[section].values()}
+    if hosts != {STASH_DOWNLOAD_RULE.split(',')[1]}:
+        raise ValueError('Review Stash resource hosts before publishing')
+    slot = next(i for i, r in enumerate(config['rules']) if r.startswith('RULE-SET,'))
+    config['rules'].insert(slot, STASH_DOWNLOAD_RULE)
     # No separate timer sweeping every provider node in the background.
     config['proxy-providers']['机场']['health-check'].update(enable=False, interval=MANUAL_CHECK_INTERVAL)

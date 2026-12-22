@@ -79,7 +79,11 @@ def offline_template(template):
     # independent of the Stash 5.1 hosted profile and the one-URL service.
     if any(g['type'] == 'smart' for g in template['proxy-groups']):
         from build_subscription import remote_integrated
-        template = dict(template, **{'proxy-groups': remote_integrated(smart=False)['proxy-groups']})
+        from airports import STASH_DOWNLOAD_RULE
+        # All rule sets are flattened here. Do not retain a host rule pointing
+        # at the hosted selector which the legacy group layout omits.
+        template = {**template, 'proxy-groups': remote_integrated(smart=False)['proxy-groups'],
+                    'rules': [r for r in template['rules'] if r != STASH_DOWNLOAD_RULE]}
     return template
 
 

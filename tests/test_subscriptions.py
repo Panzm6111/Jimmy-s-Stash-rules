@@ -73,10 +73,12 @@ class Subscriptions(unittest.TestCase):
                 self.assertEqual(v.route(config,'pixel.facebook.com'), '广告拦截')
             groups = {g['name']: g for g in config['proxy-groups']}
             if not clash:
-                self.assertNotIn(RULE_DOWNLOAD, groups)
+                self.assertFalse(groups[RULE_DOWNLOAD]['hidden'])
                 continue
-            group = groups[RULE_DOWNLOAD]
-            self.assertFalse(group['hidden'])
+            self.assertEqual(groups[RULE_DOWNLOAD], dict(name='规则下载', type='select', hidden=False,
+                proxies=['下载优选','DIRECT','自动节点','手动节点']))
+            group = groups['下载优选']
+            self.assertTrue(group['hidden'])
             self.assertEqual(group['type'], 'fallback')
             self.assertTrue(group['lazy'])
             self.assertEqual(group['use'], ['机场'])
@@ -89,6 +91,42 @@ class Subscriptions(unittest.TestCase):
                 for name in names:
                     self.assertEqual(bool(re.search(group['filter'], name)), key == edition)
                     self.assertIsNone(re.search(group['filter'], name+' plus'))
+
+    def test_stash_download_selector_routes_actual_resources_without_remote_rules(self):
+        from airports import CAT_STASH, NCLOUD_STASH
+        from urllib.parse import urlsplit
+        import re
+        for filename, accepted in [
+            (CAT_STASH, {'🇯🇵|日本原生-IEPL 02', '🇺🇸|美国-IEPL 02'}),
+            (NCLOUD_STASH, {'日本 B', '美国 E'}),
+        ]:
+            config = v.load(filename)
+            groups = {g['name']: g for g in config['proxy-groups']}
+            self.assertEqual(groups['规则下载'], dict(name='规则下载', type='select',
+                hidden=False, proxies=['下载优选', 'DIRECT', '自动节点', '手动节点']))
+            child = groups['下载优选']
+            self.assertTrue(child['hidden'])
+            self.assertEqual(child['type'], 'smart')
+            self.assertEqual(child['use'], ['机场'])
+            self.assertFalse({'url','interval','lazy'} & child.keys())
+            candidates = {'🇯🇵|日本原生-IEPL 02', '🇺🇸|美国-IEPL 02', '日本 B', '美国 E', 'HKG M',
+                          'DIRECT', '自动节点', 'REJECT'} | {n+' plus' for n in accepted}
+            self.assertEqual({n for n in candidates if re.search(child['filter'], n)}, accepted)
+            expected = 'DOMAIN,raw.githubusercontent.com,规则下载'
+            self.assertEqual([r for r in config['rules'] if '规则下载' in r], [expected])
+            self.assertLess(config['rules'].index(expected), next(i for i,r in
+                enumerate(config['rules']) if r.startswith('RULE-SET,')))
+            self.assertNotIn('proxy',config['proxy-providers']['机场'])
+            hosts = {urlsplit(p['url']).hostname for field in ('rule-providers','script-providers')
+                     for p in config[field].values()}
+            self.assertEqual(hosts, {'raw.githubusercontent.com'})
+            config['rules'][-1] = 'MATCH,DIRECT'
+            with patch.object(v, 'provider_rules', return_value={k:[] for k in config['rule-providers']}):
+                for host in hosts:
+                    self.assertEqual(v.route(config, host, country='CN'), '规则下载')
+                for other in ('github.com','api.github.com','raw.githubusercontent.com.example.org',
+                              'cdn.raw.githubusercontent.com','example.invalid','chatgpt.com'):
+                    self.assertNotEqual(v.route(config, other), '规则下载')
 
     def test_stash_ai_dns_has_no_domestic_race_and_pins_resolver_transport(self):
         from stash_ai_guard import AI_SUFFIXES, AI_RESOLVERS, BOOTSTRAP
@@ -253,7 +291,7 @@ class Subscriptions(unittest.TestCase):
                 groups = v.load(path)['proxy-groups']
                 if path == 'config/stash.yaml':
                     self.assertEqual({g['name'] for g in groups if g['type']=='smart'},
-                                     (set(expected) - set(AI_REGIONS)) | {'AI Top12'})
+                                     (set(expected) - set(AI_REGIONS)) | {'AI Top12', '下载优选'})
                     continue
                 self.assertEqual({g['name']:g['tolerance'] for g in groups if g['type']=='url-test'},
                                  {prefix + name: ms for name,ms in expected.items()})
@@ -262,7 +300,7 @@ class Subscriptions(unittest.TestCase):
                         self.assertEqual(group['interval'], 180)
 
 
-    def test_only_general_manual_and_clash_rule_download_show_airport_nodes(self):
+    def test_only_manual_exposes_airport_nodes(self):
         for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', '')]:
             groups = {g['name']: g for g in v.load('config/' + filename)['proxy-groups']}
             for name, group in groups.items():
@@ -270,14 +308,12 @@ class Subscriptions(unittest.TestCase):
                     continue
                 with self.subTest(profile=filename, group=name):
                     exposes_nodes = bool(group.get('use') or group.get('include-all'))
-                    visible = {prefix+'总代理', prefix+'手动节点'}
-                    if filename.startswith('clash-'):
-                        visible.add('规则下载')
+                    visible = {prefix+'手动节点'}
                     self.assertEqual(exposes_nodes, name in visible)
                     self.assertTrue(set(group.get('proxies', [])) <= set(groups) | {'DIRECT','REJECT'})
             self.assertEqual(groups[prefix+'手动节点'].get('proxies',[]), [])
             self.assertEqual(groups[prefix+'总代理']['proxies'], [prefix+n if n not in ('REJECT','DIRECT') else n
-                for n in ('最优速组','REJECT','美国','日本','香港','新加坡','台湾','欧洲','其他地区','自动节点','手动节点','DIRECT','AI组')])
+                for n in ('AI组','最优速组','美国','日本','香港','台湾','新加坡','欧洲','其他地区','自动节点','手动节点','DIRECT','REJECT')])
 
     def test_retired_service_selectors_cannot_pin_the_native_stable_pool(self):
         for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','')]:
@@ -292,7 +328,7 @@ class Subscriptions(unittest.TestCase):
         for filename,prefix in [('stash.yaml',''),('clash-verge-auto.yaml','')]:
             groups={g['name']:g for g in v.load('config/'+filename)['proxy-groups']}
             self.assertEqual(groups[prefix+'TikTok'],dict(name=prefix+'TikTok',type='select',
-                proxies=[prefix+n for n in ('AI组','自动节点','日本','台湾','香港','新加坡','欧洲')]))
+                proxies=[prefix+n for n in ('日本','AI组','自动节点','台湾','香港','新加坡','欧洲')]))
             europe=groups[prefix+'欧洲']
             self.assertEqual(europe['type'],'url-test' if 'clash' in filename else 'smart')
             for item in ('英国 A','英国 B','德国','西班牙','荷兰','意大利','俄罗斯 B','土耳其'):

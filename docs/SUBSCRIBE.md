@@ -1,12 +1,12 @@
 # Stash 导入与更新
 
-**ROUTE-20261223.2** · 已有私人单链接或二维码时，按[快速开始](QUICKSTART.md#已有私人单链接)导入。跳过下方公共地址和机场覆写步骤。私人链接可在配置列表刷新，Cat 另查「机场」更新时间，NCloud 在「手动节点」看成员。
+**ROUTE-20261223.3** · 已有私人单链接或二维码时，按[快速开始](QUICKSTART.md#已有私人单链接)导入。跳过下方公共地址和机场覆写步骤。私人链接可在配置列表刷新，Cat 另查「机场」更新时间，NCloud 在「手动节点」看成员。
 
 ## 使用 GitHub 公共配置
 
 以下步骤适用于公共地址。保留本地机场接入和自建证书，旧 GPT/TikTok 服务检测继续停用。AI DNS 的 `follow-rule` 需要 iOS 版 Stash 3.6+，本版智能组需要 Stash 5.1+。[设备核对](ROUTING.md#iphone-service-health)
 
-AI 应用使用 AI组，NCloud 使用 AI Top12 和 8 条最优速线路，Cat 使用 AI Top7 和 7 条最优速线路。TikTok 手选七个组。Cat 的总代理默认 AI组，NCloud 默认最优速组。[分流和测速说明](ROUTING.md)
+两家共用[分流和初始选择](ROUTING.md#selector-defaults)。NCloud 使用 AI Top12 和 8 条最优速线路，Cat 使用 AI Top7 和 7 条最优速线路。
 
 Cat 的 AI组按顺序提供 AI Top7、自动节点、日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02。空白设备先等资源载入，再检查节点及备用列表。公版空组不能保证阻断。界面、冷启动和后台刷新需在设备核对。
 
@@ -24,7 +24,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash-cat.yaml
 ```
 
-Stash 公版 NCloud 有 23 个组，含 10 个 smart 组。Cat 有 32 个组，含 18 个 smart 组和 1 个单节点检查组。HTTP/JS 版本 AD-20261221.1 包含 40 款专项、12 份响应脚本和 1 份手动自检脚本。
+Stash 公版两家都显示 14 个策略菜单，含独立的[规则下载](UPDATES.md#stash-rule-download)。HTTP/JS 版本 AD-20261221.1 包含 40 款专项、12 份响应脚本和 1 份手动自检脚本。
 
 早期配置出现过 `provider: url,payload, path are all empty`，修复后已有用户确认恢复导入。若旧配置仍报错，刷新对应主订阅。遇到开屏广告时按[自检说明](ADBLOCKING.md#自检页排查)判断。
 
@@ -50,7 +50,7 @@ proxy-providers:
 1. **保留原本机私人订阅覆写**，不改机场URL，不创建副本，不重装证书。
 2. 如果此前另装过“广告增强”、单独淘宝/微博等广告覆写、expanded或临时诊断覆写，先停用它们。没见过或没装过这些就跳过；不要停用私人订阅覆写。
 3. 在Stash配置列表找到原来的公共配置，使用该条目的更新/重新下载功能，刷新本页开头的**同一条URL**；保持这份配置被选中。
-4. 在配置文本开头确认`AD-20261221.1`、`ROUTE-20261223.2`、`AI-DNS-20261108.1`及`MOBILE-AD-20261102.1`，再断开并重新连接Stash。HTTP/MITM保持开启，原已完全信任的自建CA继续使用。检查“机场”仍有节点、总代理及软件地区选择仍正确；若只有分组，按[节点加载排查](SUBSCRIPTION.md#更新后只有分组没有节点)处理。
+4. 在配置文本开头确认`AD-20261221.1`、`ROUTE-20261223.3`、`AI-DNS-20261108.1`及`MOBILE-AD-20261102.1`，再断开并重新连接Stash。HTTP/MITM保持开启，原已完全信任的自建CA继续使用。检查“机场”仍有节点、总代理及软件地区选择仍正确；若只有分组，按[节点加载排查](SUBSCRIPTION.md#更新后只有分组没有节点)处理。
 
 这次更新会一起获得App专项声明、58个App精确解密主机及自检用`example.com`、12份响应脚本和1份自检脚本的URL声明，由Stash联网加载脚本。脚本URL使用`?v=AD-20261221.1`区分新版资源请求，路径不变；这不是脚本固定快照，也不能保证原生缓存永远成功更新。扩展规则集已在主配置里引用，按自身刷新间隔联网获取；若规则集下载失败，可在远程规则集页面手动刷新“基础广告”（名称保留，现已直接订阅blackmatrix7的AdvertisingLite，本仓库保留离线审查快照）。不要为它再新建expanded覆写。
 
@@ -64,11 +64,11 @@ proxy-providers:
 
 ## 选地区与日常更新
 
-TikTok 与 Instagram 使用 TikTok 手选组，X 上 Grok 共用的主机走 AI组。Netflix 默认美国。Cat 的 YouTube 默认美国、Telegram 默认自动节点、TikTok 默认日本，手动节点首选美国-IEPL 01。NCloud 选择不变。
+TikTok 与 Instagram 使用 TikTok 手选组，X 上 Grok 共用的主机走 AI组。首次使用可按[初始选择表](ROUTING.md#selector-defaults)核对，客户端可能保留已有手选。
 
 Stash 5.1 起，多节点自动组使用 [smart](https://stash.wiki/proxy-protocols/smart-group)，按实际连接表现为新连接选路，空闲时不主动测速。美国优先属于偏好，出口可能变化。Cat 的日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 各自优先，备选范围限 Top7。需要全机场应急时手动选择「自动节点」，范围包含香港。恢复后手动切回 Top。[双端差异](AI-COVERAGE.md)
 
-NCloud 在总代理和手动节点中都列出单节点。Cat 将单节点收在手动节点中。其他可见业务选择器只列组和内建策略，自动池及手机服务选择器的候选隐藏。多个业务使用同一手动入口时，共享该入口的选择。
+两家都将单节点收在「手动节点」中。其他可见业务选择器只列组和内建策略，自动池及手机服务选择器的候选隐藏。多个业务使用同一手动入口时，共享该入口的选择。
 
 “其他地区”按常见其他国家和地区的中文、英文、缩写、旗帜正向匹配，例如韩国、英国、德国、加拿大、澳大利亚等；它不是五个地区的严格补集，名称含糊或未收录的节点仍在“自动节点”和“手动节点”。此池也自动选线，因此可能在其中的不同国家之间切换；要求固定国家时请选择对应单地区池或手选已确认出口的节点。为了避免依赖未经核实的排除字段，本项目没有使用负向前瞻或`exclude-filter`。
 

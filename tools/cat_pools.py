@@ -1,5 +1,6 @@
 """Cat Rules: reviewed display names only. Never load private provider data here."""
 from copy import deepcopy
+from airports import align_business
 from curated_pools import AI_REGIONS, AI_TOP12, MANUAL_CHECK_INTERVAL, name_filter
 
 TOP = 'AI Top7'
@@ -25,12 +26,6 @@ AI_MANUAL = {n.split('|', 1)[1]: (n,) for n in (
 AI_CHOICES = (TOP, '自动节点', *AI_MANUAL)
 MANUAL_EXIT = '🇺🇸|美国-IEPL 01'
 MANUAL_FIRST = MANUAL_EXIT.split('|')[1]
-DEFAULTS = {
-    '总代理': 'AI组', '手动节点': MANUAL_FIRST, 'AI组': TOP, 'TikTok': '日本',
-    'Netflix': '美国', 'YouTube': '美国', 'Telegram': '自动节点', 'Apple': 'DIRECT',
-    'Microsoft': 'DIRECT', '未匹配流量': 'AI组', '国内直连': 'DIRECT',
-    '广告拦截': 'REJECT', 'Adobe': 'DIRECT',
-}
 
 
 def numbered(base, count=2):
@@ -98,9 +93,4 @@ def groups(source):
             index = choices.index('其他地区')
             choices[index:index + 1] = [n for n in ('韩国', *REGIONS) if n not in choices]
         result.append(group)
-    for group in result:
-        if group['type'] == 'select':
-            first = DEFAULTS[group['name']]
-            choices = group['proxies']
-            choices.insert(0, choices.pop(choices.index(first)))
-    return result
+    return align_business(result)

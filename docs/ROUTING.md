@@ -1,8 +1,8 @@
 # 分流与地区节点池
 
-## 当前分流（Stash / Clash ROUTE-20261223.2）
+## 当前分流（Stash / Clash ROUTE-20261223.3）
 
-Meta Muse 及共用的 Meta、Facebook 登录和资源优先走 [AI组](AI-COVERAGE.md#meta-muse)。Office 和 Windows 更新服务的两个补充主机走 Microsoft，Google 账号、Firebase 认证和 RevenueCat 订阅校验走 AI组。Clash 增加可见的[规则下载](CLASH-VERGE.md#规则下载)组。Stash 沿用原生资源更新和完整国内规则。
+Meta Muse 及共用的 Meta、Facebook 登录和资源优先走 [AI组](AI-COVERAGE.md#meta-muse)。Office 和 Windows 更新服务的两个补充主机走 Microsoft，Google 账号、Firebase 认证和 RevenueCat 订阅校验走 AI组。[Stash](UPDATES.md#stash-rule-download) 和 [Clash](CLASH-VERGE.md#规则下载) 均显示「规则下载」。国内规则保留完整版。
 
 本版保留 NCloud Rules 的原入口，新增 Cat Rules 的两个[订阅入口](../README.md)。分流、DNS 和广告规则在同一客户端的两版之间保持一致。选线、线路名称和机场缓存分开维护。
 
@@ -52,7 +52,7 @@ App 广告域名仅含审核过的完整主机，沿用广告策略组。仅凭 
 GPT/TikTok 私有服务检测覆写继续停用。AI 业务直接进入 AI组，TikTok 手动选择组。
 
 1. 确认旧 **GPT 与 TikTok 服务检测私人本地版** 已停用。使用 GitHub 公共配置时核对私人机场覆写对应 NCloud 或 Cat，使用私人单链接时无需关联旧机场覆写。已有可信自建证书可继续使用。
-2. 刷新原主配置，确认文件头为 **ROUTE-20261223.2**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
+2. 刷新原主配置，确认文件头为 **ROUTE-20261223.3**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
 3. 日常分流不需要外部控制密钥。若另有 Stash MCP 采集在运行，保留原外部访问设置。不要提供密钥或导出含密钥的旧覆写。
 4. 有故障时先记下北京时间、Wi-Fi 或蜂窝、前后台状态与 App 报错，再决定是否手动测速或重连。
 
@@ -84,7 +84,7 @@ TikTok 专属广告和功能分类优先匹配。两端在抖音直连分类之�
 
 ## 总代理、手动节点与 TikTok
 
-TikTok 保留七项选择。Cat 把日本放在第一位，NCloud 仍把 AI组放在第一位。它不跨组选快，也不因组内全失败自行跳到其他组。选 AI组后跟随 AI组当前选择及其回退，选自动节点后在整个机场内测速，选地区后只在该地区内测速。NCloud 普通欧洲按国家、城市、旗帜和常用缩写匹配，包括英国、德国、西班牙、荷兰、意大利、俄罗斯和土耳其，和原其他地区组可以重叠。NCloud AI 欧洲后备限定为德国、西班牙、英国 B。
+TikTok 保留七项选择。两家都默认日本。它不跨组选快，也不因组内全失败自行跳到其他组。选 AI组后跟随 AI组当前选择及其回退，选自动节点后在整个机场内测速，选地区后只在该地区内测速。NCloud 普通欧洲按国家、城市、旗帜和常用缩写匹配，包括英国、德国、西班牙、荷兰、意大利、俄罗斯和土耳其，和原其他地区组可以重叠。NCloud AI 欧洲后备限定为德国、西班牙、英国 B。
 
 Clash 的 AI 地区组内健康线路仅在其他候选快超过 200 ms 时让位。恰好 200 ms 保留原选，探测失败时可以直接换线。其他测速组容差仍为 50 ms。[Stash 选择和空组行为](https://stash.wiki/proxy-protocols/proxy-groups) · [Mihomo 实现](https://github.com/MetaCubeX/mihomo/blob/Meta/adapter/outboundgroup/urltest.go)
 
@@ -94,22 +94,23 @@ Clash 的 AI 地区组内健康线路仅在其他候选快超过 200 ms 时让�
 
 ### 两家机场的初始选择
 
-| 策略组 | Cat | NCloud |
-|---|---|---|
-| 总代理 | AI组 | 最优速组 |
-| 手动节点 | 美国-IEPL 01 | 机场原顺序 |
-| AI组 | AI Top7 | AI Top12 |
-| TikTok | 日本 | AI组 |
-| Netflix | 美国 | 美国 |
-| YouTube | 美国 | 最优速组 |
-| Telegram | 自动节点 | 最优速组 |
-| Apple、Microsoft、国内直连、Adobe | DIRECT | DIRECT |
-| 未匹配流量 | AI组 | DIRECT |
-| 广告拦截 | REJECT | REJECT |
+两家订阅在 Stash 和 Clash 共用以下 14 个可见菜单。具体节点随机场变化，自动选线使用各客户端支持的方式。
+
+| 策略组 | 初始选择 |
+|---|---|
+| 总代理、未匹配流量 | AI组 |
+| 手动节点 | Cat 美国-IEPL 01，NCloud 按机场原顺序 |
+| AI组 | Cat AI Top7，NCloud AI Top12 |
+| TikTok | 日本 |
+| Netflix、YouTube | 美国 |
+| Telegram | 自动节点 |
+| Apple、Microsoft、国内直连、Adobe | DIRECT |
+| 广告拦截 | REJECT |
+| 规则下载 | 下载优选，[Stash 用 Smart](UPDATES.md#stash-rule-download)，[Clash 用故障回退](CLASH-VERGE.md#规则下载) |
 
 表中是首次加载或没有有效保存项时的默认值。Cat 手动节点第一项固定匹配 `🇺🇸|美国-IEPL 01`，独立于 AI Top7。机场缺线时使用同名可用快照或拒绝，不以进阶线路代替。其余线路可手选。
 
-两版总代理都包含通用模式和地区组，只有 NCloud 在总代理直接展开单节点。手动节点可选具体机场线路。TikTok、Instagram 与 X 的其余社交流量使用 TikTok 组。X 上 Grok 与普通页面共用的主机由 AI组优先。
+两版总代理都包含通用模式和地区组。选具体线路请进入「手动节点」。此前在 NCloud 总代理中直接选过单节点的用户，可在这里重新指定。TikTok、Instagram 与 X 的其余社交流量使用 TikTok 组。X 上 Grok 与普通页面共用的主机由 AI组优先。
 
 末尾 MATCH 交给未匹配流量，前面命中的国内直连与广告策略不变。
 

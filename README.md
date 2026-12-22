@@ -1,6 +1,6 @@
 # Jimmy 的 Stash 与 Clash 规则
 
-**ROUTE-20261223.2** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
+**ROUTE-20261223.3** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
 
 ## 选择导入方式
 
@@ -32,7 +32,7 @@ Stash 5.1 起，多节点自动组使用 [smart](https://stash.wiki/proxy-protoc
 
 Clash 的 Top 和最优速组每 3 分钟检查。AI 同层容差 200 ms，最优速组 50 ms。Cat 三项首选每 20 分钟检查，失效退回 Top7，确认恢复后优先原节点。连接失败可触发额外检查。全机场的「自动节点」需要在 AI组内单独选择，含香港。[节点与规则顺序](docs/ROUTING.md)
 
-TikTok 在 Cat 默认日本，在 NCloud 默认 AI组。两个版本都能从手动节点选择任一有效线路。Cat 的总代理还列出六个常用地区、六个大区，不展开单节点。
+两个版本都从「手动节点」选择具体线路。两端共用 [14 个可见菜单和初始选择](docs/ROUTING.md#selector-defaults)，[规则下载](docs/UPDATES.md)可独立切换。
 
 ChatGPT、Gemini、Claude、国产 AI、Apple 智能以及已确认的登录和共享主机走 AI组。Google 搜索、GitHub 和 X 的共享主站也受影响。健康检查无法判断账号、实际地区或模型可用性。[覆盖范围与设备核对](docs/AI-COVERAGE.md)
 

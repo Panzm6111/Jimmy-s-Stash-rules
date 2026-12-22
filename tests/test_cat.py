@@ -138,16 +138,33 @@ class SplitRules(unittest.TestCase):
             self.assertEqual(left['url'], 'https://example.invalid/REPLACE_ON_DEVICE')
             defaults = lambda c: {g['name']: g['proxies'][0] for g in c['proxy-groups']
                                   if g['type'] == 'select' and g.get('proxies')}
+            download = {'规则下载':'下载优选'}
             self.assertEqual(defaults(b), {
+                **download,
                 '总代理':'AI组', '手动节点':'美国-IEPL 01', 'AI组':'AI Top7', 'TikTok':'日本',
                 'Netflix':'美国', 'YouTube':'美国', 'Telegram':'自动节点', 'Apple':'DIRECT',
                 'Microsoft':'DIRECT', '未匹配流量':'AI组', '国内直连':'DIRECT',
                 '广告拦截':'REJECT', 'Adobe':'DIRECT'})
             self.assertEqual(defaults(a), {
-                '总代理':'最优速组', 'AI组':'AI Top12', 'TikTok':'AI组', 'Netflix':'美国',
-                'YouTube':'最优速组', 'Telegram':'最优速组', 'Apple':'DIRECT',
-                'Microsoft':'DIRECT', '未匹配流量':'DIRECT', '国内直连':'DIRECT',
+                **download,
+                '总代理':'AI组', 'AI组':'AI Top12', 'TikTok':'日本', 'Netflix':'美国',
+                'YouTube':'美国', 'Telegram':'自动节点', 'Apple':'DIRECT',
+                'Microsoft':'DIRECT', '未匹配流量':'AI组', '国内直连':'DIRECT',
                 '广告拦截':'REJECT', 'Adobe':'DIRECT'})
+
+    def test_same_visible_services_and_shared_choices_across_all_deliveries(self):
+        menus = [{g['name']: g for g in cfg['proxy-groups'] if not g.get('hidden')}
+                 for cfg in self.profiles.values()]
+        self.assertEqual(len(menus), 4)
+        for menu in menus:
+            self.assertEqual(set(menu), set(menus[0]))
+            self.assertEqual(len(menu), 14)
+            for name in menu.keys() - {'AI组', '手动节点'}:
+                self.assertEqual(menu[name]['type'], 'select')
+                items = menu[name]['proxies']
+                common = set.intersection(*(set(m[name]['proxies']) for m in menus))
+                self.assertEqual([n for n in items if n in common],
+                                 [n for n in menus[0][name]['proxies'] if n in common], name)
 
     def test_members_and_manual_boundaries(self):
         approved = sum(cat.REGIONS.values(), ())
