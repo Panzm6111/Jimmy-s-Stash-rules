@@ -660,7 +660,9 @@ class ProjectChecks(unittest.TestCase):
         for host in ['ttcdn-us.com','ttlivecdn.com','ttoverseaus.net','ttwstatic.com','roovza-launches.appsflyersdk.com','roovza.inapps.appsflyersdk.com','roovza.launches.appsflyersdk.com','roovza.skadsdk.appsflyersdk.com']:
             self.assertEqual(route(config,host,country='CN'),'TikTok',host)
         self.assertEqual(route(config,'analytics.tiktok.com'),'广告拦截')
-        for host in ['www.facebook.com','discord.com','web.whatsapp.com','line.me','signal.org']:
+        for host in ['www.facebook.com', 'graph.facebook.com', 'ar.graph.meta.com', 'hatch-api.meta.ai']:
+            self.assertEqual(route(config,host),'AI组',host)
+        for host in ['discord.com','web.whatsapp.com','line.me','signal.org']:
             self.assertEqual(route(config,host),'TikTok',host)
         self.assertEqual(route(config,'github.com'),'AI组')
         self.assertEqual(route(config,'api.github.com'),'AI组')

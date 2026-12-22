@@ -1,6 +1,12 @@
 # AI 分流与设备核对
 
-ROUTE-20261221.2 保留一个 AI 入口。两端都显示为 `AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+ROUTE-20261223.1 保留一个 AI 入口。两端都显示为 `AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+
+## Meta Muse
+
+Muse 网页、移动接口、Meta 账号、Facebook 登录和共用素材都交给 AI组，DNS 跟随同一策略。普通 Facebook 访问相同域名也会走 AI组。Instagram 的账号中心和 Graph 接口同样优先，其余 Instagram 流量保留原分流。广告拦截在通用 Facebook 域名规则之前。
+
+排查时同时看 `hatch-api.meta.ai`、`graph.meta.ai`、`ar.graph.meta.com` 和 `graph.facebook.com` 的新连接。官网能打开只证明网页入口可达。登录、发消息和收到回复要用应用实测。Smart 可为不同连接选择不同节点，同组并不保证固定出口 IP。
 
 ## 实时连接和首次加载
 
@@ -74,7 +80,7 @@ Google 登录页 `accounts.google.com` 与令牌交换、刷新主机 `oauth2.go
 
 两端为 AI 域名分类及明确主机配置 1.1.1.1、8.8.8.8 的加密 DNS，通过 AI组发起。机场节点自己的域名单独解析，避免连接代理时循环依赖。本版 Stash iOS 5.1+ 使用 `follow-rule`，Clash 绑定具名代理组。语音 IP 规则使用 `no-resolve`。[Stash DNS](https://stash.wiki/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
-1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261221.2**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
+1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261223.1**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
 2. 查看 `AI组` 当前选择，日常使用对应的 `AI Top12` 或 `AI Top7`。如果客户端保留了上次应急选择，需手动切回。等候规则集更新，重新打开 AI 应用并新建连接。旧的长连接可能继续使用原出口。
 3. 在连接记录看业务域名、命中策略与最终节点。例如 ChatGPT 的 `ws.chatgpt.com`、Claude 的 `api.anthropic.com`、Gemini 的 `generativelanguage.googleapis.com` 应当收敛到同一 AI组。若发现香港，先检查是否选中了全机场。默认池出现香港出口或出现意外直连时，核对规则模式、主配置版本、私人覆写和机场出口。
 

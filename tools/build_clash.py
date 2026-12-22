@@ -12,6 +12,13 @@ from stash_ai_guard import AI_RESOLVERS, paired_ai_dns_policy
 ROOT=Path(__file__).resolve().parents[1]
 AIRPORT_INFO_EXCLUDE=r'(?i)(请勿连接|跳转域名)'
 DOWNLOAD_GROUP='订阅更新'
+RULE_DOWNLOAD='规则下载'
+# Review each airport against actual parallel rule downloads. This is
+# intentionally independent of the airport subscription and user traffic.
+RULE_EXITS = {
+    'cat': ('🇯🇵|日本原生-IEPL 02', '🇺🇸|美国-IEPL 02'),
+    'ncloud': ('日本 B', 'HKG M', '美国 E'),
+}
 
 def remote_profile(source, cat=False):
     """Full remotely replaceable structure; only the airport URL belongs in local Merge."""
@@ -50,6 +57,17 @@ def remote_profile(source, cat=False):
     result['proxy-providers']['机场']['health-check'].update(
         enable=True, url='https://www.gstatic.com/generate_204', interval=CLASH_CHECK_INTERVAL, lazy=False, timeout=5000, **{'expected-status':204})
     result['proxy-groups'][-1]['expected-status']=204
+    from curated_pools import name_filter
+    exits = RULE_EXITS['cat' if cat else 'ncloud']
+    result['proxy-groups'].append({
+        'name': RULE_DOWNLOAD, 'type': 'fallback', 'use': ['机场'],
+        'filter': name_filter(exits, reject=False), 'empty-fallback': 'REJECT',
+        'hidden': False, 'lazy': True, 'max-failed-times': 1,
+        'url': 'https://www.gstatic.com/generate_204', 'expected-status': 204,
+        'interval': CLASH_CHECK_INTERVAL, 'timeout': 5000,
+    })
+    for provider in result['rule-providers'].values():
+        provider['proxy'] = RULE_DOWNLOAD
     # Airports may vary subscription format by User-Agent.
     # Request the same Clash YAML representation as the supported desktop client.
     result['proxy-providers']['机场']['header']={'User-Agent':['clash-verge/v2.5.8']}

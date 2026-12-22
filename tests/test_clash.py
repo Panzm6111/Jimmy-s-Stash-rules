@@ -184,9 +184,9 @@ class ClashChecks(unittest.TestCase):
             if group['name'] in LEAF_MEMBERS:
                 del group['include-all']
                 group['use']=['机场']
-        self.assertEqual(full['proxy-groups'][:-1],expected_groups)
-        self.assertEqual(len(full['proxy-groups']),27)
-        download=full['proxy-groups'][-1]
+        self.assertEqual(full['proxy-groups'][:-2],expected_groups)
+        self.assertEqual(len(full['proxy-groups']),28)
+        download=full['proxy-groups'][-2]
         self.assertEqual(download['type'],'fallback')
         self.assertFalse(download['lazy'])
         self.assertEqual(download['use'],['机场'])
@@ -256,7 +256,7 @@ class ClashChecks(unittest.TestCase):
         for host in ['ttcdn-us.com','ttlivecdn.com','ttoverseaus.net','ttwstatic.com',
                      'roovza-launches.appsflyersdk.com','roovza.inapps.appsflyersdk.com',
                      'roovza.launches.appsflyersdk.com','roovza.skadsdk.appsflyersdk.com',
-                     'www.instagram.com','help.x.com','www.facebook.com','discord.com','web.whatsapp.com']:
+                     'www.instagram.com','help.x.com','discord.com','web.whatsapp.com']:
             self.assertEqual(route(config,host,country='CN'),'TikTok',host)
         self.assertEqual(route(config,'analytics.tiktok.com'),'广告拦截')
         self.assertEqual(route(config,'github.com'),'AI组')

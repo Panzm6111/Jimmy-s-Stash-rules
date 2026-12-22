@@ -20,7 +20,14 @@ DNS_ROUTES = (
     'DOMAIN,dns.alidns.com,DIRECT',
     'DOMAIN,doh.pub,DIRECT',
 )
-CORE_ROUTES = tuple('DOMAIN-SUFFIX,' + host + ',AI组' for host in AI_SUFFIXES)
+# Keep known Muse hosts on the AI policy and its DNS before providers load.
+# The wider shared domains follow the ad layer but precede social providers.
+MUSE_SUFFIXES = ('meta.ai', 'muse.ai', 'metaaivm.com', 'metaaiusercontent.com', 'xx.fbcdn.net')
+MUSE_HOSTS = ('ar.graph.meta.com', 'www.meta.com', 'graph.facebook.com', 'www.facebook.com',
+              'accountscenter.instagram.com', 'graph.instagram.com')
+META_SHARED = ('meta.com', 'facebook.com', 'facebook.net', 'fbcdn.net', 'fbsbx.com', 'fb.com')
+CORE_ROUTES = (tuple('DOMAIN-SUFFIX,' + host + ',AI组' for host in AI_SUFFIXES + MUSE_SUFFIXES)
+               + tuple('DOMAIN,' + host + ',AI组' for host in MUSE_HOSTS))
 TIKTOK_ENTRY_HOSTS = ('www.tiktok.com', 'api16-normal-c-useast1a.tiktokv.com',
                      'api16-normal-c-alisg.tiktokv.com', 'v16.tiktokcdn.com')
 TIKTOK_ROUTES = tuple('DOMAIN,' + host + ',TikTok' for host in TIKTOK_ENTRY_HOSTS)
@@ -77,6 +84,8 @@ def apply(source):
     # Evaluate the dedicated domains and all live AI providers first.
     config['rules'].extend(ai_snapshot_routes(config))
     config['rules'] = prioritize_ai_rules(config['rules'])
+    slot = config['rules'].index('RULE-SET,基础广告,广告拦截') + 1
+    config['rules'][slot:slot] = ['DOMAIN-SUFFIX,' + host + ',AI组' for host in META_SHARED]
     dns['nameserver-policy'] = paired_ai_dns_policy(config['rules'], AI_RESOLVERS)
     if not any(key.startswith('rule-set:') for key in dns['nameserver-policy']):
         raise ValueError('AI DNS guard requires the maintained AI rule providers')

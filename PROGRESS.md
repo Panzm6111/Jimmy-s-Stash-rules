@@ -2,6 +2,17 @@
 
 <a id="current"></a>
 
+## 2026-12-23 · ROUTE-20261223.1 · AD-20261221.1
+
+刷新原主配置。两家订阅同步 [Meta Muse 分流和 DNS](docs/AI-COVERAGE.md#meta-muse)，覆盖共用登录与素材域名。增加 Microsoft 和 RevenueCat 接口。Clash 新增可见的[规则下载](docs/CLASH-VERGE.md#规则下载)组，机场更新和业务出口保持独立。Stash 沿用 Smart 与完整国内服务。广告脚本版本不变。
+
+| 版本 | Stash 标记 | Clash 标记 |
+| --- | --- | --- |
+| Cat | dc79883f295e7494 | d9ffa74528cb7ada |
+| NCloud | a05eaac89d6c7132 | 8eefcaa5a1554573 |
+
+本版公版 Stash 1,421 条、40 个集合，Clash 1,415 条、38 个集合。30 个直订源和 7 个转换源已复核，884 项应用分流检查通过。下载试验使用隔离内核，实际服务可用性与应用登录需分别验证。
+
 ## 2026-12-21 · ROUTE-20261221.2 · AD-20261221.1
 
 Stash 5.1 起，多节点自动组使用 [smart](https://stash.wiki/proxy-protocols/smart-group)，按实际连接表现为新连接选路，空闲时不主动测速。美国优先属于偏好，出口可能变化。Cat 的日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 各自优先，备选范围限 Top7。手选菜单仍可直接选 Top 或全机场自动节点。配置要求 Stash 5.1 及以上。Clash 的 Top 和最优速组每 3 分钟检查。AI 同层容差 200 ms，最优速组 50 ms。Cat 三项首选每 20 分钟检查，失效退回 Top7，确认恢复后优先原节点。连接失败可触发额外检查。

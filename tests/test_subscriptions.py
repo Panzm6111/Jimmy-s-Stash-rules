@@ -9,6 +9,62 @@ import cloud_update as cloud
 import validate as v
 
 class Subscriptions(unittest.TestCase):
+    def test_muse_and_shared_services_on_both_airports(self):
+        from airports import PROFILES
+        from stash_ai_guard import AI_RESOLVERS
+        from build_clash import RULE_DOWNLOAD, RULE_EXITS
+        import re
+        for filename, _ in PROFILES:
+            config = v.load(filename)
+            clash = 'clash' in filename
+            policy = config['dns']['nameserver-policy']
+            ai = [url+'#AI组' if clash else url for url in AI_RESOLVERS]
+            probes = {
+                'muse.ai': '+.muse.ai', 'hatch-api.meta.ai': '+.meta.ai',
+                'graph.meta.ai': '+.meta.ai', 'ar.graph.meta.com': 'ar.graph.meta.com',
+                'www.meta.com': 'www.meta.com', 'graph.facebook.com': 'graph.facebook.com',
+                'www.facebook.com': 'www.facebook.com',
+                'scontent-lax7-1.xx.fbcdn.net': '+.xx.fbcdn.net',
+            }
+            for host, key in probes.items():
+                self.assertEqual(policy[key], ai)
+                self.assertEqual(v.route(config, host, country='CN'), 'AI组', (filename, host))
+            with patch.object(v, 'provider_rules', return_value={k: [] for k in config['rule-providers']}):
+                for host in probes:
+                    self.assertEqual(v.route(config, host, country='CN'), 'AI组', host)
+                for host in ('m.facebook.com', 'other.fbcdn.net', 'accountscenter.meta.com',
+                             'connect.facebook.net', 'graph.instagram.com', 'accountscenter.instagram.com'):
+                    self.assertEqual(v.route(config, host), 'AI组', host)
+                for host in ('notmeta.ai', 'www.facebook.com.example.org', 'notfacebook.com'):
+                    self.assertNotEqual(v.route(config, host), 'AI组', host)
+            for host, expected in [('m.facebook.com','AI组'), ('www.instagram.com','TikTok'),
+                                   ('analytics.tiktok.com','广告拦截'), ('www.jd.com','DIRECT'),
+                                   ('prod.do.dsp.mp.microsoft.com','Microsoft'),
+                                   ('substrate.office.com','Microsoft'), ('api.revenuecat.com','总代理')]:
+                self.assertEqual(v.route(config, host), expected, (filename, host))
+            with patch.object(v,'provider_rules', return_value={
+                    k: ['DOMAIN,pixel.facebook.com'] if k == '基础广告' else []
+                    for k in config['rule-providers']}):
+                self.assertEqual(v.route(config,'pixel.facebook.com'), '广告拦截')
+            groups = {g['name']: g for g in config['proxy-groups']}
+            if not clash:
+                self.assertNotIn(RULE_DOWNLOAD, groups)
+                continue
+            group = groups[RULE_DOWNLOAD]
+            self.assertFalse(group['hidden'])
+            self.assertEqual(group['type'], 'fallback')
+            self.assertTrue(group['lazy'])
+            self.assertEqual(group['use'], ['机场'])
+            self.assertEqual(group['empty-fallback'], 'REJECT')
+            self.assertTrue(all(p['proxy'] == RULE_DOWNLOAD for p in config['rule-providers'].values()))
+            self.assertNotEqual(config['proxy-providers']['机场']['proxy'], RULE_DOWNLOAD)
+            self.assertFalse(any(RULE_DOWNLOAD in r for r in config['rules']))
+            edition = 'cat' if 'cat' in filename else 'ncloud'
+            for key, names in RULE_EXITS.items():
+                for name in names:
+                    self.assertEqual(bool(re.search(group['filter'], name)), key == edition)
+                    self.assertIsNone(re.search(group['filter'], name+' plus'))
+
     def test_stash_ai_dns_has_no_domestic_race_and_pins_resolver_transport(self):
         from stash_ai_guard import AI_SUFFIXES, AI_RESOLVERS, BOOTSTRAP
         config=v.load('config/stash.yaml')
@@ -181,7 +237,7 @@ class Subscriptions(unittest.TestCase):
                         self.assertEqual(group['interval'], 180)
 
 
-    def test_only_general_and_manual_selectors_show_airport_nodes(self):
+    def test_only_general_manual_and_clash_rule_download_show_airport_nodes(self):
         for filename, prefix in [('stash.yaml', ''), ('clash-verge-auto.yaml', '')]:
             groups = {g['name']: g for g in v.load('config/' + filename)['proxy-groups']}
             for name, group in groups.items():
@@ -189,7 +245,10 @@ class Subscriptions(unittest.TestCase):
                     continue
                 with self.subTest(profile=filename, group=name):
                     exposes_nodes = bool(group.get('use') or group.get('include-all'))
-                    self.assertEqual(exposes_nodes, name in {prefix+'总代理', prefix+'手动节点'})
+                    visible = {prefix+'总代理', prefix+'手动节点'}
+                    if filename.startswith('clash-'):
+                        visible.add('规则下载')
+                    self.assertEqual(exposes_nodes, name in visible)
                     self.assertTrue(set(group.get('proxies', [])) <= set(groups) | {'DIRECT','REJECT'})
             self.assertEqual(groups[prefix+'手动节点'].get('proxies',[]), [])
             self.assertEqual(groups[prefix+'总代理']['proxies'], [prefix+n if n not in ('REJECT','DIRECT') else n

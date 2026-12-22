@@ -128,6 +128,15 @@ def remote_integrated(cat=False, *, smart=True):
     from provider_sources import apply, protect_domestic
     from stash_ai_guard import apply as guard_ai
     config = guard_ai(apply(protect_domestic(config)))
+    # These endpoint-specific gaps otherwise fall through to MATCH. Retain
+    # earlier ad decisions, AI overrides and the user's Microsoft selector.
+    slot = config['rules'].index('RULE-SET,Microsoft服务,Microsoft')
+    config['rules'][slot:slot] = [
+        'DOMAIN,prod.do.dsp.mp.microsoft.com,Microsoft',
+        'DOMAIN,substrate.office.com,Microsoft',
+    ]
+    slot = config['rules'].index('RULE-SET,通用代理,总代理')
+    config['rules'][slot:slot] = ['DOMAIN,api.revenuecat.com,总代理']
     config['proxy-providers']['机场']['interval'] = 86400
     if smart:
         from stash_smart import apply_smart
