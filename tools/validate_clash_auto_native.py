@@ -35,9 +35,10 @@ def main():
     manual = cat_pools.AI_MANUAL if args.cat else {}
     leaves = {**tiers, **{'首选 · ' + key: value for key, value in manual.items()}, '最优速组': fast}
     if args.cat:
+        leaves[cat_pools.FIXED] = (cat_pools.FIXED_EXIT,)
         leaves[cat_pools.MANUAL_FIRST] = (cat_pools.MANUAL_EXIT,)
     top=(cat_pools.TOP if args.cat else curated_pools.AI_TOP12)
-    choices=[top, '自动节点', *manual]
+    choices=list(cat_pools.AI_CHOICES) if args.cat else [top, '自动节点']
     regions=[r for r in tiers]
     usa, *eu_slots, asia = tiers.values()
     europe = sum(eu_slots, ())

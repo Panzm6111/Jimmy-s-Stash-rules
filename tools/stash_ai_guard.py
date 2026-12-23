@@ -31,7 +31,7 @@ META_SHARED = ('meta.com', 'facebook.com', 'facebook.net', 'fbcdn.net', 'fbsbx.c
 # name. Do not match all of googleapis.com, Cloudflare, Apple or UDP traffic.
 APP_SUFFIXES = ('chub.ai', 'charhub.io', 'wyvern.chat', 'sillytavern.app', 'sillytavern.wiki',
                 'aicharactercards.com', 'parallel.ai')
-APP_AUTH = ('api.revenuecat.com', 'oauthaccountmanager.googleapis.com',
+APP_AUTH = ('openai-api.arkoselabs.com', 'api.revenuecat.com', 'oauthaccountmanager.googleapis.com',
             'identitytoolkit.googleapis.com', 'securetoken.googleapis.com')
 RTC_HOSTS = ('stun.cloudflare.com', 'turn.cloudflare.com', 'stun.l.google.com',
              'stun1.l.google.com', 'stun2.l.google.com', 'stun3.l.google.com', 'stun4.l.google.com')

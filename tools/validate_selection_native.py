@@ -44,7 +44,7 @@ def main():
     manual = cat_pools.AI_MANUAL if args.cat else {}
     primary = ['首选 · ' + key for key in manual]
     pinned = sum(manual.values(), ())
-    CHOICES = [TOP, AUTOMATIC, *manual]
+    CHOICES = list(cat_pools.AI_CHOICES) if args.cat else [TOP, AUTOMATIC]
     (ROOT / '.local').mkdir(exist_ok=True)
     runtime = Path(tempfile.mkdtemp(prefix='selection-', dir=ROOT / '.local'))
     cfg = yaml.safe_load((ROOT / (CAT_CLASH if args.cat else NCLOUD_CLASH)).read_bytes())
@@ -56,13 +56,13 @@ def main():
     assert len(set(AI)) == len(AI) == (7 if args.cat else 12)
     for group in [top, *pools]:
         assert group['url'] == 'https://chatgpt.com/' and group['expected-status'] == 200
-        assert group['interval'] == (1200 if group['name'] in (*manual, *primary) else CLASH_CHECK_INTERVAL) and group['lazy'] is False and group['hidden']
+        assert group['interval'] == (1200 if group['name'] in (*manual, *primary, cat_pools.FIXED) else CLASH_CHECK_INTERVAL) and group['lazy'] is False and group['hidden']
         group.update(url=PROBE, interval=2)
     for group in pools:
         if group['name'] in manual:
             assert group['proxies'] == ['首选 · ' + group['name'], TOP] and group['type'] == 'fallback'
             continue
-        assert group['use'] == ['机场'] and group['tolerance'] == (50 if group['name'] in primary else 200)
+        assert group['use'] == ['机场'] and group['tolerance'] == (50 if group['name'] in (*primary, cat_pools.FIXED) else 200)
         assert group['type'] == 'url-test' and group['empty-fallback'] == 'REJECT'
     health = copy.deepcopy(cfg['proxy-providers']['机场']['health-check'])
     assert health['expected-status'] == automatic['expected-status'] == 204
@@ -280,6 +280,14 @@ def main():
                 record(selected() == 'REJECT' and fresh_request() is None, group + ' fails closed when absent')
                 reload([exit_name + ' 备用', exit_name, 'HKG A'])
                 expected([exit_name], group + ' selects exactly its named exit')
+                reload(['HKG A'])
+            if args.cat:
+                choose(cat_pools.FIXED)
+                reload([us[1], 'HKG A'])
+                record(selected() == 'REJECT' and fresh_request() is None,
+                       'Fixed Korea rejects even with a healthy Top7 alternative')
+                reload([cat_pools.FIXED_EXIT, us[1], 'HKG A'])
+                expected([cat_pools.FIXED_EXIT], 'Fixed Korea recovers on the exact exit')
                 reload(['HKG A'])
             choose(AUTOMATIC)
             expected(['HKG A'], 'Explicit emergency selection can reach Hong Kong')

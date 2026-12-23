@@ -1,6 +1,12 @@
 # AI 分流与设备核对
 
-ROUTE-20261223.3 保留一个 AI 入口。两端都显示为 `AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+ROUTE-20261223.4 保留一个 AI 入口。两端都显示为 `AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+
+## iPhone 遇到地区提示
+
+Cat 可在「AI组」手选「韩国固定」，重新打开应用建立新连接。检查登录、应用接口、资源和订阅校验的最终节点。原「韩国家宽-IEPL 03」会跨地区回退。固定选项也会影响已选择 AI组的其他业务。线路故障时手动切回 Top7。
+
+[OpenAI 网络说明](https://help.openai.com/en/articles/9247338)用于核对依赖。[MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat) 与 [Sukka](https://github.com/SukkaW/Surge) 沿用现有更新流程。对照 [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/OpenAI/OpenAI.list) 仅补充精确主机 `openai-api.arkoselabs.com` 和对应 DNS。复核新增依赖时一并测试其他租户，避免整片云平台、共享 ASN 或关键词误分流。
 
 ## iPhone 小组件
 
@@ -35,9 +41,10 @@ ChatGPT 和 Codex 的主连接、文件和实时中继先按主配置中的域�
 | AI Top12（NCloud 默认） | 6 条美国、3 条欧洲后备、3 条亚洲后备，不含香港 | 美国优先，Clash 按地区顺序回退 |
 | AI Top7（Cat 默认） | 美国 2 条、欧洲 3 条、日本 2 条 | 美国优先，Clash 欧洲按固定顺序回退 |
 | 自动节点 | 全机场测速池，含香港 | 手动应急，用完要手动切回对应 Top。客户端可能记住上次选择 |
+| 韩国固定（Cat） | 仅韩国家宽-IEPL 03 | 不跨线回退。故障时手选 Top7。私人 Stash 可使用同名启动备用，机场可能更换 IP |
 | Cat 独立手选 | 日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 | 各优先同名代理，备选限 Top7。日本原生-直连不等于 DIRECT |
 
-「AI组」是手动菜单，两个版本都保留 Top 和自动节点。Cat 再列出三个首选项。下面两张表是 Clash 的回退顺序，首表为 NCloud。
+「AI组」是手动菜单，两个版本都保留 Top 和自动节点。Cat 另有三个首选项和一个固定选项。下面两张表是 Clash 的回退顺序，首表为 NCloud。
 
 | 顺序 | 组内按完整名称匹配的候选 | 使用条件 |
 | --- | --- | --- |
@@ -88,7 +95,7 @@ Google 登录页 `accounts.google.com` 与令牌交换、刷新主机 `oauth2.go
 
 两端为 AI 域名分类及明确主机配置 1.1.1.1、8.8.8.8 的加密 DNS，通过 AI组发起。机场节点自己的域名单独解析，避免连接代理时循环依赖。本版 Stash iOS 5.1+ 使用 `follow-rule`，Clash 绑定具名代理组。语音 IP 规则使用 `no-resolve`。[Stash DNS](https://stash.wiki/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
-1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261223.3**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
+1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261223.4**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
 2. 查看 `AI组` 当前选择，日常使用对应的 `AI Top12` 或 `AI Top7`。如果客户端保留了上次应急选择，需手动切回。等候规则集更新，重新打开 AI 应用并新建连接。旧的长连接可能继续使用原出口。
 3. 在连接记录看业务域名、命中策略与最终节点。例如 ChatGPT 的 `ws.chatgpt.com`、Claude 的 `api.anthropic.com`、Gemini 的 `generativelanguage.googleapis.com` 应当收敛到同一 AI组。若发现香港，先检查是否选中了全机场。默认池出现香港出口或出现意外直连时，核对规则模式、主配置版本、私人覆写和机场出口。
 

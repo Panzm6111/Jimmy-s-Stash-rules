@@ -23,7 +23,9 @@ FAST = (
 AI_MANUAL = {n.split('|', 1)[1]: (n,) for n in (
     '🇯🇵|日本原生-直连', '🇰🇷|韩国家宽-IEPL 03', '🇹🇼|台湾-IEPL 02',
 )}
-AI_CHOICES = (TOP, '自动节点', *AI_MANUAL)
+FIXED = '韩国固定'
+FIXED_EXIT = AI_MANUAL['韩国家宽-IEPL 03'][0]
+AI_CHOICES = (TOP, '自动节点', *AI_MANUAL, FIXED)
 MANUAL_EXIT = '🇺🇸|美国-IEPL 01'
 MANUAL_FIRST = MANUAL_EXIT.split('|')[1]
 
@@ -78,6 +80,8 @@ def groups(source):
               dict(base['AI组'], proxies=list(AI_CHOICES)),
               dict(base[AI_TOP12], name=TOP, proxies=list(TIERS)),
               dict(base['日本'], name=MANUAL_FIRST, hidden=True, interval=MANUAL_CHECK_INTERVAL, filter=name_filter([MANUAL_EXIT]))]
+    result.append(dict(base['美国优先'], name=FIXED, hidden=True, interval=MANUAL_CHECK_INTERVAL,
+                       filter=name_filter([FIXED_EXIT])))
     for name, members in AI_MANUAL.items():
         result.append(dict(base['美国优先'], name=name, hidden=True, interval=MANUAL_CHECK_INTERVAL,
                            filter=name_filter(members)))

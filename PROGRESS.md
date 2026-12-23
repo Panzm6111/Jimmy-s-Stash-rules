@@ -2,6 +2,10 @@
 
 <a id="current"></a>
 
+## 2026-12-23 · ROUTE-20261223.4 · AD-20261221.1
+
+Cat 在 [AI组](docs/AI-COVERAGE.md) 末尾增加「韩国固定」，只匹配韩国家宽-IEPL 03。保留 Top7 默认及原有选择。两家两端补充 OpenAI 专用验证主机和 DNS。隔离 Mihomo 已验证缺线拒绝和同名恢复。iPhone 实载及地区提示仍需实测。
+
 ## 2026-12-23 · ROUTE-20261223.3 · AD-20261221.1
 
 刷新原主配置，两家在 Stash 和 Clash 都有 [14 个可见菜单](docs/ROUTING.md#selector-defaults)。分流和业务默认值相同，节点名单随机场变化。设备可能保留旧选择。只更新远程资源不会新增菜单。

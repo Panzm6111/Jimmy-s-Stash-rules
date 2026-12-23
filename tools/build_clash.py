@@ -81,14 +81,14 @@ def remote_profile(source, cat=False):
 
 def global_merge(source, cat=False, prefix='Jimmy · '):
     """The retired overlay keeps its collision namespace. Published profiles use short names."""
-    endpoints = dict.fromkeys((cat_pools.TOP, *cat_pools.TIERS, *cat_pools.AI_MANUAL), ENDPOINTS['美国优先']) if cat else ENDPOINTS
+    endpoints = dict.fromkeys((cat_pools.TOP, *cat_pools.TIERS, *cat_pools.AI_MANUAL, cat_pools.FIXED), ENDPOINTS['美国优先']) if cat else ENDPOINTS
     overlay={key:copy.deepcopy(source[key]) for key in ('proxy-groups','rule-providers','rules')}
     names={group['name']:prefix+group['name'] for group in overlay['proxy-groups']}
     for group in overlay['proxy-groups']:
         original=group['name']
         if original == '最优速组' or original in endpoints:
             # Share the pool schedule. Dial failures can trigger checks independently.
-            group['interval']=MANUAL_CHECK_INTERVAL if original in cat_pools.AI_MANUAL else CLASH_CHECK_INTERVAL
+            group['interval']=MANUAL_CHECK_INTERVAL if original in (*cat_pools.AI_MANUAL, cat_pools.FIXED) else CLASH_CHECK_INTERVAL
             group['max-failed-times']=1
         if 'use' in group:
             del group['use']

@@ -18,7 +18,7 @@ CHANGED = ('🇹🇷|土耳其-IEPL 01', '🇹🇷|土耳其-IEPL 02', '🇰🇷
            '🇭🇰|香港家宽-IEPL 02')
 UNPROVEN = ('🇭🇰|香港家宽-中转 02', '🇻🇳|越南-IEPL 01', '🇩🇪|德国-IEPL 03', '🇺🇸|美国-家宽 02 5倍消耗',
             '🇺🇸|美国-家宽 01', '🇺🇸|美国-家宽 02', '🇯🇵|日本原生-直连 备用', '香港-IEPL 02', '新线路')
-EXACT = ('aicode.clients.google.com', 'aicode.clients6.google.com', 'alkalicore-pa.clients.google.com',
+EXACT = ('openai-api.arkoselabs.com', 'aicode.clients.google.com', 'aicode.clients6.google.com', 'alkalicore-pa.clients.google.com',
          'alkalimakersuite-pa.clients.google.com', 'antigravity.static.usercontent.goog',
          'webchannel-alkalimakersuite-pa.clients.google.com')
 SUFFIX = ('antigravity.google.com', 'openaifoundation.org', 'qwen.com', 'tabbit.ai',
@@ -50,7 +50,7 @@ class SplitRules(unittest.TestCase):
                 for group in groups.values():
                     if group['type'] == 'select':
                         continue
-                    if is_cat and group['name'] == cat.MANUAL_FIRST:
+                    if is_cat and group['name'] in (cat.MANUAL_FIRST, cat.FIXED):
                         self.assertEqual(group['interval'], 1200)
                         continue
                     self.assertEqual(group['type'], 'smart')
@@ -194,7 +194,7 @@ class SplitRules(unittest.TestCase):
             self.assertEqual(groups['总代理']['proxies'], [prefix+n for n in
                 ('AI组', '最优速组', *cat.SHORTCUTS, *cat.REGIONS, '自动节点', '手动节点')] + ['DIRECT', 'REJECT'])
             tiktok = ('日本', *(n for n in curated_pools.TIKTOK_CHOICES if n != '日本'))
-            for key, choices in [('AI组', (cat.TOP, '自动节点', *cat.AI_MANUAL)), ('TikTok', tiktok),
+            for key, choices in [('AI组', (cat.TOP, '自动节点', *cat.AI_MANUAL, '韩国固定')), ('TikTok', tiktok),
                                  (cat.TOP, cat.TIERS)]:
                 if key == cat.TOP and path == CAT_STASH:
                     self.assertTrue(groups[key]['policy-priority'].startswith(
@@ -211,7 +211,7 @@ class SplitRules(unittest.TestCase):
             skip = re.compile(groups['手动节点']['exclude-filter'])
             self.assertEqual([n for n in names if skip.search(n)], ['🇺🇸|美国-IEPL 01'])
             pools = {**cat.TIERS, **cat.AI_MANUAL, **cat.SHORTCUTS, **cat.REGIONS,
-                     '最优速组': cat.FAST, cat.MANUAL_FIRST: (cat.MANUAL_EXIT,)}
+                     '最优速组': cat.FAST, cat.FIXED: ('🇰🇷|韩国家宽-IEPL 03',), cat.MANUAL_FIRST: (cat.MANUAL_EXIT,)}
             if path == CAT_STASH:
                 top = sum(cat.TIERS.values(), ())
                 for key in cat.TIERS:
@@ -227,7 +227,7 @@ class SplitRules(unittest.TestCase):
                 g = groups[key]
                 self.assertEqual(g['use'], ['机场'])
                 self.assertNotIn('include-all', g)
-                if path == CAT_STASH and key != cat.MANUAL_FIRST:
+                if path == CAT_STASH and key not in (cat.MANUAL_FIRST, cat.FIXED):
                     self.assertEqual(g['type'], 'smart')
                 else:
                     self.assertEqual(g['type'], 'url-test')

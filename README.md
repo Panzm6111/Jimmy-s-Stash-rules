@@ -1,6 +1,6 @@
 # Jimmy 的 Stash 与 Clash 规则
 
-**ROUTE-20261223.3** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
+**ROUTE-20261223.4** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
 
 ## 选择导入方式
 
@@ -24,7 +24,7 @@
 | 版本 | 最优速组 · 日常 | AI组 · 默认 |
 | --- | --- | --- |
 | NCloud Rules | 8 条 | AI Top12，美国优先，另含欧洲、亚洲 |
-| Cat Rules | 7 条，换入马来西亚 02、韩国家宽 03 | AI Top7 美国优先。另可选自动节点、日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 |
+| Cat Rules | 7 条，换入马来西亚 02、韩国家宽 03 | AI Top7 美国优先。另可选自动节点、日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02、韩国固定 |
 
 Cat 的总代理和未匹配流量默认 AI组，手动节点首选美国-IEPL 01。NCloud 保持原选择。[两家初始选择](docs/ROUTING.md#selector-defaults)
 

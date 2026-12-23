@@ -18,7 +18,7 @@ def apply_smart(config, cat):
         name = group['name']
         if name in tiers:
             continue
-        if group['type'] == 'select' or (cat and name == cat_pools.MANUAL_FIRST):
+        if group['type'] == 'select' or (cat and name in (cat_pools.MANUAL_FIRST, cat_pools.FIXED)):
             groups.append(group)
             continue
         assert group['type'] == 'url-test' or name == top
