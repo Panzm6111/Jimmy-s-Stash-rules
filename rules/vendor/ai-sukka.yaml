@@ -1,5 +1,5 @@
 # Mechanically adapted maintained rules; no locally authored domains.
-# Sources and original licenses: research/community-sources.json; SukkaW/Surge/Source/non_ip/ai.conf @ 571b4fd8098ce05a44e1d897d6f0356a524faf9a
+# Sources and original licenses: research/community-sources.json; SukkaW/Surge/Source/non_ip/ai.conf @ e0b9b38c27c4e2aa4940f6734bc986897a1560c6
 payload:
 - DOMAIN-SUFFIX,openai.com
 - DOMAIN-SUFFIX,oaistatic.com
@@ -18,6 +18,7 @@ payload:
 - DOMAIN-SUFFIX,bard.google.com
 - DOMAIN-SUFFIX,gemini.google
 - DOMAIN-SUFFIX,gemini.google.com
+- DOMAIN,geminiweb-pa.clients6.google.com
 - DOMAIN,aisandbox-pa.googleapis.com
 - DOMAIN,robinfrontend-pa.googleapis.com
 - DOMAIN-SUFFIX,deepmind.com
