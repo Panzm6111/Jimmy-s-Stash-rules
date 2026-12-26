@@ -1,6 +1,6 @@
 # 去广告使用、迁移和排查
 
-**ROUTE-20261223.4** 随原主订阅更新。双端共享 [45 个精确广告主机](../rules/app-ads.yaml)，排在通用直连前。Stash 保留 40 款专项，现有 49 条原生动作、12 份响应脚本和 1 份手动自检。脚本版本仍为 **AD-20261221.1**。Clash 仅使用域名层。自动签到继续暂停。
+**ROUTE-20261226.3** 随原主订阅更新。双端共享 [45 个精确广告主机](../rules/app-ads.yaml)，排在通用直连前。Stash 保留 40 款专项，现有 49 条原生动作、12 份响应脚本和 1 份手动自检。脚本版本仍为 **AD-20261221.1**。Clash 仅使用域名层。自动签到继续暂停。
 
 本轮把 `muf.app-ads-services.com` 与 `odf.app-ads-services.com` 纳入共享精确规则。依据为现有 Clash 清单和 [AdGuard DNS 过滤表](https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt)。未扩大到整个上级域名。不能仅凭主机名判断展示广告或功能误拦。
 

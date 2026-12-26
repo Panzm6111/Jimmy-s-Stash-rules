@@ -1,25 +1,31 @@
 # 分流与地区节点池
 
-## 当前分流（Stash / Clash ROUTE-20261223.4）
+## 当前分流（Stash / Clash ROUTE-20261226.3）
 
 Meta Muse 及共用的 Meta、Facebook 登录和资源优先走 [AI组](AI-COVERAGE.md#meta-muse)。Office 和 Windows 更新服务的两个补充主机走 Microsoft，Google 账号、Firebase 认证和 RevenueCat 订阅校验走 AI组。[Stash](UPDATES.md#stash-rule-download) 和 [Clash](CLASH-VERGE.md#规则下载) 均显示「规则下载」。国内规则保留完整版。
 
-本版保留 NCloud Rules 的原入口，新增 Cat Rules 的两个[订阅入口](../README.md)。分流、DNS 和广告规则在同一客户端的两版之间保持一致。选线、线路名称和机场缓存分开维护。
+两家沿用[原订阅入口](../README.md)。分流、DNS 和广告规则在同一客户端的两版之间保持一致。选线、线路名称和机场缓存分开维护。
 
 | 用途 | NCloud Rules | Cat Rules |
 | --- | --- | --- |
-| 最优速组 | HKG M、G、J、I，美国 E、C、B，日本 B | 香港-IEPL 02、台湾-IEPL 02、马来西亚-IEPL 02、韩国家宽-IEPL 03、马来西亚-IEPL 01、日本原生-IEPL 02、台湾-进阶IEPL 02 |
-| AI 默认 | AI Top12，美国 6 → 欧洲 3 → 亚洲 3 | AI Top7，美国 2 → 挪威 01 → 英国 02 → 挪威 02 → 日本 2 |
-| 选择单节点 | 总代理或手动节点 | 从手动节点进入 |
+| 最优速组 | HKG M、G、J、I，美国 E、C、B，日本 B | 香港家宽-中转 01、台湾-IEPL 02、马来西亚-IEPL 02、日本原生-IEPL 01、马来西亚-IEPL 01、泰国-IEPL 01、台湾-进阶IEPL 02 |
+| AI 默认（Clash 层级） | AI Top12，美国 6 → 欧洲 3 → 亚洲 3 | AI Top7，美国 2 → 英国 02 → 英国 01 → 意大利 02 → 亚洲 2 |
+| 选择单节点 | 从手动节点进入 | 从手动节点进入 |
 | 普通地区 | 保留原地区规则和其他地区 | 美国、日本、韩国、香港、台湾、新加坡。另有亚洲、欧洲、北美、南美、大洋洲、非洲 |
 
-Cat 的日常组不选印度，亚洲与全机场内仍可选。日本原生直连是机场节点名。日常组、AI Top 和地区组仅匹配审核过的完整显示名，剔除观测到出口变化或持续故障的线路。新增或改名线路需复核后才能纳入。区域组可与快捷入口重叠。单一历史出口不保证今后固定。
+Cat 的日常组不选印度，亚洲与全机场内仍可选。日本原生直连是机场节点名。日常组、AI Top 和地区组仅匹配审核过的完整显示名，德国 IEPL 01 和 02 暂离欧洲组，仍可手选。新增或改名线路需复核后才能纳入。区域组可与快捷入口重叠。单一历史出口不保证今后固定。
 
-AI组默认 Top，第二项为全机场「自动节点」，含香港。Cat 的日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 各自优先，备选范围限 Top7。上表顺序在 Clash 用于回退，在 Stash 表示权重偏好。[AI 选线与应急切换](AI-COVERAGE.md)
+AI组默认 Top，第二项为含香港的全机场「自动节点」。两者只在手动选择时切换。Cat 另有三个首选项和一个韩国固定选项。[两端具体回退顺序](AI-COVERAGE.md#ai-fallback)
+
+[国内 AI 专用域名](AI-COVERAGE.md#国内-ai-直连)及 DNS 优先直连，排在远程 AI 分类之前。
+
+**域名优先**　AI Horde 仅为 `aihorde.net` 指定 AI组和对应 DNS。`r.stripe.com`、`m.stripe.com` 走总代理，`js.stripe.com` 保持 AI组。`googlevideo.com` 及子域走 YouTube。海外账号主机 `api-account-os.hoyoverse.com` 走总代理，其他国内游戏与共用域名保留原策略。上述视频、支付和账号规则位于基础广告之后、混合域名和 IP 的社交与流媒体规则集之前。
 
 **排查分流**　先核对目的域名和第一条命中规则，再沿业务组、总代理和实际出口检查。应直连的连接进了代理，或业务被 AI 专用规则提前命中，才需要修对应规则。普通代理和 TikTok 都可能按选择复用 AI 出口。只看到同一个出口不能判断误分流。
 
-Stash 5.1 起，多节点自动组使用 [smart](https://stash.wiki/proxy-protocols/smart-group)，按实际连接表现为新连接选路，空闲时不主动测速。美国优先属于偏好，出口可能变化。Cat 手动节点首项美国 IEPL 01 仍单独每 20 分钟检查。
+Stash 的 AI Top 与最优速组按地区依次回退。Top7 先用美国，再按英国、意大利、马来西亚、韩国的顺序回退。Top12 先用美国，再按德国、西班牙、英国、台湾、日本的顺序回退。AI 同层容差 200 ms，检查间隔 180 秒。Cat 的三个单节点首选项设为 1,200 秒检查，失效时回退到 Top7，恢复后优先原节点。「韩国固定」只使用韩国家宽 03。
+
+Stash 最优速组把同地区线路合并，按上表首次出现的顺序回退。Cat 为香港 → 台湾 → 马来西亚 → 日本 → 泰国，NCloud 为香港 → 美国 → 日本。当前地区还有可用节点时，其他地区更快也不会切换。普通地区组和全机场应急组仍以 `url-test` 在各自范围内选线。
 
 Clash 的 Top 和最优速组每 3 分钟检查。AI 同层容差 200 ms，最优速组 50 ms。Cat「韩国固定」仅用韩国家宽-IEPL 03。三项首选每 20 分钟检查，失效退回 Top7，确认恢复后优先原节点。连接失败可触发额外检查。既有连接可能继续使用原线路。京东、淘宝、哔哩哔哩的 www 主机已设精确直连，国内服务规则集未载入时也能命中。
 
@@ -35,9 +41,9 @@ App 广告域名仅含审核过的完整主机，沿用广告策略组。仅凭 
 
 规则模式下，Gemini 和 Claude 的已识别主站、验证及专用依赖均走 AI组。Google 登录页与 `oauth2.googleapis.com` 令牌刷新请求连同 DNS 使用该组，普通应用连接这个 Google OAuth 主机时也同样生效。
 
-局域网例外之后，AI 优先于系统直连、广告、社交、Adobe 和国内服务。两端的远程 AI 集与随主配置发布的内联后备使用同一目标。[来源与共享主机](AI-COVERAGE.md)
+局域网例外之后，先检查明确列出的国内 AI 直连域名，再按其余 AI 分类处理。内置快照可在远程规则尚未就绪时提供后备。[来源与共享主机](AI-COVERAGE.md)
 
-两端为 AI 域名指定 1.1.1.1、8.8.8.8 的加密 DNS，经 AI组连接。机场服务器地址单独解析。[Stash DNS](https://stash.wiki/en/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
+国内 AI 直连域名使用国内加密 DNS。其余进入 AI组的域名使用 1.1.1.1、8.8.8.8 的加密 DNS，经 AI组连接。机场服务器地址单独解析。[Stash DNS](https://stash.wiki/en/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
 如果网页显示“完成验证以继续”，请在网页内点击“打开验证门户”，由账户持有人完成 Anthropic 要求的步骤，再回到新对话确认能收到回复。
 
@@ -52,7 +58,7 @@ App 广告域名仅含审核过的完整主机，沿用广告策略组。仅凭 
 GPT/TikTok 私有服务检测覆写继续停用。AI 业务直接进入 AI组，TikTok 手动选择组。
 
 1. 确认旧 **GPT 与 TikTok 服务检测私人本地版** 已停用。使用 GitHub 公共配置时核对私人机场覆写对应 NCloud 或 Cat，使用私人单链接时无需关联旧机场覆写。已有可信自建证书可继续使用。
-2. 刷新原主配置，确认文件头为 **ROUTE-20261223.4**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
+2. 刷新原主配置，确认文件头为 **ROUTE-20261226.3**。关闭并重新打开 AI 应用，让新建连接使用新规则，并查实际最终节点。
 3. 日常分流不需要外部控制密钥。若另有 Stash MCP 采集在运行，保留原外部访问设置。不要提供密钥或导出含密钥的旧覆写。
 4. 有故障时先记下北京时间、Wi-Fi 或蜂窝、前后台状态与 App 报错，再决定是否手动测速或重连。
 
@@ -88,7 +94,7 @@ TikTok 保留七项选择。两家都默认日本。它不跨组选快，也不�
 
 Clash 的 AI 地区组内健康线路仅在其他候选快超过 200 ms 时让位。恰好 200 ms 保留原选，探测失败时可以直接换线。其他测速组容差仍为 50 ms。[Stash 选择和空组行为](https://stash.wiki/proxy-protocols/proxy-groups) · [Mihomo 实现](https://github.com/MetaCubeX/mihomo/blob/Meta/adapter/outboundgroup/urltest.go)
 
-手动节点使用远程机场成员，无固定占位策略。Stash 将空组视作直连，机场未加载时先检查名单。Clash 的空组使用 REJECT。
+手动节点使用远程机场成员，无固定占位策略。Stash 空组存在意外直连风险，机场未加载时先检查名单。Clash 的空组使用 REJECT。
 
 <a id="selector-defaults"></a>
 
@@ -106,7 +112,7 @@ Clash 的 AI 地区组内健康线路仅在其他候选快超过 200 ms 时让�
 | Telegram | 自动节点 |
 | Apple、Microsoft、国内直连、Adobe | DIRECT |
 | 广告拦截 | REJECT |
-| 规则下载 | 下载优选，[Stash 用 Smart](UPDATES.md#stash-rule-download)，[Clash 用故障回退](CLASH-VERGE.md#规则下载) |
+| 规则下载 | 下载优选，[Stash 先日本后美国](UPDATES.md#stash-rule-download)，[Clash 按机场顺序回退](CLASH-VERGE.md#规则下载) |
 
 表中是首次加载或没有有效保存项时的默认值。Cat 手动节点第一项固定匹配 `🇺🇸|美国-IEPL 01`，独立于 AI Top7。机场缺线时使用同名可用快照或拒绝，不以进阶线路代替。其余线路可手选。
 
@@ -130,7 +136,7 @@ NCloud 的“其他地区”按常见其他国家和地区的中文、英文、�
 
 NCloud 五个单地区池按名字正则筛选；中文、常见英文、US/JP/HK/HKG/SG/TW、数字后缀和旗帜都纳入结构测试。例如US01、United States、洛杉矶、🇺🇸；香港同时支持HK、HKG、hkg、HKG01等命名，缩写不区分大小写。不把Russia/Australia/BUSINESS的字符片段当美国，也不把South America/Latin America/North America这些洲级名称当美国。命名含两个地区（如“香港转美国”）可能同时命中，**名称筛选不是出口定位**，要按机场真实出口验收。
 
-Stash 的单地区 smart 组只接收该地区的真实代理，不能放入其他组、DIRECT 或 REJECT。先确认代理集已加载。公版筛选为空时不能保证阻断，私人版预置备选节点。
+Stash 的普通单地区组使用 `url-test`，节点仅在所选地区内比较。先确认代理集已加载。公版筛选为空时的实际行为需要真机核实，私人版预置备选节点。下表只说明普通单地区组。
 
 本地私人文件合成工具生成固定节点快照时，空地区直接生成为仅含REJECT的select组，非空地区使用url-test。“其他地区”在该快照中为五地区之外的真实补集，这与公共provider的常见名称正向筛选有区别；它仍可能包含多个国家。
 

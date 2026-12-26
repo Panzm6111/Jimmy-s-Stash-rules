@@ -21,8 +21,8 @@ class Subscriptions(unittest.TestCase):
             with patch.object(v, 'provider_rules', return_value={k:[] for k in config['rule-providers']}):
                 for host in ('ios.chat.openai.com', 'ws.chatgpt.com', 'auth.openai.com',
                              'files.oaiusercontent.com', 'cdn.oaistatic.com', 'gemini.google.com',
-                             'api.anthropic.com', 'api.perplexity.ai', 'grok.com', 'api.deepseek.com',
-                             'hatch-api.meta.ai', 'copilot.microsoft.com', 'www.kimi.com',
+                             'api.anthropic.com', 'api.perplexity.ai', 'grok.com', 'qwen.ai',
+                             'hatch-api.meta.ai', 'copilot.microsoft.com', 'kimi.ai',
                              *APP_AUTH, *RTC_HOSTS):
                     self.assertEqual(v.route(config, host, country='CN'), 'AI组', (filename,host))
                 for host in APP_AUTH + RTC_HOSTS:
@@ -106,12 +106,18 @@ class Subscriptions(unittest.TestCase):
                 hidden=False, proxies=['下载优选', 'DIRECT', '自动节点', '手动节点']))
             child = groups['下载优选']
             self.assertTrue(child['hidden'])
-            self.assertEqual(child['type'], 'smart')
-            self.assertEqual(child['use'], ['机场'])
-            self.assertFalse({'url','interval','lazy'} & child.keys())
+            self.assertEqual(child['type'], 'fallback')
+            self.assertTrue(child['lazy'])
+            self.assertEqual(child['proxies'],['下载 · 日本','下载 · 美国'])
+            leaves=[groups[k] for k in child['proxies']]
+            for g in leaves:
+                self.assertEqual(g['use'], ['机场'])
+                self.assertEqual(g['proxies'], ['REJECT'])
+                self.assertEqual(g['type'], 'url-test')
             candidates = {'🇯🇵|日本原生-IEPL 02', '🇺🇸|美国-IEPL 02', '日本 B', '美国 E', 'HKG M',
                           'DIRECT', '自动节点', 'REJECT'} | {n+' plus' for n in accepted}
-            self.assertEqual({n for n in candidates if re.search(child['filter'], n)}, accepted)
+            self.assertEqual({n for n in candidates if any(re.search(g['filter'], n) for g in leaves)}, accepted)
+            self.assertRegex(next(n for n in accepted if '日本' in n), leaves[0]['filter'])
             expected = 'DOMAIN,raw.githubusercontent.com,规则下载'
             self.assertEqual([r for r in config['rules'] if '规则下载' in r], [expected])
             self.assertLess(config['rules'].index(expected), next(i for i,r in
@@ -151,8 +157,8 @@ class Subscriptions(unittest.TestCase):
             self.assertEqual(v.route(config,host,country='ZZ'),'DIRECT')
         groups={g['name']:g for g in config['proxy-groups']}
         for name in ['美国','日本','台湾']:
-            self.assertEqual(groups[name]['proxies'],[])
-            self.assertEqual(groups[name]['type'],'smart')
+            self.assertEqual(groups[name]['proxies'],['REJECT'])
+            self.assertEqual(groups[name]['type'],'url-test')
         self.assertEqual(groups['AI组']['type'],'select')
         self.assertFalse(config['ipv6'])
 
@@ -180,15 +186,16 @@ class Subscriptions(unittest.TestCase):
             default = groups[prefix+'AI Top12']
             emergency = groups[prefix+'自动节点']
             if filename == 'stash.yaml':
-                self.assertEqual(default['type'], 'smart')
-                self.assertEqual(default['filter'], name_filter(members, False))
-                self.assertEqual(default['policy-priority'].split(';')[0],
-                                 name_filter(regions['美国优先'], False) + ':0.7')
-                self.assertEqual(emergency['type'], 'smart')
+                self.assertEqual(default['type'], 'fallback')
+                self.assertEqual(default['proxies'],['美国优先','德国后备','西班牙后备','英国后备','台湾后备','日本后备'])
+                tiers=[members[:6],members[6:7],members[7:8],members[8:9],members[9:11],members[11:]]
+                for key, allowed in zip(default['proxies'],tiers,strict=True):
+                    self.assertEqual(groups[key]['filter'], name_filter(allowed, False))
+                    self.assertEqual(groups[key]['proxies'], ['REJECT'])
+                self.assertEqual(emergency['type'], 'url-test')
                 self.assertEqual(emergency['use'], ['机场'])
-                self.assertFalse(regions.keys() & groups.keys())
                 for name in [*members, '美国 G', '新加坡 C', 'HKG B', '美国 B 备用']:
-                    self.assertEqual(bool(re.search(default['filter'], name)), name in members)
+                    self.assertEqual(any(re.search(groups[k]['filter'], name) for k in default['proxies']), name in members)
                     self.assertRegex(name, emergency['filter'])
             else:
                 self.assertEqual(default['type'], 'fallback')
@@ -249,7 +256,9 @@ class Subscriptions(unittest.TestCase):
             for name in ('海外AI', '海外AI补充', '国内AI', 'Apple智能', 'OpenAI语音'):
                 for entry in sets[name]:
                     kind, value, *options = entry.split(',')
-                    expected = ','.join([kind, value, target, *options])
+                    from stash_ai_guard import domestic_ai
+                    policy = 'DIRECT' if domestic_ai(value) else target
+                    expected = ','.join([kind, value, policy, *options])
                     self.assertIn(expected, inline, msg=f'{filename}: cold-start miss {entry}')
 
     def test_realtime_hosts_precede_providers_and_keep_the_ai_resolver(self):
@@ -290,8 +299,13 @@ class Subscriptions(unittest.TestCase):
             with self.subTest(path=path):
                 groups = v.load(path)['proxy-groups']
                 if path == 'config/stash.yaml':
-                    self.assertEqual({g['name'] for g in groups if g['type']=='smart'},
-                                     (set(expected) - set(AI_REGIONS)) | {'AI Top12', '下载优选'})
+                    by_name = {g['name']: g for g in groups}
+                    order = by_name['AI Top12']['proxies']
+                    self.assertEqual(by_name['最优速组']['proxies'],['优速 · 香港','优速 · 美国','优速 · 日本'])
+                    for g in groups:
+                        self.assertNotIn('policy-priority', g)
+                        if g['type']=='url-test':
+                            self.assertEqual(g['tolerance'],200 if g['name'] in order else 50)
                     continue
                 self.assertEqual({g['name']:g['tolerance'] for g in groups if g['type']=='url-test'},
                                  {prefix + name: ms for name,ms in expected.items()})
@@ -330,7 +344,7 @@ class Subscriptions(unittest.TestCase):
             self.assertEqual(groups[prefix+'TikTok'],dict(name=prefix+'TikTok',type='select',
                 proxies=[prefix+n for n in ('日本','AI组','自动节点','台湾','香港','新加坡','欧洲')]))
             europe=groups[prefix+'欧洲']
-            self.assertEqual(europe['type'],'url-test' if 'clash' in filename else 'smart')
+            self.assertEqual(europe['type'],'url-test')
             for item in ('英国 A','英国 B','德国','西班牙','荷兰','意大利','俄罗斯 B','土耳其'):
                 self.assertRegex(item,europe['filter'])
             for item in ('剩余流量：100 GB','美国 A','香港','台湾 B','加拿大','新加坡 C','印度','日本 A'):

@@ -77,12 +77,12 @@ def offline_template(template):
     # The legacy offline export expands provider filters into static region
     # lists, including the old empty-region REJECT policy. Keep that format
     # independent of the Stash 5.1 hosted profile and the one-URL service.
-    if any(g['type'] == 'smart' for g in template['proxy-groups']):
+    if any(g['name'] == '规则下载' or g['type'] == 'smart' for g in template['proxy-groups']):
         from build_subscription import remote_integrated
         from airports import STASH_DOWNLOAD_RULE
         # All rule sets are flattened here. Do not retain a host rule pointing
         # at the hosted selector which the legacy group layout omits.
-        template = {**template, 'proxy-groups': remote_integrated(smart=False)['proxy-groups'],
+        template = {**template, 'proxy-groups': remote_integrated(hosted=False)['proxy-groups'],
                     'rules': [r for r in template['rules'] if r != STASH_DOWNLOAD_RULE]}
     return template
 

@@ -509,6 +509,11 @@ rules:
 - DOMAIN-SUFFIX,grammarly.io,AI组
 - RULE-SET,海外AI,AI组
 - RULE-SET,OpenAI语音,AI组,no-resolve
+# Resolve known domains before mixed domain/IP providers can match shared addresses.
+- DOMAIN,api-account-os.hoyoverse.com,总代理
+- DOMAIN,r.stripe.com,总代理
+- DOMAIN,m.stripe.com,总代理
+- DOMAIN-SUFFIX,googlevideo.com,YouTube
 - RULE-SET,TikTok,TikTok
 - RULE-SET,Instagram,TikTok
 - RULE-SET,Twitter,TikTok

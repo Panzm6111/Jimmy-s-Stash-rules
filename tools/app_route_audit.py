@@ -85,7 +85,7 @@ def audit_domestic_protection(config, sets):
 
 def audit_ai_sources(config, sets, prefix):
     """Exercise every maintained AI host and suffix, and each published voice IP."""
-    target = prefix + 'AI组'
+    from stash_ai_guard import domestic_ai
     providers = ('海外AI', '海外AI补充', '国内AI', 'Apple智能', 'OpenAI语音')
     samples = set()
     failures = []
@@ -105,6 +105,7 @@ def audit_ai_sources(config, sets, prefix):
             else:
                 failures.append({'provider': name, 'rule': rule, 'error': 'unsupported AI rule'})
     for host, address in sorted(samples):
+        target = 'DIRECT' if domestic_ai(host) else prefix + 'AI组'
         actual, provider, rule = decision(config, sets, host, address)
         if actual != target:
             failures.append({'destination': host or address, 'actual': actual, 'provider': provider, 'rule': rule})

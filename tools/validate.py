@@ -149,12 +149,12 @@ def validate_structure(config):
     provider_names = set(config['proxy-providers'])
     graph = {}
     for group in groups:
-        assert group['type'] in {'select', 'fallback', 'url-test', 'smart'}, 'unverified group type'
-        if group['type'] == 'smart':
-            assert group['use'] == ['机场'] and group['filter'] and group['proxies'] == []
-            assert not {'interval', 'lazy', 'url', 'tolerance'} & group.keys()
-        assert group.get('proxies') or ((group['name']=='手动节点' or group['type']=='smart') and group.get('use')==['机场']
+        assert group['type'] in {'select', 'fallback', 'url-test'}, 'unverified group type'
+        assert 'policy-priority' not in group
+        assert group.get('proxies') or (group['name']=='手动节点' and group.get('use')==['机场']
                                        and group.get('proxies')==[]), 'empty static candidate list'
+        if group['type']=='fallback':
+            assert not group.get('use') and set(group['proxies']) <= set(names)
         assert set(group.get('use', [])) <= provider_names, 'missing proxy provider'
         assert set(group['proxies']) <= defined, 'missing policy target'
         graph[group['name']] = [n for n in group['proxies'] if n not in BUILTINS]
@@ -679,12 +679,14 @@ class ProjectChecks(unittest.TestCase):
             self.assertTrue({'AI最速组','GeminiClaude','海外AI','Gemini','Claude','日本+美国'}.isdisjoint(groups))
             self.assertFalse(any(name.startswith('AI稳备 · ') for name in groups))
             mobile = config is not self.config
-            for key, members in (MEMBERS if mobile else LEAF_MEMBERS).items():
-                pool = groups['AI Top12' if key == 'AI组' else key]
-                self.assertEqual(pool['type'], 'smart' if mobile else 'url-test')
+            from stash_fallback import ai_tiers, speed_tiers
+            leaves = {**ai_tiers(False), **speed_tiers(False)} if mobile else LEAF_MEMBERS
+            for key, members in leaves.items():
+                pool = groups[key]
+                self.assertEqual(pool['type'], 'url-test')
                 self.assertEqual(pool['filter'], name_filter(members, reject=not mobile))
                 self.assertEqual(pool['use'], ['机场'])
-                self.assertEqual(pool['proxies'], [] if mobile else ['REJECT'])
+                self.assertEqual(pool['proxies'], ['REJECT'])
             mobile_defaults = {'规则下载':'下载优选','总代理':'AI组','TikTok':'日本',
                                'YouTube':'美国','Telegram':'自动节点','未匹配流量':'AI组'} if mobile else {}
             self.assertEqual({g['name']:g['proxies'][0] for g in groups.values()

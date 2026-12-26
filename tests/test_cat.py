@@ -18,7 +18,7 @@ CHANGED = ('🇹🇷|土耳其-IEPL 01', '🇹🇷|土耳其-IEPL 02', '🇰🇷
            '🇭🇰|香港家宽-IEPL 02')
 UNPROVEN = ('🇭🇰|香港家宽-中转 02', '🇻🇳|越南-IEPL 01', '🇩🇪|德国-IEPL 03', '🇺🇸|美国-家宽 02 5倍消耗',
             '🇺🇸|美国-家宽 01', '🇺🇸|美国-家宽 02', '🇯🇵|日本原生-直连 备用', '香港-IEPL 02', '新线路')
-EXACT = ('openai-api.arkoselabs.com', 'aicode.clients.google.com', 'aicode.clients6.google.com', 'alkalicore-pa.clients.google.com',
+EXACT = ('aihorde.net', 'openai-api.arkoselabs.com', 'aicode.clients.google.com', 'aicode.clients6.google.com', 'alkalicore-pa.clients.google.com',
          'alkalimakersuite-pa.clients.google.com', 'antigravity.static.usercontent.goog',
          'webchannel-alkalimakersuite-pa.clients.google.com')
 SUFFIX = ('antigravity.google.com', 'openaifoundation.org', 'qwen.com', 'tabbit.ai',
@@ -53,9 +53,19 @@ class SplitRules(unittest.TestCase):
                     if is_cat and group['name'] in (cat.MANUAL_FIRST, cat.FIXED):
                         self.assertEqual(group['interval'], 1200)
                         continue
-                    self.assertEqual(group['type'], 'smart')
-                    self.assertEqual(group['proxies'], [])
-                    self.assertFalse({'tolerance', 'lazy', 'interval', 'url'} & group.keys())
+                    self.assertNotIn('policy-priority', group)
+                    if group['type'] == 'fallback':
+                        self.assertTrue(group['proxies'])
+                        self.assertFalse(set(group) & {'use','filter','tolerance'})
+                        self.assertTrue(set(group['proxies']) <= groups.keys())
+                    else:
+                        self.assertEqual(group['type'], 'url-test')
+                        self.assertEqual(group['proxies'], ['REJECT'])
+                        self.assertEqual(group['use'], ['机场'])
+                    self.assertEqual(group['url'],'https://chatgpt.com/')
+                for name in [top,*groups[top]['proxies']]:
+                    self.assertEqual(groups[name]['interval'],180)
+                    self.assertFalse(groups[name]['lazy'])
             self.assertFalse(any(0 < g.get('interval', 0) < 180 for g in groups.values()))
             self.assertEqual(cfg['proxy-providers']['机场']['interval'], 86400)
             for label in ('国内服务', '通用代理'):
@@ -99,15 +109,12 @@ class SplitRules(unittest.TestCase):
             for key, (label,) in cat.AI_MANUAL.items():
                 g = groups[key]
                 self.assertTrue(g['hidden'])
-                if path == CAT_CLASH:
-                    self.assertEqual(g['type'], 'fallback')
-                    self.assertEqual(g['proxies'], ['首选 · ' + key, cat.TOP])
-                    g = groups['首选 · ' + key]
-                    self.assertEqual(g['url'], 'https://chatgpt.com/')
-                else:
-                    self.assertEqual(g['type'], 'smart')
-                    self.assertEqual(g['policy-priority'].split(';')[0],
-                                     curated_pools.name_filter([label], False) + ':0.25')
+                self.assertEqual(g['type'], 'fallback')
+                self.assertEqual(g['proxies'], ['首选 · ' + key, cat.TOP])
+                self.assertEqual(g['interval'], 1200)
+                g = groups['首选 · ' + key]
+                self.assertEqual(g['interval'], 1200)
+                self.assertEqual(g['url'], 'https://chatgpt.com/')
                 self.assertEqual(g['use'], ['机场'])
                 self.assertNotIn('DIRECT', g.get('proxies', []))
                 matcher = re.compile(g['filter'])
@@ -168,12 +175,12 @@ class SplitRules(unittest.TestCase):
 
     def test_members_and_manual_boundaries(self):
         approved = sum(cat.REGIONS.values(), ())
-        self.assertEqual(len(set(approved)), 90)
-        self.assertEqual([len(v) for v in cat.REGIONS.values()], [58, 12, 12, 4, 2, 2])
+        self.assertEqual(len(set(approved)), 88)
+        self.assertEqual([len(v) for v in cat.REGIONS.values()], [58, 10, 12, 4, 2, 2])
         self.assertEqual(len(set(cat.FAST)), 7)
         self.assertEqual([n.split('|')[1] for n in cat.FAST], [
-            '香港-IEPL 02', '台湾-IEPL 02', '马来西亚-IEPL 02', '韩国家宽-IEPL 03',
-            '马来西亚-IEPL 01', '日本原生-IEPL 02', '台湾-进阶IEPL 02'])
+            '香港家宽-中转 01', '台湾-IEPL 02', '马来西亚-IEPL 02', '日本原生-IEPL 01',
+            '马来西亚-IEPL 01', '泰国-IEPL 01', '台湾-进阶IEPL 02'])
         self.assertEqual(tuple(cat.AI_MANUAL), ('日本原生-直连', '韩国家宽-IEPL 03', '台湾-IEPL 02'))
         self.assertFalse(set(sum(cat.AI_MANUAL.values(), ())) & set(sum(cat.TIERS.values(), ())))
         self.assertIn('🇸🇬|新加坡-进阶IEPL 02', cat.SHORTCUTS['新加坡'])
@@ -181,9 +188,13 @@ class SplitRules(unittest.TestCase):
         self.assertFalse(any('印度' in n for n in cat.FAST))
         self.assertIn('🇮🇳|印度-IEPL 01', cat.REGIONS['亚洲'])
         self.assertEqual(len(set(sum(cat.TIERS.values(), ()))), 7)
-        self.assertEqual(sum(list(cat.TIERS.values())[1:-1], ()),
-                         ('🇳🇴|挪威-IEPL 01', '🇬🇧|英国-IEPL 02', '🇳🇴|挪威-IEPL 02'))
-        names = set(approved + CHANGED + UNPROVEN)
+        self.assertEqual(list(cat.TIERS.values()), [
+            ('🇺🇸|美国-进阶中转 01', '🇺🇸|美国-进阶IEPL 02'),
+            ('🇬🇧|英国-IEPL 02',), ('🇬🇧|英国-IEPL 01',), ('🇮🇹|意大利-IEPL 02',),
+            ('🇲🇾|马来西亚-IEPL 01', '🇰🇷|韩国家宽-IEPL 02')])
+        retired = ('🇩🇪|德国-IEPL 01', '🇩🇪|德国-IEPL 02')
+        self.assertTrue(set(retired).isdisjoint(approved))
+        names = set(approved + CHANGED + UNPROVEN + retired)
         for path, prefix in PROFILES:
             if path not in (CAT_STASH, CAT_CLASH):
                 continue
@@ -197,9 +208,7 @@ class SplitRules(unittest.TestCase):
             for key, choices in [('AI组', (cat.TOP, '自动节点', *cat.AI_MANUAL, '韩国固定')), ('TikTok', tiktok),
                                  (cat.TOP, cat.TIERS)]:
                 if key == cat.TOP and path == CAT_STASH:
-                    self.assertTrue(groups[key]['policy-priority'].startswith(
-                        curated_pools.name_filter(cat.TIERS['美国优先'], False) + ':0.7;'))
-                    continue
+                    choices = ['美国优先','英国首选','英国后备','意大利后备','马来西亚后备','韩国后备']
                 self.assertEqual(groups[key]['type'], 'fallback' if key == cat.TOP else 'select')
                 self.assertEqual(groups[key]['proxies'], [prefix+n for n in choices])
                 self.assertNotIn('use', groups[key])
@@ -213,29 +222,82 @@ class SplitRules(unittest.TestCase):
             pools = {**cat.TIERS, **cat.AI_MANUAL, **cat.SHORTCUTS, **cat.REGIONS,
                      '最优速组': cat.FAST, cat.FIXED: ('🇰🇷|韩国家宽-IEPL 03',), cat.MANUAL_FIRST: (cat.MANUAL_EXIT,)}
             if path == CAT_STASH:
-                top = sum(cat.TIERS.values(), ())
-                for key in cat.TIERS:
-                    self.assertNotIn(key, groups)
-                    pools.pop(key)
-                pools[cat.TOP] = top
-                for key in cat.AI_MANUAL:
-                    pools[key] += top
-            else:
-                for key in cat.AI_MANUAL:
-                    pools['首选 · ' + key] = pools.pop(key)
+                from stash_fallback import ai_tiers, speed_tiers
+                pools.pop('亚洲后备')
+                pools.pop('最优速组')
+                pools.update(ai_tiers(True))
+                pools.update(speed_tiers(True))
+                self.assertEqual(sum(ai_tiers(True).values(), ()), sum(cat.TIERS.values(), ()))
+                self.assertEqual(groups['最优速组']['proxies'], ['优速 · '+n for n in ('香港','台湾','马来西亚','日本','泰国')])
+                self.assertCountEqual(sum(speed_tiers(True).values(), []), cat.FAST)
+            for key in cat.AI_MANUAL:
+                pools['首选 · ' + key] = pools.pop(key)
             for key, expected in pools.items():
                 g = groups[key]
                 self.assertEqual(g['use'], ['机场'])
                 self.assertNotIn('include-all', g)
-                if path == CAT_STASH and key not in (cat.MANUAL_FIRST, cat.FIXED):
-                    self.assertEqual(g['type'], 'smart')
-                else:
-                    self.assertEqual(g['type'], 'url-test')
-                    self.assertEqual(g['tolerance'], 200 if key in cat.TIERS else 50)
-                    self.assertEqual(g['empty-fallback'] if 'clash' in path else g['proxies'][0], 'REJECT')
+                self.assertEqual(g['type'], 'url-test')
+                self.assertEqual(g['tolerance'], 200 if key in groups[cat.TOP]['proxies'] else 50)
+                self.assertEqual(g['empty-fallback'] if 'clash' in path else g['proxies'][0], 'REJECT')
                 regex = re.compile(g['filter'])
                 self.assertEqual({n for n in names if regex.search(n)}, set(expected), key)
                 self.assertFalse(set(expected) - set(approved))
+
+    def test_domestic_ai_dns_and_offline_routing(self):
+        from stash_ai_guard import CN_AI_SUFFIXES
+        for path, cfg in self.profiles.items():
+            policy = cfg['dns']['nameserver-policy']
+            local = ['https://dns.alidns.com/dns-query', 'https://doh.pub/dns-query']
+            abroad = [s + ('#AI组' if 'clash' in path else '') for s in AI_RESOLVERS]
+            empty = {k: [] for k in cfg['rule-providers']}
+            for h in ('doubao.com', 'doubaoapps.com', 'doubaocdn.com', 'qianwen.com',
+                      'qianwen.aliyun.com', 'tongyi.com', 'kimi.com', 'moonshot.cn',
+                      'yuanbao.tencent.com', 'deepseek.com', 'deepseeksvc.com', 'wenxin.baidu.com'):
+                self.assertIn(h, CN_AI_SUFFIXES)
+            for h in CN_AI_SUFFIXES:
+                self.assertEqual(policy['+.' + h], local)
+                self.assertNotIn('DOMAIN-SUFFIX,' + h + ',AI组', cfg['rules'])
+                for host in (h, 'fixture.' + h):
+                    for sets in (empty, {**empty, '国内AI': ['DOMAIN-SUFFIX,' + h]}):
+                        self.assertEqual(decision(cfg, sets, host)[:2], ('DIRECT', 'inline'), host)
+            for h in ('qwen.com', 'qwen.ai', 'qwenlm.ai', 'kimi.ai', 'moonshot.ai',
+                      'chatgpt.com', 'meta.ai', 'coze.com'):
+                self.assertEqual(policy['+.' + h], abroad)
+                self.assertEqual(decision(cfg, empty, h)[0], 'AI组')
+            for h in ('other.tencent.com', 'other.aliyun.com', 'notdoubao.com', 'kimi.com.invalid'):
+                self.assertNotEqual(decision(cfg, empty, h)[0], 'DIRECT')
+            for h in ('dns.alidns.com', 'doh.pub'):
+                if 'stash' in path:
+                    self.assertEqual(decision(cfg, empty, h)[0], 'DIRECT')
+
+    def test_domain_precedence_before_shared_ip_rules(self):
+        for path, cfg in self.profiles.items():
+            rules = cfg['rules']
+            sets = provider_rules(cfg)
+            for kind, host, target in [('DOMAIN', 'r.stripe.com', '总代理'),
+                                       ('DOMAIN', 'm.stripe.com', '总代理'),
+                                       ('DOMAIN-SUFFIX', 'googlevideo.com', 'YouTube')]:
+                slot = rules.index(f'{kind},{host},{target}')
+                self.assertLess(rules.index('RULE-SET,基础广告,广告拦截'), slot)
+                for mixed in ('RULE-SET,Twitter,TikTok', 'RULE-SET,Netflix,Netflix'):
+                    self.assertLess(slot, rules.index(mixed))
+                for sample in ([host, 'video.' + host] if kind == 'DOMAIN-SUFFIX' else [host]):
+                    self.assertEqual(decision(cfg, sets, sample)[:2], (target, 'inline'), (path, sample))
+            # Exercise the domain guard even when a shared IP matches first.
+            for source, host, policy in [('Twitter', 'r1.googlevideo.com', 'YouTube'),
+                                         ('Netflix', 'r.stripe.com', '总代理'),
+                                         ('Netflix', 'm.stripe.com', '总代理')]:
+                mixed = {**sets, source: ['IP-CIDR,192.0.2.0/24,no-resolve']}
+                self.assertEqual(decision(cfg, mixed, host, '192.0.2.10')[:2], (policy, 'inline'))
+                self.assertEqual(decision(cfg, mixed, 'other.invalid', '192.0.2.10')[1], source)
+            domestic = {**sets, '国内服务': ['DOMAIN-SUFFIX,hoyoverse.com']}
+            self.assertEqual(decision(cfg, domestic, 'api-account-os.hoyoverse.com')[:2], ('总代理', 'inline'))
+            self.assertEqual(decision(cfg, domestic, 'shared.hoyoverse.com')[0], 'DIRECT')
+            self.assertEqual(decision(cfg, sets, 'js.stripe.com')[0], 'AI组')
+            for domain in ('stripe.com', 'aihorde.net'):
+                self.assertFalse(any(r.startswith('DOMAIN-SUFFIX,' + domain + ',') for r in rules))
+            for sample in ('other.aihorde.net', 'r.stripe.com.invalid', 'notgooglevideo.com'):
+                self.assertNotEqual(decision(cfg, sets, sample)[1], 'inline')
 
     def test_ai_inline_and_paired_dns_without_remote_domains(self):
         for path, prefix in PROFILES:

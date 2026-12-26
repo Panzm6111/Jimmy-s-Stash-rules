@@ -1,6 +1,6 @@
 # Stash 去广告：当前实现、修复证据与排查规格
 
-当前分流 **ROUTE-20261223.4**，广告脚本版 **AD-20261221.1**。两端共享 45 条精确广告主机规则，Stash 另有 49 条原生动作、12 份响应脚本和 1 份手动自检。原有 59 个精确 MITM 主机不变，包含自检域名。技术清单见第 9 节。历史版本的设备记录仅作对照。
+当前分流 **ROUTE-20261226.3**，广告脚本版 **AD-20261221.1**。两端共享 45 条精确广告主机规则，Stash 另有 49 条原生动作、12 份响应脚本和 1 份手动自检。原有 59 个精确 MITM 主机不变，包含自检域名。技术清单见第 9 节。历史版本的设备记录仅作对照。
 
 本轮将两个独立广告主机移入共享精确表，优先于通用分流。Stash 另参考 [Blackmatrix7 的高德开屏端点](https://github.com/blackmatrix7/ios_rule_script/blob/master/rewrite/Stash/Advertising/Advertising.stoverride#L530)，限 `m5.amap.com` 的完整 `/ws/valueadded/alimama/splash_screen` 路径。允许尾斜杠和查询，不扩至目录、其他主机或子路径。Clash 保持域名层处理。离线核对无法证明手机实际发出该开屏请求。
 
@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 
 13份JS通过`script-providers.<name>.url`引用本仓库原路径，并带公开`?v=AD-20261221.1`版本参数以与旧资源缓存区分，`interval: 86400`。刷新主配置取得新URL、主机和handler，脚本正文仍由Stash联网加载；自检页及观察行显示实际运行版本，下载成功不能冒充执行成功。新主机/handler必须刷新主配置。恢复的非空URL声明继续保留，不回到content-only；精确版本URL也加入发布后下载和字节校验。本轮补齐微博广告字段、相关主机与HTTP匹配；逐项范围见接入明细。
 
-首次更新时保留已能用的本机私人覆写和证书。停用额外 App 专项、旧整合“广告增强”、expanded 及其同名副本。刷新**原主配置**并确认头部 ROUTE-20261223.4、MOBILE-AD-20261102.1 及 AD-20261221.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人 URL 不写进公共配置，不需要重填已生效的私人接入。
+首次更新时保留已能用的本机私人覆写和证书。停用额外 App 专项、旧整合“广告增强”、expanded 及其同名副本。刷新**原主配置**并确认头部 ROUTE-20261226.3、MOBILE-AD-20261102.1 及 AD-20261221.1，再重建连接。未添加过这些额外覆写就跳过停用步骤。私人 URL 不写进公共配置，不需要重填已生效的私人接入。
 
 **当前需求是整合入口，不设置逐App开关，也不另装expanded。** 主配置内的专项随主配置共同启用；额外覆写的启停不能撤销内置处理。“广告拦截→DIRECT”只控制域名路由，暂停HTTPS改写需关闭HTTP/MITM并重建连接。单App模块文件不是手机上的待安装清单。
 
@@ -140,7 +140,7 @@ https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stas
 | 旧本地静态包 | 已退役；改用当前主订阅并关联设备私人覆写 | 不再提供构建或安装入口；私人节点快照不能代替机场自动更新 |
 | 私人机场 | 建议保持现有86400秒，即24小时自动尝试刷新；节点异常或机场通知变更时手动刷新 | 不继承机场响应中的分流/DNS；机场更换URL时仍须本人在设备修改，不能自动发现新URL |
 
-以上频率统一见[更新教程](UPDATES.md)。7个节点池的1800秒检查是30分钟测速，不是更新规则。规则集只下载本仓库已发布快照；建议电脑每天运行一次[本地维护工具](MAINTENANCE.md)检查上游。普通规则可在隔离生成和验证后更新本地文件，专项脚本、重写与MITM变化仍需审查适配；发布到原分支后手机才能取得更新。没有部署GitHub定时同步，也没有自动修复App接口或替代真机验收。
+以上频率统一见[更新教程](UPDATES.md)。节点健康检查与规则更新分开处理。公共版部分资源由客户端直订，转换项由云端日更检查。专项脚本、重写与 MITM 变化仍需审查适配，实际广告效果以真机为准。
 
 ## 8. 验收、误伤与回退
 
@@ -164,7 +164,7 @@ AD-20261020.5补充：微博增加api/mapi的weibo.cn与weibo.com精确主机，
 | 项目 | 实际值 |
 |---|---|
 | app_modules | 40 |
-| public_main_rules | 1,441 |
+| public_main_rules | 1,447 |
 | basic_ad_payload | 38 |
 | expanded_ad_payload | 38,066 |
 | app_domain_rules | 45 |
@@ -760,11 +760,11 @@ payload:
 
 | 文件 | SHA256 |
 |---|---|
-| [config/stash.yaml](../config/stash.yaml) | `661ff56a184c3b4a29ff52d7f319a221a13371d70d78b1e598f5c3392a4daeeb` |
-| [config/clash-verge-auto.yaml](../config/clash-verge-auto.yaml) | `6f7c484f652803112b33985e3bdfa87b8969ec6a91c945a1df228638851c498b` |
-| [config/stash-cat.yaml](../config/stash-cat.yaml) | `5d9d72fef30b0379d7891b1e443fbdb331ea737cc9e28d2b49f9fee41e4d12df` |
-| [config/clash-verge-cat.yaml](../config/clash-verge-cat.yaml) | `ad15e191843af2e95fa21f771369fbebc58cc8b18dc826efa8621c3148731ec3` |
-| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `2a54d9ee2776da276c4c8cbfb428fbdbbb191b15bb92fba1f5c454c7faffa169` |
+| [config/stash.yaml](../config/stash.yaml) | `b86f2ffd5f453172e21f454de4bebe12c5a21e24715d7e956639daa2487d7bfc` |
+| [config/clash-verge-auto.yaml](../config/clash-verge-auto.yaml) | `9288207acd68791736ee80578270af1fd6ed8b8315bb33cb97eef7b4fa30968a` |
+| [config/stash-cat.yaml](../config/stash-cat.yaml) | `01358a9e23e0ec99cccb4bc11feca13427e1d6b9edea616c1ea8a75b0f21968d` |
+| [config/clash-verge-cat.yaml](../config/clash-verge-cat.yaml) | `516a18d295d459dbeedd1b969e95a37c827b7acd24198667c05db8287747712c` |
+| [templates/stash-core.stoverride](../templates/stash-core.stoverride) | `365177e25e95f3fc0eccf6181134b43343e1efacd1f3b00d0ee7314c0d4111fe` |
 | [tools/build_ad_scripts.py](../tools/build_ad_scripts.py) | `31e3c2536e6923d3f01ffffe90f3b7a23f1dbf202e1f9940eb4aee3ddd8d7d7f` |
 | [scripts/ads/alipan.js](../scripts/ads/alipan.js) | `d02e7aa2843c84ce9f0d56f3d94fa9cfd5415c17eb9beda4d8b175af4ecdeac3` |
 | [scripts/ads/bilibili.js](../scripts/ads/bilibili.js) | `135e739ac5db8cb636c54618f99aa69c959cc535ee5461b29019c88cbd7eeeec` |

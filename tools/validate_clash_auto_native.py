@@ -204,8 +204,8 @@ def main():
             groups=api('/proxies')['proxies']
             migrated=groups['TikTok']
             social_names=list(TIKTOK_CHOICES)
-            if args.cat:
-                social_names.insert(0, social_names.pop(social_names.index('日本')))
+            # Both public profiles default to Japan. The legacy builder keeps its own ordering.
+            social_names.insert(0, social_names.pop(social_names.index('日本')))
             check(migrated['type']=='Selector' and migrated['all']==social_names and migrated['now']==social_names[0],
                   'TikTok drops invalid prior choices and uses the airport default')
             api(tiktok_path,'PUT',{'name':'欧洲'})
@@ -229,7 +229,7 @@ def main():
                       for n in groups['手动节点']['all']), 'manual group contains only real exits')
             members=groups['手动节点']['all']
             check(all(n in members for n in ['美国','日本','台湾','TikTok']),'same-name airport nodes coexist with groups')
-            check(groups['总代理']['now']==('AI组' if args.cat else '最优速组'),'airport-specific initial default')
+            check(groups['总代理']['now']=='AI组','both public profiles default to AI for general proxy')
             if args.cat:
                 check(groups['手动节点']['now']==cat_pools.MANUAL_FIRST, 'manual first choice is the pinned US line')
             check(not groups['AI组']['hidden'],'unified AI pool is visible')
@@ -240,7 +240,7 @@ def main():
                 name = declaration['name']
                 if declaration['type'] != 'select':
                     continue
-                if name == '手动节点' or (name == '总代理' and not args.cat):
+                if name == '手动节点':
                     check('US-synthetic' in groups[name]['all'], name + ' exposes individual nodes')
                 else:
                     check(all(member in {g['name'] for g in public['proxy-groups']} or member in fixed for member in groups[name]['all']),
@@ -282,7 +282,8 @@ def main():
                   set(loaded['自动节点']['all'])==set(members),
                   'emergency pool exposes all eligible airport exits including Hong Kong')
             master=set(loaded['总代理']['all'])
-            check(master.isdisjoint(set(members)-{g['name'] for g in public['proxy-groups']}) if args.cat else set(members)<=master, 'master respects airport-specific manual entry')
+            check('手动节点' in master and master.isdisjoint(set(members)-{g['name'] for g in public['proxy-groups']}),
+                  'master links to manual selection without exposing individual nodes')
             check(set(loaded['欧洲']['all'])==set(europe), 'European group matches European fixtures')
             for choice in social_names:
                 api(tiktok_path,'PUT',{'name':choice})

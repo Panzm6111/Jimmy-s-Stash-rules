@@ -1,6 +1,6 @@
 # Jimmy 的 Stash 与 Clash 规则
 
-**ROUTE-20261223.4** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
+**ROUTE-20261226.3** · [快速开始](docs/QUICKSTART.md) · [项目近况](PROGRESS.md#current) · [更新周期](docs/UPDATES.md#建议更新频率) · [维护流程](docs/MAINTENANCE.md)
 
 ## 选择导入方式
 
@@ -24,13 +24,13 @@
 | 版本 | 最优速组 · 日常 | AI组 · 默认 |
 | --- | --- | --- |
 | NCloud Rules | 8 条 | AI Top12，美国优先，另含欧洲、亚洲 |
-| Cat Rules | 7 条，换入马来西亚 02、韩国家宽 03 | AI Top7 美国优先。另可选自动节点、日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02、韩国固定 |
+| Cat Rules | 7 条，分布在香港、台湾、马来西亚、日本和泰国 | AI Top7 美国优先。另可选自动节点、日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02、韩国固定 |
 
 Cat 的总代理和未匹配流量默认 AI组，手动节点首选美国-IEPL 01。NCloud 保持原选择。[两家初始选择](docs/ROUTING.md#selector-defaults)
 
-Stash 5.1 起，多节点自动组使用 [smart](https://stash.wiki/proxy-protocols/smart-group)，按实际连接表现为新连接选路，空闲时不主动测速。美国优先属于偏好，出口可能变化。Cat 的日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 各自优先，备选范围限 Top7。
+Stash 的 AI Top 和最优速组按地区顺序回退。当前地区还有健康线路，就留在该地区。需要全机场应急时，手动选择「自动节点」。普通地区池仍在所选范围内测速。[两端回退顺序](docs/AI-COVERAGE.md#ai-fallback)
 
-Clash 的 Top 和最优速组每 3 分钟检查。AI 同层容差 200 ms，最优速组 50 ms。Cat 三项首选每 20 分钟检查，失效退回 Top7，确认恢复后优先原节点。连接失败可触发额外检查。全机场的「自动节点」需要在 AI组内单独选择，含香港。[节点与规则顺序](docs/ROUTING.md)
+Clash 保留 Cat 五层、NCloud 三层回退。两端 Cat 的三个首选项失效后退回 Top7，确认恢复后优先原节点。「韩国固定」只走韩国家宽 03，失效时需要手动切换。[节点与规则顺序](docs/ROUTING.md)
 
 两个版本都从「手动节点」选择具体线路。两端共用 [14 个可见菜单和初始选择](docs/ROUTING.md#selector-defaults)，[规则下载](docs/UPDATES.md)可独立切换。
 

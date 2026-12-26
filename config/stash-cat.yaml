@@ -1,8 +1,8 @@
 #SUBSCRIBED https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash-cat.yaml
 # Stash · Cat Rules · 由 tools/build_subscription.py 生成。
 # 固定地址：https://raw.githubusercontent.com/Panzm6111/Jimmy-s-Stash-rules/main/config/stash-cat.yaml
-# STASH AD-20261221.1；多节点组使用 smart。
-# ROUTING ROUTE-20261223.4；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
+# STASH AD-20261221.1；地区按顺序回退，同层内优选可用线路。
+# ROUTING ROUTE-20261226.3；AI 业务和专用加密 DNS 使用 AI组；40 个远程规则集。
 # AI-DNS-20261108.1；需Stash iOS 5.1+；节点解析独立，测速不代表ChatGPT地区可用。
 # MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。
 # 已整合40款现有专项，12份响应JS使用原生URL加载；扩展域名规则默认启用。
@@ -16,7 +16,7 @@
 # 各独立模块/JS保持原许可；来源与完整源码：https://github.com/Panzm6111/Jimmy-s-Stash-rules/blob/main/docs/SOURCES.md
 # 私人机场URL只在设备本地覆写，不放到GitHub。总代理默认AI组，旧设备可能保留手选。
 # 当前仅离线验证；真实Stash解析、MITM、脚本执行与广告效果待iPhone验收。
-# CONFIG 4a36d1d6cb3e17e8
+# CONFIG 4cb50a18b5947a61
 proxy-providers:
   机场:
     type: http
@@ -44,493 +44,497 @@ dns:
   - https://223.5.5.5/dns-query
   - https://1.12.12.12/dns-query
   nameserver-policy:
-    +.chatgpt.com: &id001
-    - https://1.1.1.1/dns-query
-    - https://8.8.8.8/dns-query
-    +.openai.com: *id001
-    +.oaistatic.com: *id001
-    +.oaiusercontent.com: *id001
-    +.chatgpt.livekit.cloud: *id001
-    +.turn.livekit.cloud: *id001
-    +.host.livekit.cloud: *id001
-    +.meta.ai: *id001
-    +.muse.ai: *id001
-    +.metaaivm.com: *id001
-    +.metaaiusercontent.com: *id001
-    +.xx.fbcdn.net: *id001
-    +.chub.ai: *id001
-    +.charhub.io: *id001
-    +.wyvern.chat: *id001
-    +.sillytavern.app: *id001
-    +.sillytavern.wiki: *id001
-    +.aicharactercards.com: *id001
-    +.parallel.ai: *id001
-    ar.graph.meta.com: *id001
-    www.meta.com: *id001
-    graph.facebook.com: *id001
-    www.facebook.com: *id001
-    accountscenter.instagram.com: *id001
-    graph.instagram.com: *id001
-    openai-api.arkoselabs.com: *id001
-    api.revenuecat.com: *id001
-    oauthaccountmanager.googleapis.com: *id001
-    identitytoolkit.googleapis.com: *id001
-    securetoken.googleapis.com: *id001
-    stun.cloudflare.com: *id001
-    turn.cloudflare.com: *id001
-    stun.l.google.com: *id001
-    stun1.l.google.com: *id001
-    stun2.l.google.com: *id001
-    stun3.l.google.com: *id001
-    stun4.l.google.com: *id001
-    desktopcommander.app: *id001
-    +.gemini.google.com: *id001
-    +.gemini.google: *id001
-    +.gemini.gstatic.com: *id001
-    +.bard.google.com: *id001
-    +.aistudio.google.com: *id001
-    +.makersuite.google.com: *id001
-    +.generativelanguage.googleapis.com: *id001
-    +.geminiweb-pa.googleapis.com: *id001
-    +.geminicodeassist.googleapis.com: *id001
-    +.cloudcode-pa.googleapis.com: *id001
-    geminiweb-pa.clients.google.com: *id001
-    geminiweb-pa.clients6.google.com: *id001
-    aicode.clients.google.com: *id001
-    aicode.clients6.google.com: *id001
-    alkalicore-pa.clients.google.com: *id001
-    alkalimakersuite-pa.clients.google.com: *id001
-    antigravity.static.usercontent.goog: *id001
-    webchannel-alkalimakersuite-pa.clients.google.com: *id001
-    +.antigravity.google.com: *id001
-    +.openaifoundation.org: *id001
-    +.qwen.com: *id001
-    +.tabbit.ai: *id001
-    +.undetectable.ai: *id001
-    +.appmiaoda.com: *id001
-    +.tabbit.com: *id001
-    alkalimakersuite-pa.clients6.google.com: *id001
-    webchannel-alkalimakersuite-pa.clients6.google.com: *id001
-    +.claude.ai: *id001
-    +.anthropic.com: *id001
-    +.claude.com: *id001
-    +.claudeusercontent.com: *id001
-    google.com: *id001
-    www.google.com: *id001
-    github.com: *id001
-    www.github.com: *id001
-    x.com: *id001
-    www.x.com: *id001
-    api.x.com: *id001
-    accounts.google.com: *id001
-    oauth2.googleapis.com: *id001
-    +.openai.azure.com: *id001
-    login.live.com: *id001
-    login.microsoftonline.com: *id001
-    appleid.apple.com: *id001
-    account.apple.com: *id001
-    appleid.cdn-apple.com: *id001
-    challenges.cloudflare.com: *id001
-    +.hcaptcha.com: *id001
-    cdn.openaimerge.com: *id001
-    cdn.workos.com: *id001
-    forwarder.workos.com: *id001
-    frontend-apps-multi-region.workos.com: *id001
-    images.workoscdn.com: *id001
-    setup.workos.com: *id001
-    workos.imgix.net: *id001
-    humb.apple.com: *id001
-    js.stripe.com: *id001
-    o207216.ingest.sentry.io: *id001
-    o33249.ingest.sentry.io: *id001
-    rum.browser-intake-datadoghq.com: *id001
-    +.ct.sendgrid.net: *id001
-    +.intercom.io: *id001
-    +.intercomcdn.com: *id001
-    +.oaistatsig.com: *id001
-    api.github.com: *id001
-    github.githubassets.com: *id001
-    avatars.githubusercontent.com: *id001
-    collector.github.com: *id001
-    default.exp-tas.com: *id001
-    origin-tracker.githubusercontent.com: *id001
-    copilot-proxy.githubusercontent.com: *id001
-    copilot-telemetry.githubusercontent.com: *id001
-    production-copilot-host-centralus.webpubsub.azure.com: *id001
-    production-copilot-host-centralus-02.webpubsub.azure.com: *id001
-    +.githubcopilot.com: *id001
-    cp4.cloudflare.com: *id001
-    guzzoni.apple.com: *id001
-    +.smoot.apple.com: *id001
-    firefly.adobe.com: *id001
-    firefly.adobe.io: *id001
-    pre-signed-firefly-prod.s3-accelerate.amazonaws.com: *id001
-    mcp.sentinelx.app: *id001
-    mcp.desktopcommander.app: *id001
-    telemetry.desktopcommander.app: *id001
-    +.grammarly.com: *id001
-    +.grammarly.io: *id001
-    rule-set:海外AI: *id001
-    rule-set:海外AI补充: *id001
-    rule-set:国内AI: *id001
-    rule-set:Apple智能: *id001
-    ppl-ai-file-upload.s3.amazonaws.com: *id001
-    pplx-res.cloudinary.com: *id001
-    servd-anthropic-website.b-cdn.net: *id001
-    copilot-workspace.githubnext.com: *id001
-    production-copilot-host-westus.webpubsub.azure.com: *id001
-    copilotprodattachments.blob.core.windows.net: *id001
-    ai.google.dev: *id001
-    alkalicore-pa.clients6.google.com: *id001
-    appsgenaiserver-pa.clients.google.com: *id001
-    appsgenaiserver-pa.clients6.google.com: *id001
-    appsgenaiserver-pa.googleapis.com: *id001
-    cloudaicompanion.googleapis.com: *id001
-    cloudcode-pa.googleapis.com: *id001
-    daily-cloudcode-pa.googleapis.com: *id001
-    notebooklm-pa.googleapis.com: *id001
-    notebooklm.googleapis.com: *id001
-    antigravity-pa.googleapis.com: *id001
-    antigravity.googleapis.com: *id001
-    openaiapi-site.azureedge.net: *id001
-    openaiassets.blob.core.windows.net: *id001
-    openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net: *id001
-    openaicom.imgix.net: *id001
-    openaicomproductionae4b.blob.core.windows.net: *id001
-    production-openaicom-storage.azureedge.net: *id001
-    +.claude.app: *id001
-    +.manuscdn.com: *id001
-    +.coderabbit.ai: *id001
-    +.copilot-stg.com: *id001
-    +.copilot.com: *id001
-    +.deepwiki.com: *id001
-    +.deepwiki.org: *id001
-    +.clipdrop.co: *id001
-    +.jasper.ai: *id001
-    +.typesafe.ai: *id001
-    +.kimi.ai: *id001
-    +.moonshot.ai: *id001
-    +.agentclientprotocol.com: *id001
-    +.anythingllm.com: *id001
-    +.arena.ai: *id001
-    +.artificialanalysis.ai: *id001
-    +.chutes.ai: *id001
-    +.clawhub.ai: *id001
-    +.cline.bot: *id001
-    +.commandcode.ai: *id001
-    +.context7.com: *id001
-    +.crewai.com: *id001
-    +.devin.ai: *id001
-    +.diabrowser.com: *id001
-    +.diabrowser.engineering: *id001
-    +.dify.ai: *id001
-    +.dreamgen.com: *id001
-    +.duck.ai: *id001
-    +.h2o.ai: *id001
-    +.windsurf.com: *id001
-    +.claude.dev: *id001
-    +.windsurf.build: *id001
-    +.kiro.dev: *id001
-    +.langchain.com: *id001
-    +.lmstudio.ai: *id001
-    +.lovart.ai: *id001
-    +.magnific.com: *id001
-    +.midjourney.com: *id001
-    +.minimax.io: *id001
-    +.mistral.ai: *id001
-    +.mozilla.ai: *id001
-    +.notegpt.io: *id001
-    +.nousresearch.com: *id001
-    +.novelai.net: *id001
-    +.ollama.com: *id001
-    +.openart.ai: *id001
-    +.openclaw.ai: *id001
-    +.opencode.ai: *id001
-    +.openrouter.ai: *id001
-    +.openspec.dev: *id001
-    +.plannotator.ai: *id001
-    +.qoder.com: *id001
-    +.sider.ai: *id001
-    +.spicywriter.com: *id001
-    +.syntx.ai: *id001
-    +.talkai.info: *id001
-    +.tapnow.ai: *id001
-    +.tripo3d.ai: *id001
-    +.grok.com: *id001
-    +.grokbot.com: *id001
-    +.grokipedia.com: *id001
-    +.x.ai: *id001
-    +.codeiumdata.com: *id001
-    +.youmind.ai: *id001
-    +.youmind.com: *id001
-    +.youmind.site: *id001
-    +.comfy.org: *id001
-    +.comfyci.org: *id001
-    +.comfyregistry.org: *id001
-    +.oystermercury.top: *id001
-    +.grazie.ai: *id001
-    +.jetbrains.ai: *id001
-    +.codeium.com: *id001
-    +.manus.im: *id001
-    +.themeforest.net: *id001
-    +.liveperson.net: *id001
-    +.lpsnmedia.net: *id001
-    +.perplexity.ai: *id001
-    +.perplexity.com: *id001
-    +.pplx.ai: *id001
-    +.poe.com: *id001
-    +.poecdn.net: *id001
-    +.ant.dev: *id001
-    +.anthropic.team: *id001
-    +.antspace.dev: *id001
-    +.chatbotclaude.com: *id001
-    +.clau.de: *id001
-    +.cohere.com: *id001
-    +.cohere.ai: *id001
-    +.sora.com: *id001
-    +.claude.new: *id001
-    +.claude.site: *id001
-    +.claudeacademy.com: *id001
-    +.claudemcpclient.com: *id001
-    +.claudemcpcontent.com: *id001
-    +.claudepages.dev: *id001
-    +.claudestudio.com: *id001
-    +.cerebras.ai: *id001
-    +.cursor-cdn.com: *id001
-    +.cursor.com: *id001
-    +.cursor.sh: *id001
-    +.cursorapi.com: *id001
-    +.cursorvm.com: *id001
-    +.elevenlabs.com: *id001
-    +.elevenlabs.io: *id001
-    +.elevenlabsusercontent.com: *id001
-    +.notebook.google: *id001
-    +.deepmind.google: *id001
-    +.gemma.ai: *id001
-    +.antigravity-unleash.goog: *id001
-    +.antigravity.google: *id001
-    +.opal.google: *id001
-    +.generativeai.google: *id001
-    +.flow.google: *id001
-    +.ai.studio: *id001
-    +.labs.google: *id001
-    +.jules.google: *id001
-    +.notebooklm.google: *id001
-    +.deepmind.com: *id001
-    +.searchgpt.com: *id001
-    +.chat.com: *id001
-    +.crixet.com: *id001
-    +.chatgpt.site: *id001
-    +.openaimerge.com: *id001
-    +.openai.org: *id001
-    +.vibes.ai: *id001
-    +.llama.com: *id001
-    +.huggingface.co: *id001
-    +.hf.space: *id001
-    +.hf.co: *id001
-    +.groq.com: *id001
-    +.envato-static.com: *id001
-    +.envato.com: *id001
-    +.envatousercontent.com: *id001
-    +.stitch.withgoogle.com: *id001
-    +.proactivebackend-pa.googleapis.com: *id001
-    +.opal.google.com: *id001
-    +.robinfrontend-pa.googleapis.com: *id001
-    +.aida.googleapis.com: *id001
-    +.aicode.googleapis.com: *id001
-    +.aisandbox-pa.googleapis.com: *id001
-    +.ai.meta.com: *id001
-    +.aidemos.meta.com: *id001
-    +.flow.google.com: *id001
-    +.geller-pa.googleapis.com: *id001
-    +.labs.google.com: *id001
-    +.copilot.cloud.microsoft: *id001
-    +.jules.google.com: *id001
-    +.notebooklm.google.com: *id001
-    +.notebook.google.com: *id001
-    +.copilot.microsoft.com: *id001
-    +.grok.x.com: *id001
-    +.gateway.ai.cloudflare.com: *id001
-    +.grazie.aws.intellij.net: *id001
-    +.coderabbit.gallery.vsassets.io: *id001
-    +.labstailwind.pa.googleapis.com: *id001
-    +.openai.com.cdn.cloudflare.net: *id001
-    http-intake.logs.us5.datadoghq.com: *id001
-    o1158394.ingest.us.sentry.io: *id001
-    +.coze.com: *id001
-    +.marscode.com: *id001
-    +.trae.ai: *id001
-    +.cici.com: *id001
-    +.ciciai.com: *id001
-    +.ciciaicdn.com: *id001
-    +.dola.com: *id001
-    copilot-telemetry-service.githubusercontent.com: *id001
-    browser-intake-datadoghq.com: *id001
-    o207216.ingest.us.sentry.io: *id001
-    o33249.ingest.us.sentry.io: *id001
-    openai.qualtrics.com: *id001
-    +.ai.com: *id001
-    bridge.claudeusercontent.com: *id001
-    claude.site: *id001
-    aisandbox-pa.googleapis.com: *id001
-    robinfrontend-pa.googleapis.com: *id001
-    +.g.ai: *id001
-    jules.google.com: *id001
-    aida.googleapis.com: *id001
-    antigravity.google: *id001
-    antigravity-unleash.goog: *id001
-    daily-cloudcode-pa.sandbox.googleapis.com: *id001
-    aicode.googleapis.com: *id001
-    gateway.ai.cloudflare.com: *id001
-    api.jetbrains.ai: *id001
-    openrouter.ai: *id001
-    server.codeium.com: *id001
-    server.self-serve.windsurf.com: *id001
-    cloud.zed.dev: *id001
-    cueme-api.quark.cn: *id001
-    ai.zhaomi.cn: *id001
-    +.sensenova.cn: *id001
-    +.liblib.art: *id001
-    +.liblib.tv: *id001
-    +.rwkv.cn: *id001
-    +.sensetime.com: *id001
-    +.tapnow.top: *id001
-    +.deepseeksvc.com: *id001
-    +.qianwen.com: *id001
-    +.qianwenai.com: *id001
-    +.qwen.ai: *id001
-    +.qwenlm.ai: *id001
-    +.deepseek.com: *id001
-    +.tongyi.com: *id001
-    +.antafu.com: *id001
-    +.antaq.com: *id001
-    +.aorizon.cn: *id001
-    +.happyhorse.cn: *id001
-    +.happyshrimp.cn: *id001
-    +.sleeplesshorizon.cn: *id001
-    +.diandianlife.top: *id001
-    +.dumate.cn: *id001
-    +.miaoda.cn: *id001
-    +.mcpworld.com: *id001
-    +.tiangong.cn: *id001
-    +.bigmodel.cn: *id001
-    +.chatglm.cn: *id001
-    +.xiaohuanxiong.com: *id001
-    +.zhipuai.cn: *id001
-    +.zhipucn.com: *id001
-    +.kimi.com: *id001
-    +.moonshot.cn: *id001
-    +.askdiandian.com: *id001
-    +.hailuoai.com: *id001
-    +.minimaxi.com: *id001
-    +.xingyeai.com: *id001
-    +.chatterfly.cn: *id001
-    +.xiaomimimo.com: *id001
-    +.chatterflycdn.com: *id001
-    +.codebuddy.cn: *id001
-    +.workbuddy.cn: *id001
-    +.workbuddy.host: *id001
-    +.xiaoaiassist.com: *id001
-    +.miaibox.com: *id001
-    +.yoma.cn: *id001
-    +.baichuan-ai.com: *id001
-    +.nia-teams.com: *id001
-    +.cueme.cn: *id001
-    +.n.cn: *id001
-    +.namiso.com: *id001
-    +.miaoyanai.com: *id001
-    +.faxingbao.com: *id001
-    +.kechuangai.com: *id001
-    +.kling-ai.com: *id001
-    +.klingai.com: *id001
-    +.meta.law: *id001
-    +.metaso.cn: *id001
-    +.xiezuocat.com: *id001
-    +.aispeech.com: *id001
-    +.dui.ai: *id001
-    +.duiopen.com: *id001
-    +.senseaudio.cn: *id001
-    +.senseavatar.com: *id001
-    +.sensecore.cn: *id001
-    +.sensefoundry.cn: *id001
-    +.rwkv.com: *id001
-    +.liblib.cloud: *id001
-    +.z.ai: *id001
-    +.clawhub-mirror.com: *id001
-    +.skillhub.cn: *id001
-    +.safeskill.cn: *id001
-    +.zhiexa.com: *id001
-    +.linka2a.net: *id001
-    +.yzsgo.com: *id001
-    +.shunjing.xin: *id001
-    +.kakaxing.com: *id001
-    +.favonis.cloud: *id001
-    +.favonis.com: *id001
-    +.favonis.space: *id001
-    +.ai-indeed.com: *id001
-    +.butterfly-static.cn: *id001
-    +.butterflyai.cn: *id001
-    +.coze-dns-01.com: *id001
-    +.coze.cn: *id001
-    +.coze.email: *id001
-    +.coze.site: *id001
-    +.cozeapp.net: *id001
-    +.cozebaas.cn: *id001
-    +.cozebuild.com: *id001
-    +.cozecdn.com: *id001
-    +.cozedeploy.com: *id001
-    +.cozefn.cn: *id001
-    +.cozeide.cn: *id001
-    +.cozesdk.com: *id001
-    +.cozetest.cn: *id001
-    +.cozetest2.cn: *id001
-    +.cozetest3.cn: *id001
-    +.dbbuilding.fun: *id001
-    +.building.fun: *id001
-    +.instreet.com: *id001
-    +.doubao-dev.com: *id001
-    +.doubao.com: *id001
+    +.doubao.com: &id001
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
     +.doubaoapps.com: *id001
     +.doubaocdn.com: *id001
-    +.hi-butterfly.cn: *id001
-    +.maoxiangai.com: *id001
-    +.myparallelstory.com: *id001
-    +.oceancloudapi.com: *id001
-    +.obriccloud.com: *id001
-    +.obricclouddw.com: *id001
-    +.picpic-ai.cn: *id001
-    +.pixeldance.com: *id001
-    +.api-building.fun: *id001
-    +.doudou.com: *id001
-    +.marscode.cn: *id001
-    +.mcbaas.work: *id001
-    +.mcdemo.show: *id001
-    +.mchost.guru: *id001
-    +.mcprev.cn: *id001
-    +.tcwqqdy.guru: *id001
-    +.trae.cn: *id001
-    +.trae.guru: *id001
-    +.yuanqi.tencent.com: *id001
-    +.marscode.com.cn: *id001
-    +.trae.com.cn: *id001
+    +.doubao-dev.com: *id001
+    +.qianwen.com: *id001
+    +.qianwenai.com: *id001
+    +.tongyi.com: *id001
+    +.qianwen.aliyun.com: *id001
+    +.tongyi.aliyun.com: *id001
+    +.kimi.com: *id001
+    +.moonshot.cn: *id001
     +.yuanbao.tencent.com: *id001
     +.hunyuan.tencent.com: *id001
-    +.chatterfly.tencent.com: *id001
-    +.xinghuo.xfyun.cn: *id001
+    +.yuanqi.tencent.com: *id001
+    +.deepseek.com: *id001
+    +.deepseeksvc.com: *id001
+    +.wenxin.baidu.com: *id001
     +.yiyan.baidu.com: *id001
-    +.tongyi.aliyun.com: *id001
-    +.qianwen.aliyun.com: *id001
-    apple-relay.apple.com: *id001
-    apple-relay.cloudflare.com: *id001
-    apple-relay.fastly-edge.com: *id001
-    apple-relay.mask.apple-dns.net: *id001
-    gspe1-ssl.ls.apple.com: *id001
-    +.meta.com: *id001
-    +.facebook.com: *id001
-    +.facebook.net: *id001
-    +.fbcdn.net: *id001
-    +.fbsbx.com: *id001
-    +.fb.com: *id001
+    +.xinghuo.xfyun.cn: *id001
+    +.zhipuai.cn: *id001
+    +.bigmodel.cn: *id001
+    +.chatglm.cn: *id001
+    +.coze.cn: *id001
+    +.metaso.cn: *id001
+    +.chatgpt.com: &id002
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+    +.openai.com: *id002
+    +.oaistatic.com: *id002
+    +.oaiusercontent.com: *id002
+    +.chatgpt.livekit.cloud: *id002
+    +.turn.livekit.cloud: *id002
+    +.host.livekit.cloud: *id002
+    +.meta.ai: *id002
+    +.muse.ai: *id002
+    +.metaaivm.com: *id002
+    +.metaaiusercontent.com: *id002
+    +.xx.fbcdn.net: *id002
+    +.chub.ai: *id002
+    +.charhub.io: *id002
+    +.wyvern.chat: *id002
+    +.sillytavern.app: *id002
+    +.sillytavern.wiki: *id002
+    +.aicharactercards.com: *id002
+    +.parallel.ai: *id002
+    ar.graph.meta.com: *id002
+    www.meta.com: *id002
+    graph.facebook.com: *id002
+    www.facebook.com: *id002
+    accountscenter.instagram.com: *id002
+    graph.instagram.com: *id002
+    openai-api.arkoselabs.com: *id002
+    api.revenuecat.com: *id002
+    oauthaccountmanager.googleapis.com: *id002
+    identitytoolkit.googleapis.com: *id002
+    securetoken.googleapis.com: *id002
+    stun.cloudflare.com: *id002
+    turn.cloudflare.com: *id002
+    stun.l.google.com: *id002
+    stun1.l.google.com: *id002
+    stun2.l.google.com: *id002
+    stun3.l.google.com: *id002
+    stun4.l.google.com: *id002
+    desktopcommander.app: *id002
+    aihorde.net: *id002
+    +.gemini.google.com: *id002
+    +.gemini.google: *id002
+    +.gemini.gstatic.com: *id002
+    +.bard.google.com: *id002
+    +.aistudio.google.com: *id002
+    +.makersuite.google.com: *id002
+    +.generativelanguage.googleapis.com: *id002
+    +.geminiweb-pa.googleapis.com: *id002
+    +.geminicodeassist.googleapis.com: *id002
+    +.cloudcode-pa.googleapis.com: *id002
+    geminiweb-pa.clients.google.com: *id002
+    geminiweb-pa.clients6.google.com: *id002
+    aicode.clients.google.com: *id002
+    aicode.clients6.google.com: *id002
+    alkalicore-pa.clients.google.com: *id002
+    alkalimakersuite-pa.clients.google.com: *id002
+    antigravity.static.usercontent.goog: *id002
+    webchannel-alkalimakersuite-pa.clients.google.com: *id002
+    +.antigravity.google.com: *id002
+    +.openaifoundation.org: *id002
+    +.qwen.com: *id002
+    +.tabbit.ai: *id002
+    +.undetectable.ai: *id002
+    +.appmiaoda.com: *id002
+    +.tabbit.com: *id002
+    alkalimakersuite-pa.clients6.google.com: *id002
+    webchannel-alkalimakersuite-pa.clients6.google.com: *id002
+    +.claude.ai: *id002
+    +.anthropic.com: *id002
+    +.claude.com: *id002
+    +.claudeusercontent.com: *id002
+    google.com: *id002
+    www.google.com: *id002
+    github.com: *id002
+    www.github.com: *id002
+    x.com: *id002
+    www.x.com: *id002
+    api.x.com: *id002
+    accounts.google.com: *id002
+    oauth2.googleapis.com: *id002
+    +.openai.azure.com: *id002
+    login.live.com: *id002
+    login.microsoftonline.com: *id002
+    appleid.apple.com: *id002
+    account.apple.com: *id002
+    appleid.cdn-apple.com: *id002
+    challenges.cloudflare.com: *id002
+    +.hcaptcha.com: *id002
+    cdn.openaimerge.com: *id002
+    cdn.workos.com: *id002
+    forwarder.workos.com: *id002
+    frontend-apps-multi-region.workos.com: *id002
+    images.workoscdn.com: *id002
+    setup.workos.com: *id002
+    workos.imgix.net: *id002
+    humb.apple.com: *id002
+    js.stripe.com: *id002
+    o207216.ingest.sentry.io: *id002
+    o33249.ingest.sentry.io: *id002
+    rum.browser-intake-datadoghq.com: *id002
+    +.ct.sendgrid.net: *id002
+    +.intercom.io: *id002
+    +.intercomcdn.com: *id002
+    +.oaistatsig.com: *id002
+    api.github.com: *id002
+    github.githubassets.com: *id002
+    avatars.githubusercontent.com: *id002
+    collector.github.com: *id002
+    default.exp-tas.com: *id002
+    origin-tracker.githubusercontent.com: *id002
+    copilot-proxy.githubusercontent.com: *id002
+    copilot-telemetry.githubusercontent.com: *id002
+    production-copilot-host-centralus.webpubsub.azure.com: *id002
+    production-copilot-host-centralus-02.webpubsub.azure.com: *id002
+    +.githubcopilot.com: *id002
+    cp4.cloudflare.com: *id002
+    guzzoni.apple.com: *id002
+    +.smoot.apple.com: *id002
+    firefly.adobe.com: *id002
+    firefly.adobe.io: *id002
+    pre-signed-firefly-prod.s3-accelerate.amazonaws.com: *id002
+    mcp.sentinelx.app: *id002
+    mcp.desktopcommander.app: *id002
+    telemetry.desktopcommander.app: *id002
+    +.grammarly.com: *id002
+    +.grammarly.io: *id002
+    rule-set:海外AI: *id002
+    rule-set:海外AI补充: *id002
+    rule-set:国内AI: *id002
+    rule-set:Apple智能: *id002
+    ppl-ai-file-upload.s3.amazonaws.com: *id002
+    pplx-res.cloudinary.com: *id002
+    servd-anthropic-website.b-cdn.net: *id002
+    copilot-workspace.githubnext.com: *id002
+    production-copilot-host-westus.webpubsub.azure.com: *id002
+    copilotprodattachments.blob.core.windows.net: *id002
+    ai.google.dev: *id002
+    alkalicore-pa.clients6.google.com: *id002
+    appsgenaiserver-pa.clients.google.com: *id002
+    appsgenaiserver-pa.clients6.google.com: *id002
+    appsgenaiserver-pa.googleapis.com: *id002
+    cloudaicompanion.googleapis.com: *id002
+    cloudcode-pa.googleapis.com: *id002
+    daily-cloudcode-pa.googleapis.com: *id002
+    notebooklm-pa.googleapis.com: *id002
+    notebooklm.googleapis.com: *id002
+    antigravity-pa.googleapis.com: *id002
+    antigravity.googleapis.com: *id002
+    openaiapi-site.azureedge.net: *id002
+    openaiassets.blob.core.windows.net: *id002
+    openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net: *id002
+    openaicom.imgix.net: *id002
+    openaicomproductionae4b.blob.core.windows.net: *id002
+    production-openaicom-storage.azureedge.net: *id002
+    +.claude.app: *id002
+    +.manuscdn.com: *id002
+    +.coderabbit.ai: *id002
+    +.copilot-stg.com: *id002
+    +.copilot.com: *id002
+    +.deepwiki.com: *id002
+    +.deepwiki.org: *id002
+    +.clipdrop.co: *id002
+    +.jasper.ai: *id002
+    +.typesafe.ai: *id002
+    +.kimi.ai: *id002
+    +.moonshot.ai: *id002
+    +.agentclientprotocol.com: *id002
+    +.anythingllm.com: *id002
+    +.arena.ai: *id002
+    +.artificialanalysis.ai: *id002
+    +.chutes.ai: *id002
+    +.clawhub.ai: *id002
+    +.cline.bot: *id002
+    +.commandcode.ai: *id002
+    +.context7.com: *id002
+    +.crewai.com: *id002
+    +.devin.ai: *id002
+    +.diabrowser.com: *id002
+    +.diabrowser.engineering: *id002
+    +.dify.ai: *id002
+    +.dreamgen.com: *id002
+    +.duck.ai: *id002
+    +.h2o.ai: *id002
+    +.windsurf.com: *id002
+    +.claude.dev: *id002
+    +.windsurf.build: *id002
+    +.kiro.dev: *id002
+    +.langchain.com: *id002
+    +.lmstudio.ai: *id002
+    +.lovart.ai: *id002
+    +.magnific.com: *id002
+    +.midjourney.com: *id002
+    +.minimax.io: *id002
+    +.mistral.ai: *id002
+    +.mozilla.ai: *id002
+    +.notegpt.io: *id002
+    +.nousresearch.com: *id002
+    +.novelai.net: *id002
+    +.ollama.com: *id002
+    +.openart.ai: *id002
+    +.openclaw.ai: *id002
+    +.opencode.ai: *id002
+    +.openrouter.ai: *id002
+    +.openspec.dev: *id002
+    +.plannotator.ai: *id002
+    +.qoder.com: *id002
+    +.sider.ai: *id002
+    +.spicywriter.com: *id002
+    +.syntx.ai: *id002
+    +.talkai.info: *id002
+    +.tapnow.ai: *id002
+    +.tripo3d.ai: *id002
+    +.grok.com: *id002
+    +.grokbot.com: *id002
+    +.grokipedia.com: *id002
+    +.x.ai: *id002
+    +.codeiumdata.com: *id002
+    +.youmind.ai: *id002
+    +.youmind.com: *id002
+    +.youmind.site: *id002
+    +.comfy.org: *id002
+    +.comfyci.org: *id002
+    +.comfyregistry.org: *id002
+    +.oystermercury.top: *id002
+    +.grazie.ai: *id002
+    +.jetbrains.ai: *id002
+    +.codeium.com: *id002
+    +.manus.im: *id002
+    +.themeforest.net: *id002
+    +.liveperson.net: *id002
+    +.lpsnmedia.net: *id002
+    +.perplexity.ai: *id002
+    +.perplexity.com: *id002
+    +.pplx.ai: *id002
+    +.poe.com: *id002
+    +.poecdn.net: *id002
+    +.ant.dev: *id002
+    +.anthropic.team: *id002
+    +.antspace.dev: *id002
+    +.chatbotclaude.com: *id002
+    +.clau.de: *id002
+    +.cohere.com: *id002
+    +.cohere.ai: *id002
+    +.sora.com: *id002
+    +.claude.new: *id002
+    +.claude.site: *id002
+    +.claudeacademy.com: *id002
+    +.claudemcpclient.com: *id002
+    +.claudemcpcontent.com: *id002
+    +.claudepages.dev: *id002
+    +.claudestudio.com: *id002
+    +.cerebras.ai: *id002
+    +.cursor-cdn.com: *id002
+    +.cursor.com: *id002
+    +.cursor.sh: *id002
+    +.cursorapi.com: *id002
+    +.cursorvm.com: *id002
+    +.elevenlabs.com: *id002
+    +.elevenlabs.io: *id002
+    +.elevenlabsusercontent.com: *id002
+    +.notebook.google: *id002
+    +.deepmind.google: *id002
+    +.gemma.ai: *id002
+    +.antigravity-unleash.goog: *id002
+    +.antigravity.google: *id002
+    +.opal.google: *id002
+    +.generativeai.google: *id002
+    +.flow.google: *id002
+    +.ai.studio: *id002
+    +.labs.google: *id002
+    +.jules.google: *id002
+    +.notebooklm.google: *id002
+    +.deepmind.com: *id002
+    +.searchgpt.com: *id002
+    +.chat.com: *id002
+    +.crixet.com: *id002
+    +.chatgpt.site: *id002
+    +.openaimerge.com: *id002
+    +.openai.org: *id002
+    +.vibes.ai: *id002
+    +.llama.com: *id002
+    +.huggingface.co: *id002
+    +.hf.space: *id002
+    +.hf.co: *id002
+    +.groq.com: *id002
+    +.envato-static.com: *id002
+    +.envato.com: *id002
+    +.envatousercontent.com: *id002
+    +.stitch.withgoogle.com: *id002
+    +.proactivebackend-pa.googleapis.com: *id002
+    +.opal.google.com: *id002
+    +.robinfrontend-pa.googleapis.com: *id002
+    +.aida.googleapis.com: *id002
+    +.aicode.googleapis.com: *id002
+    +.aisandbox-pa.googleapis.com: *id002
+    +.ai.meta.com: *id002
+    +.aidemos.meta.com: *id002
+    +.flow.google.com: *id002
+    +.geller-pa.googleapis.com: *id002
+    +.labs.google.com: *id002
+    +.copilot.cloud.microsoft: *id002
+    +.jules.google.com: *id002
+    +.notebooklm.google.com: *id002
+    +.notebook.google.com: *id002
+    +.copilot.microsoft.com: *id002
+    +.grok.x.com: *id002
+    +.gateway.ai.cloudflare.com: *id002
+    +.grazie.aws.intellij.net: *id002
+    +.coderabbit.gallery.vsassets.io: *id002
+    +.labstailwind.pa.googleapis.com: *id002
+    +.openai.com.cdn.cloudflare.net: *id002
+    http-intake.logs.us5.datadoghq.com: *id002
+    o1158394.ingest.us.sentry.io: *id002
+    +.coze.com: *id002
+    +.marscode.com: *id002
+    +.trae.ai: *id002
+    +.cici.com: *id002
+    +.ciciai.com: *id002
+    +.ciciaicdn.com: *id002
+    +.dola.com: *id002
+    copilot-telemetry-service.githubusercontent.com: *id002
+    browser-intake-datadoghq.com: *id002
+    o207216.ingest.us.sentry.io: *id002
+    o33249.ingest.us.sentry.io: *id002
+    openai.qualtrics.com: *id002
+    +.ai.com: *id002
+    bridge.claudeusercontent.com: *id002
+    claude.site: *id002
+    aisandbox-pa.googleapis.com: *id002
+    robinfrontend-pa.googleapis.com: *id002
+    +.g.ai: *id002
+    jules.google.com: *id002
+    aida.googleapis.com: *id002
+    antigravity.google: *id002
+    antigravity-unleash.goog: *id002
+    daily-cloudcode-pa.sandbox.googleapis.com: *id002
+    aicode.googleapis.com: *id002
+    gateway.ai.cloudflare.com: *id002
+    api.jetbrains.ai: *id002
+    openrouter.ai: *id002
+    server.codeium.com: *id002
+    server.self-serve.windsurf.com: *id002
+    cloud.zed.dev: *id002
+    cueme-api.quark.cn: *id002
+    ai.zhaomi.cn: *id002
+    +.sensenova.cn: *id002
+    +.liblib.art: *id002
+    +.liblib.tv: *id002
+    +.rwkv.cn: *id002
+    +.sensetime.com: *id002
+    +.tapnow.top: *id002
+    +.qwen.ai: *id002
+    +.qwenlm.ai: *id002
+    +.antafu.com: *id002
+    +.antaq.com: *id002
+    +.aorizon.cn: *id002
+    +.happyhorse.cn: *id002
+    +.happyshrimp.cn: *id002
+    +.sleeplesshorizon.cn: *id002
+    +.diandianlife.top: *id002
+    +.dumate.cn: *id002
+    +.miaoda.cn: *id002
+    +.mcpworld.com: *id002
+    +.tiangong.cn: *id002
+    +.xiaohuanxiong.com: *id002
+    +.zhipucn.com: *id002
+    +.askdiandian.com: *id002
+    +.hailuoai.com: *id002
+    +.minimaxi.com: *id002
+    +.xingyeai.com: *id002
+    +.chatterfly.cn: *id002
+    +.xiaomimimo.com: *id002
+    +.chatterflycdn.com: *id002
+    +.codebuddy.cn: *id002
+    +.workbuddy.cn: *id002
+    +.workbuddy.host: *id002
+    +.xiaoaiassist.com: *id002
+    +.miaibox.com: *id002
+    +.yoma.cn: *id002
+    +.baichuan-ai.com: *id002
+    +.nia-teams.com: *id002
+    +.cueme.cn: *id002
+    +.n.cn: *id002
+    +.namiso.com: *id002
+    +.miaoyanai.com: *id002
+    +.faxingbao.com: *id002
+    +.kechuangai.com: *id002
+    +.kling-ai.com: *id002
+    +.klingai.com: *id002
+    +.meta.law: *id002
+    +.xiezuocat.com: *id002
+    +.aispeech.com: *id002
+    +.dui.ai: *id002
+    +.duiopen.com: *id002
+    +.senseaudio.cn: *id002
+    +.senseavatar.com: *id002
+    +.sensecore.cn: *id002
+    +.sensefoundry.cn: *id002
+    +.rwkv.com: *id002
+    +.liblib.cloud: *id002
+    +.z.ai: *id002
+    +.clawhub-mirror.com: *id002
+    +.skillhub.cn: *id002
+    +.safeskill.cn: *id002
+    +.zhiexa.com: *id002
+    +.linka2a.net: *id002
+    +.yzsgo.com: *id002
+    +.shunjing.xin: *id002
+    +.kakaxing.com: *id002
+    +.favonis.cloud: *id002
+    +.favonis.com: *id002
+    +.favonis.space: *id002
+    +.ai-indeed.com: *id002
+    +.butterfly-static.cn: *id002
+    +.butterflyai.cn: *id002
+    +.coze-dns-01.com: *id002
+    +.coze.email: *id002
+    +.coze.site: *id002
+    +.cozeapp.net: *id002
+    +.cozebaas.cn: *id002
+    +.cozebuild.com: *id002
+    +.cozecdn.com: *id002
+    +.cozedeploy.com: *id002
+    +.cozefn.cn: *id002
+    +.cozeide.cn: *id002
+    +.cozesdk.com: *id002
+    +.cozetest.cn: *id002
+    +.cozetest2.cn: *id002
+    +.cozetest3.cn: *id002
+    +.dbbuilding.fun: *id002
+    +.building.fun: *id002
+    +.instreet.com: *id002
+    +.hi-butterfly.cn: *id002
+    +.maoxiangai.com: *id002
+    +.myparallelstory.com: *id002
+    +.oceancloudapi.com: *id002
+    +.obriccloud.com: *id002
+    +.obricclouddw.com: *id002
+    +.picpic-ai.cn: *id002
+    +.pixeldance.com: *id002
+    +.api-building.fun: *id002
+    +.doudou.com: *id002
+    +.marscode.cn: *id002
+    +.mcbaas.work: *id002
+    +.mcdemo.show: *id002
+    +.mchost.guru: *id002
+    +.mcprev.cn: *id002
+    +.tcwqqdy.guru: *id002
+    +.trae.cn: *id002
+    +.trae.guru: *id002
+    +.marscode.com.cn: *id002
+    +.trae.com.cn: *id002
+    +.chatterfly.tencent.com: *id002
+    apple-relay.apple.com: *id002
+    apple-relay.cloudflare.com: *id002
+    apple-relay.fastly-edge.com: *id002
+    apple-relay.mask.apple-dns.net: *id002
+    gspe1-ssl.ls.apple.com: *id002
+    +.meta.com: *id002
+    +.facebook.com: *id002
+    +.facebook.net: *id002
+    +.fbcdn.net: *id002
+    +.fbsbx.com: *id002
+    +.fb.com: *id002
 proxy-groups:
 - name: 总代理
   type: select
@@ -565,15 +569,20 @@ proxy-groups:
     ].*$| (?:$|[^s].*$|s(?:$|[^u].*$|u(?:$|[^b].*$|b(?:$|[^s].*$|s(?:$|[^c].*$|c(?:$|[^r].*$|r(?:$|[^i].*$|i(?:$|[^p].*$|p(?:$|[^t].*$|t(?:$|[^i].*$|i(?:$|[^o].*$|o(?:$|[^n].*$))))))))))))))))))|下(?:$|[^次].*$|次(?:$|[^重].*$|重(?:$|[^置].*$)))|到(?:$|[^期].*$|期(?:$|[^时].*$|时(?:$|[^间].*$)))|剩(?:$|[^余].*$|余(?:$|[^流].*$|流(?:$|[^量].*$)))|套(?:$|[^餐].*$|餐(?:$|[^到].*$|到(?:$|[^期].*$)))|流(?:$|[^量].*$|量(?:$|[^剩].*$|剩(?:$|[^余].*$)))|订(?:$|[^阅].*$|阅(?:$|[^到].*$|到(?:$|[^期].*$)))|请(?:$|[^勿].*$|勿(?:$|[^连].*$|连(?:$|[^接].*$)))|距(?:$|[^离].*$|离(?:$|[^下].*$|下(?:$|[^次].*$|次(?:$|[^重].*$|重(?:$|[^置].*$)))))|跳(?:$|[^转].*$|转(?:$|[^域].*$|域(?:$|[^名].*$)))|重(?:$|[^置].*$|置(?:$|[^时].*$|时(?:$|[^间].*$))))
   exclude-filter: ^(🇺🇸\|美国\-IEPL 01)$
 - name: 自动节点
-  type: smart
-  hidden: true
+  type: url-test
+  proxies:
+  - REJECT
   use:
   - 机场
-  proxies: []
   filter: (?i)^(?:$|[^ertu下到剩套流订请距跳重].*$|e(?:$|[^x].*$|x(?:$|[^p].*$|p(?:$|[^i].*$|i(?:$|[^r].*$|r(?:$|[^aey].*$|a(?:$|[^t].*$|t(?:$|[^i].*$|i(?:$|[^o].*$|o(?:$|[^n].*$)))))))))|r(?:$|[^e].*$|e(?:$|[^m].*$|m(?:$|[^a].*$|a(?:$|[^i].*$|i(?:$|[^n].*$|n(?:$|[^i].*$|i(?:$|[^n].*$|n(?:$|[^g].*$|g(?:$|[^
     ].*$| (?:$|[^t].*$|t(?:$|[^r].*$|r(?:$|[^a].*$|a(?:$|[^f].*$|f(?:$|[^f].*$|f(?:$|[^i].*$|i(?:$|[^c].*$))))))))))))))))|t(?:$|[^r].*$|r(?:$|[^a].*$|a(?:$|[^f].*$|f(?:$|[^f].*$|f(?:$|[^i].*$|i(?:$|[^c].*$|c(?:$|[^
     ].*$| (?:$|[^r].*$|r(?:$|[^e].*$|e(?:$|[^m].*$|m(?:$|[^a].*$|a(?:$|[^i].*$|i(?:$|[^n].*$|n(?:$|[^i].*$|i(?:$|[^n].*$|n(?:$|[^g].*$))))))))))))))))|u(?:$|[^p].*$|p(?:$|[^d].*$|d(?:$|[^a].*$|a(?:$|[^t].*$|t(?:$|[^e].*$|e(?:$|[^
     ].*$| (?:$|[^s].*$|s(?:$|[^u].*$|u(?:$|[^b].*$|b(?:$|[^s].*$|s(?:$|[^c].*$|c(?:$|[^r].*$|r(?:$|[^i].*$|i(?:$|[^p].*$|p(?:$|[^t].*$|t(?:$|[^i].*$|i(?:$|[^o].*$|o(?:$|[^n].*$))))))))))))))))))|下(?:$|[^次].*$|次(?:$|[^重].*$|重(?:$|[^置].*$)))|到(?:$|[^期].*$|期(?:$|[^时].*$|时(?:$|[^间].*$)))|剩(?:$|[^余].*$|余(?:$|[^流].*$|流(?:$|[^量].*$)))|套(?:$|[^餐].*$|餐(?:$|[^到].*$|到(?:$|[^期].*$)))|流(?:$|[^量].*$|量(?:$|[^剩].*$|剩(?:$|[^余].*$)))|订(?:$|[^阅].*$|阅(?:$|[^到].*$|到(?:$|[^期].*$)))|请(?:$|[^勿].*$|勿(?:$|[^连].*$|连(?:$|[^接].*$)))|距(?:$|[^离].*$|离(?:$|[^下].*$|下(?:$|[^次].*$|次(?:$|[^重].*$|重(?:$|[^置].*$)))))|跳(?:$|[^转].*$|转(?:$|[^域].*$|域(?:$|[^名].*$)))|重(?:$|[^置].*$|置(?:$|[^时].*$|时(?:$|[^间].*$))))
+  url: https://chatgpt.com/
+  interval: 1800
+  hidden: true
+  tolerance: 50
+  lazy: true
 - name: AI组
   type: select
   proxies:
@@ -584,129 +593,320 @@ proxy-groups:
   - 台湾-IEPL 02
   - 韩国固定
 - name: AI Top7
-  type: smart
+  type: fallback
   hidden: true
+  proxies:
+  - 美国优先
+  - 英国首选
+  - 英国后备
+  - 意大利后备
+  - 马来西亚后备
+  - 韩国后备
+  interval: 180
+  lazy: false
+  url: https://chatgpt.com/
+- name: 美国优先
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
   use:
   - 机场
-  proxies: []
-  filter: ^(🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-进阶IEPL 02|🇳🇴\|挪威\-IEPL 01|🇬🇧\|英国\-IEPL 02|🇳🇴\|挪威\-IEPL 02|🇯🇵\|日本原生\-IEPL 01|🇯🇵\|日本原生\-IEPL
-    02)$
-  policy-priority: ^(🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-进阶IEPL 02)$:0.7;^(🇳🇴\|挪威\-IEPL 01)$:1;^(🇬🇧\|英国\-IEPL 02)$:1.1;^(🇳🇴\|挪威\-IEPL
-    02)$:1.2;^(🇯🇵\|日本原生\-IEPL 01|🇯🇵\|日本原生\-IEPL 02)$:1.3
+  filter: ^(🇺🇸\|美国\-进阶中转 01|🇺🇸\|美国\-进阶IEPL 02)$
+  interval: 180
+  lazy: false
+  url: https://chatgpt.com/
+  tolerance: 200
+- name: 英国首选
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇬🇧\|英国\-IEPL 02)$
+  interval: 180
+  lazy: false
+  url: https://chatgpt.com/
+  tolerance: 200
+- name: 英国后备
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇬🇧\|英国\-IEPL 01)$
+  interval: 180
+  lazy: false
+  url: https://chatgpt.com/
+  tolerance: 200
+- name: 意大利后备
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇮🇹\|意大利\-IEPL 02)$
+  interval: 180
+  lazy: false
+  url: https://chatgpt.com/
+  tolerance: 200
+- name: 马来西亚后备
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇲🇾\|马来西亚\-IEPL 01)$
+  interval: 180
+  lazy: false
+  url: https://chatgpt.com/
+  tolerance: 200
+- name: 韩国后备
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇰🇷\|韩国家宽\-IEPL 02)$
+  interval: 180
+  lazy: false
+  url: https://chatgpt.com/
+  tolerance: 200
 - name: 美国-IEPL 01
   type: url-test
   url: https://chatgpt.com/
   interval: 1200
-  proxies:
+  proxies: &id003
   - REJECT
-  use:
+  use: &id004
   - 机场
-  filter: ^(🇺🇸\|美国\-IEPL 01|REJECT)$
+  filter: ^(🇺🇸\|美国\-IEPL 01)$
   hidden: true
   tolerance: 50
+  lazy: true
 - name: 韩国固定
   type: url-test
   url: https://chatgpt.com/
   interval: 1200
-  lazy: false
+  lazy: true
   proxies:
   - REJECT
   use:
   - 机场
-  filter: ^(🇰🇷\|韩国家宽\-IEPL 03|REJECT)$
+  filter: ^(🇰🇷\|韩国家宽\-IEPL 03)$
   hidden: true
   tolerance: 50
 - name: 日本原生-直连
-  type: smart
+  type: fallback
   hidden: true
+  proxies:
+  - 首选 · 日本原生-直连
+  - AI Top7
+  interval: 1200
+  lazy: true
+  url: https://chatgpt.com/
+- name: 首选 · 日本原生-直连
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
   use:
   - 机场
-  proxies: []
-  filter: ^(🇯🇵\|日本原生\-直连|🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-进阶IEPL 02|🇳🇴\|挪威\-IEPL 01|🇬🇧\|英国\-IEPL 02|🇳🇴\|挪威\-IEPL 02|🇯🇵\|日本原生\-IEPL
-    01|🇯🇵\|日本原生\-IEPL 02)$
-  policy-priority: ^(🇯🇵\|日本原生\-直连)$:0.25;^(🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-进阶IEPL 02)$:0.7;^(🇳🇴\|挪威\-IEPL 01)$:1;^(🇬🇧\|英国\-IEPL 02)$:1.1;^(🇳🇴\|挪威\-IEPL
-    02)$:1.2;^(🇯🇵\|日本原生\-IEPL 01|🇯🇵\|日本原生\-IEPL 02)$:1.3
+  filter: ^(🇯🇵\|日本原生\-直连)$
+  interval: 1200
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
 - name: 韩国家宽-IEPL 03
-  type: smart
+  type: fallback
   hidden: true
+  proxies:
+  - 首选 · 韩国家宽-IEPL 03
+  - AI Top7
+  interval: 1200
+  lazy: true
+  url: https://chatgpt.com/
+- name: 首选 · 韩国家宽-IEPL 03
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
   use:
   - 机场
-  proxies: []
-  filter: ^(🇰🇷\|韩国家宽\-IEPL 03|🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-进阶IEPL 02|🇳🇴\|挪威\-IEPL 01|🇬🇧\|英国\-IEPL 02|🇳🇴\|挪威\-IEPL 02|🇯🇵\|日本原生\-IEPL
-    01|🇯🇵\|日本原生\-IEPL 02)$
-  policy-priority: ^(🇰🇷\|韩国家宽\-IEPL 03)$:0.25;^(🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-进阶IEPL 02)$:0.7;^(🇳🇴\|挪威\-IEPL 01)$:1;^(🇬🇧\|英国\-IEPL
-    02)$:1.1;^(🇳🇴\|挪威\-IEPL 02)$:1.2;^(🇯🇵\|日本原生\-IEPL 01|🇯🇵\|日本原生\-IEPL 02)$:1.3
+  filter: ^(🇰🇷\|韩国家宽\-IEPL 03)$
+  interval: 1200
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
 - name: 台湾-IEPL 02
-  type: smart
+  type: fallback
   hidden: true
+  proxies:
+  - 首选 · 台湾-IEPL 02
+  - AI Top7
+  interval: 1200
+  lazy: true
+  url: https://chatgpt.com/
+- name: 首选 · 台湾-IEPL 02
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
   use:
   - 机场
-  proxies: []
-  filter: ^(🇹🇼\|台湾\-IEPL 02|🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-进阶IEPL 02|🇳🇴\|挪威\-IEPL 01|🇬🇧\|英国\-IEPL 02|🇳🇴\|挪威\-IEPL 02|🇯🇵\|日本原生\-IEPL
-    01|🇯🇵\|日本原生\-IEPL 02)$
-  policy-priority: ^(🇹🇼\|台湾\-IEPL 02)$:0.25;^(🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-进阶IEPL 02)$:0.7;^(🇳🇴\|挪威\-IEPL 01)$:1;^(🇬🇧\|英国\-IEPL
-    02)$:1.1;^(🇳🇴\|挪威\-IEPL 02)$:1.2;^(🇯🇵\|日本原生\-IEPL 01|🇯🇵\|日本原生\-IEPL 02)$:1.3
+  filter: ^(🇹🇼\|台湾\-IEPL 02)$
+  interval: 1200
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
 - name: 最优速组
-  type: smart
+  type: fallback
   hidden: true
+  proxies:
+  - 优速 · 香港
+  - 优速 · 台湾
+  - 优速 · 马来西亚
+  - 优速 · 日本
+  - 优速 · 泰国
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+- name: 优速 · 香港
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
   use:
   - 机场
-  proxies: []
-  filter: ^(🇭🇰\|香港\-IEPL 02|🇹🇼\|台湾\-IEPL 02|🇲🇾\|马来西亚\-IEPL 02|🇰🇷\|韩国家宽\-IEPL 03|🇲🇾\|马来西亚\-IEPL 01|🇯🇵\|日本原生\-IEPL 02|🇹🇼\|台湾\-进阶IEPL
-    02)$
+  filter: ^(🇭🇰\|香港家宽\-中转 01)$
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
+- name: 优速 · 台湾
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇹🇼\|台湾\-IEPL 02|🇹🇼\|台湾\-进阶IEPL 02)$
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
+- name: 优速 · 马来西亚
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇲🇾\|马来西亚\-IEPL 02|🇲🇾\|马来西亚\-IEPL 01)$
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
+- name: 优速 · 日本
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇯🇵\|日本原生\-IEPL 01)$
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
+- name: 优速 · 泰国
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇹🇭\|泰国\-IEPL 01)$
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
 - name: 美国
-  type: smart
-  hidden: true
-  use:
-  - 机场
-  proxies: []
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇺🇸\|美国\-IEPL 01|🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-中转 01|🇺🇸\|美国\-中转 02|🇺🇸\|美国\-家宽 01 5倍消耗|🇺🇸\|美国\-直连|🇺🇸\|美国\-进阶IEPL 01|🇺🇸\|美国\-进阶IEPL
     02|🇺🇸\|美国\-进阶中转 01|🇺🇸\|美国\-进阶中转 02)$
-- name: 日本
-  type: smart
   hidden: true
-  use:
-  - 机场
-  proxies: []
+  tolerance: 50
+  lazy: true
+- name: 日本
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇯🇵\|日本\-IEPL 01|🇯🇵\|日本\-IEPL 02|🇯🇵\|日本原生\-IEPL 01|🇯🇵\|日本原生\-IEPL 02|🇯🇵\|日本\-中转 01|🇯🇵\|日本\-中转 02|🇯🇵\|日本原生\-中转 01|🇯🇵\|日本原生\-中转
     02|🇯🇵\|日本原生\-直连)$
+  hidden: true
+  tolerance: 50
+  lazy: true
 - name: 韩国
-  type: smart
-  hidden: true
-  use:
-  - 机场
-  proxies: []
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇰🇷\|韩国家宽\-IEPL 01|🇰🇷\|韩国家宽\-IEPL 02|🇰🇷\|韩国家宽\-IEPL 03)$
-- name: 香港
-  type: smart
   hidden: true
-  use:
-  - 机场
-  proxies: []
+  tolerance: 50
+  lazy: true
+- name: 香港
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇭🇰\|香港\-IEPL 01|🇭🇰\|香港\-IEPL 02|🇭🇰\|香港\-IEPL 03|🇭🇰\|香港\-中转 01|🇭🇰\|香港\-中转 02|🇭🇰\|香港\-直连|🇭🇰\|香港\-进阶IEPL 01|🇭🇰\|香港\-进阶IEPL
     02|🇭🇰\|香港\-进阶IEPL 03|🇭🇰\|香港家宽\-IEPL 01|🇭🇰\|香港家宽\-中转 01|🇭🇰\|香港家宽\-直连)$
-- name: 台湾
-  type: smart
   hidden: true
-  use:
-  - 机场
-  proxies: []
+  tolerance: 50
+  lazy: true
+- name: 台湾
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇹🇼\|台湾\-IEPL 01|🇹🇼\|台湾\-IEPL 02|🇹🇼\|台湾\-IEPL 03|🇹🇼\|台湾\-中转 01|🇹🇼\|台湾\-中转 02|🇹🇼\|台湾\-直连|🇹🇼\|台湾\-进阶IEPL 01|🇹🇼\|台湾\-进阶IEPL
     02)$
-- name: 新加坡
-  type: smart
   hidden: true
-  use:
-  - 机场
-  proxies: []
+  tolerance: 50
+  lazy: true
+- name: 新加坡
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇸🇬\|新加坡\-IEPL 01|🇸🇬\|新加坡\-IEPL 02|🇸🇬\|新加坡\-IEPL 03|🇸🇬\|新加坡\-中转 01|🇸🇬\|新加坡\-中转 02|🇸🇬\|新加坡\-直连|🇸🇬\|新加坡\-进阶IEPL 01|🇸🇬\|新加坡\-进阶IEPL
     02|🇸🇬\|新加坡\-进阶IEPL 03|🇸🇬\|新加坡\-进阶IEPL 04)$
-- name: 亚洲
-  type: smart
   hidden: true
-  use:
-  - 机场
-  proxies: []
+  tolerance: 50
+  lazy: true
+- name: 亚洲
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇯🇵\|日本\-IEPL 01|🇯🇵\|日本\-IEPL 02|🇯🇵\|日本原生\-IEPL 01|🇯🇵\|日本原生\-IEPL 02|🇯🇵\|日本\-中转 01|🇯🇵\|日本\-中转 02|🇯🇵\|日本原生\-中转 01|🇯🇵\|日本原生\-中转
     02|🇯🇵\|日本原生\-直连|🇰🇷\|韩国家宽\-IEPL 01|🇰🇷\|韩国家宽\-IEPL 02|🇰🇷\|韩国家宽\-IEPL 03|🇭🇰\|香港\-IEPL 01|🇭🇰\|香港\-IEPL 02|🇭🇰\|香港\-IEPL 03|🇭🇰\|香港\-中转
     01|🇭🇰\|香港\-中转 02|🇭🇰\|香港\-直连|🇭🇰\|香港\-进阶IEPL 01|🇭🇰\|香港\-进阶IEPL 02|🇭🇰\|香港\-进阶IEPL 03|🇭🇰\|香港家宽\-IEPL 01|🇭🇰\|香港家宽\-中转 01|🇭🇰\|香港家宽\-直连|🇹🇼\|台湾\-IEPL
@@ -715,43 +915,61 @@ proxy-groups:
     03|🇸🇬\|新加坡\-进阶IEPL 04|🇲🇴\|澳门\-IEPL|🇻🇳\|越南\-IEPL 02|🇮🇩\|印度尼西亚\-IEPL 01|🇮🇩\|印度尼西亚\-IEPL 02|🇮🇳\|印度\-IEPL 01|🇮🇳\|印度\-IEPL
     02|🇵🇭\|菲律宾\-IEPL 01|🇵🇭\|菲律宾\-IEPL 02|🇹🇭\|泰国\-IEPL 01|🇹🇭\|泰国\-IEPL 02|🇲🇾\|马来西亚\-IEPL 01|🇲🇾\|马来西亚\-IEPL 02|🇦🇪\|阿联酋\-IEPL
     01|🇦🇪\|阿联酋\-IEPL 02|🇻🇳\|越南家宽\-IEPL 01|🇻🇳\|越南家宽\-IEPL 02)$
+  hidden: true
+  tolerance: 50
+  lazy: true
 - name: 欧洲
-  type: smart
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
+  filter: ^(🇳🇴\|挪威\-IEPL 01|🇳🇴\|挪威\-IEPL 02|🇬🇧\|英国\-IEPL 01|🇬🇧\|英国\-IEPL 02|🇫🇷\|法国\-IEPL 01|🇫🇷\|法国\-IEPL 02|🇮🇹\|意大利\-IEPL
+    01|🇮🇹\|意大利\-IEPL 02|🇺🇦\|乌克兰\-IEPL 01|🇺🇦\|乌克兰\-IEPL 02)$
   hidden: true
-  use:
-  - 机场
-  proxies: []
-  filter: ^(🇳🇴\|挪威\-IEPL 01|🇳🇴\|挪威\-IEPL 02|🇬🇧\|英国\-IEPL 01|🇬🇧\|英国\-IEPL 02|🇩🇪\|德国\-IEPL 01|🇩🇪\|德国\-IEPL 02|🇫🇷\|法国\-IEPL 01|🇫🇷\|法国\-IEPL
-    02|🇮🇹\|意大利\-IEPL 01|🇮🇹\|意大利\-IEPL 02|🇺🇦\|乌克兰\-IEPL 01|🇺🇦\|乌克兰\-IEPL 02)$
+  tolerance: 50
+  lazy: true
 - name: 北美
-  type: smart
-  hidden: true
-  use:
-  - 机场
-  proxies: []
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇺🇸\|美国\-IEPL 01|🇺🇸\|美国\-IEPL 02|🇺🇸\|美国\-中转 01|🇺🇸\|美国\-中转 02|🇺🇸\|美国\-家宽 01 5倍消耗|🇺🇸\|美国\-直连|🇺🇸\|美国\-进阶IEPL 01|🇺🇸\|美国\-进阶IEPL
     02|🇺🇸\|美国\-进阶中转 01|🇺🇸\|美国\-进阶中转 02|🇨🇦\|加拿大\-IEPL 01|🇨🇦\|加拿大\-IEPL 02)$
+  hidden: true
+  tolerance: 50
+  lazy: true
 - name: 南美
-  type: smart
-  hidden: true
-  use:
-  - 机场
-  proxies: []
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇧🇷\|巴西\-IEPL 01|🇧🇷\|巴西\-IEPL 02|🇦🇷\|阿根廷\-IEPL 01|🇦🇷\|阿根廷\-IEPL 02)$
+  hidden: true
+  tolerance: 50
+  lazy: true
 - name: 大洋洲
-  type: smart
-  hidden: true
-  use:
-  - 机场
-  proxies: []
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇦🇺\|澳洲 IEPL 01|🇦🇺\|澳洲 IEPL 02)$
-- name: 非洲
-  type: smart
   hidden: true
-  use:
-  - 机场
-  proxies: []
+  tolerance: 50
+  lazy: true
+- name: 非洲
+  type: url-test
+  url: https://chatgpt.com/
+  interval: 1800
+  proxies: *id003
+  use: *id004
   filter: ^(🇳🇬\|尼日利亚\-IEPL 01|🇳🇬\|尼日利亚\-IEPL 02)$
+  hidden: true
+  tolerance: 50
+  lazy: true
 - name: TikTok
   type: select
   proxies:
@@ -929,12 +1147,38 @@ proxy-groups:
   - 自动节点
   - 手动节点
 - name: 下载优选
-  type: smart
+  type: fallback
   hidden: true
+  proxies:
+  - 下载 · 日本
+  - 下载 · 美国
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+- name: 下载 · 日本
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
   use:
   - 机场
-  proxies: []
-  filter: ^(🇯🇵\|日本原生\-IEPL 02|🇺🇸\|美国\-IEPL 02)$
+  filter: ^(🇯🇵\|日本原生\-IEPL 02)$
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
+- name: 下载 · 美国
+  type: url-test
+  hidden: true
+  proxies:
+  - REJECT
+  use:
+  - 机场
+  filter: ^(🇺🇸\|美国\-IEPL 02)$
+  interval: 180
+  lazy: true
+  url: https://chatgpt.com/
+  tolerance: 50
 rules:
 - IP-CIDR,1.1.1.1/32,AI组,no-resolve
 - IP-CIDR,8.8.8.8/32,AI组,no-resolve
@@ -953,6 +1197,30 @@ rules:
 - IP-CIDR6,::1/128,DIRECT,no-resolve
 - IP-CIDR6,fc00::/7,DIRECT,no-resolve
 - IP-CIDR6,fe80::/10,DIRECT,no-resolve
+- DOMAIN-SUFFIX,doubao.com,DIRECT
+- DOMAIN-SUFFIX,doubaoapps.com,DIRECT
+- DOMAIN-SUFFIX,doubaocdn.com,DIRECT
+- DOMAIN-SUFFIX,doubao-dev.com,DIRECT
+- DOMAIN-SUFFIX,qianwen.com,DIRECT
+- DOMAIN-SUFFIX,qianwenai.com,DIRECT
+- DOMAIN-SUFFIX,tongyi.com,DIRECT
+- DOMAIN-SUFFIX,qianwen.aliyun.com,DIRECT
+- DOMAIN-SUFFIX,tongyi.aliyun.com,DIRECT
+- DOMAIN-SUFFIX,kimi.com,DIRECT
+- DOMAIN-SUFFIX,moonshot.cn,DIRECT
+- DOMAIN-SUFFIX,yuanbao.tencent.com,DIRECT
+- DOMAIN-SUFFIX,hunyuan.tencent.com,DIRECT
+- DOMAIN-SUFFIX,yuanqi.tencent.com,DIRECT
+- DOMAIN-SUFFIX,deepseek.com,DIRECT
+- DOMAIN-SUFFIX,deepseeksvc.com,DIRECT
+- DOMAIN-SUFFIX,wenxin.baidu.com,DIRECT
+- DOMAIN-SUFFIX,yiyan.baidu.com,DIRECT
+- DOMAIN-SUFFIX,xinghuo.xfyun.cn,DIRECT
+- DOMAIN-SUFFIX,zhipuai.cn,DIRECT
+- DOMAIN-SUFFIX,bigmodel.cn,DIRECT
+- DOMAIN-SUFFIX,chatglm.cn,DIRECT
+- DOMAIN-SUFFIX,coze.cn,DIRECT
+- DOMAIN-SUFFIX,metaso.cn,DIRECT
 - DOMAIN-SUFFIX,chatgpt.com,AI组
 - DOMAIN-SUFFIX,openai.com,AI组
 - DOMAIN-SUFFIX,oaistatic.com,AI组
@@ -991,6 +1259,7 @@ rules:
 - DOMAIN,stun3.l.google.com,AI组
 - DOMAIN,stun4.l.google.com,AI组
 - DOMAIN,desktopcommander.app,AI组
+- DOMAIN,aihorde.net,AI组
 - DOMAIN-SUFFIX,gemini.google.com,AI组
 - DOMAIN-SUFFIX,gemini.google,AI组
 - DOMAIN-SUFFIX,gemini.gstatic.com,AI组
@@ -1304,13 +1573,8 @@ rules:
 - DOMAIN-SUFFIX,rwkv.cn,AI组
 - DOMAIN-SUFFIX,sensetime.com,AI组
 - DOMAIN-SUFFIX,tapnow.top,AI组
-- DOMAIN-SUFFIX,deepseeksvc.com,AI组
-- DOMAIN-SUFFIX,qianwen.com,AI组
-- DOMAIN-SUFFIX,qianwenai.com,AI组
 - DOMAIN-SUFFIX,qwen.ai,AI组
 - DOMAIN-SUFFIX,qwenlm.ai,AI组
-- DOMAIN-SUFFIX,deepseek.com,AI组
-- DOMAIN-SUFFIX,tongyi.com,AI组
 - DOMAIN-SUFFIX,antafu.com,AI组
 - DOMAIN-SUFFIX,antaq.com,AI组
 - DOMAIN-SUFFIX,aorizon.cn,AI组
@@ -1322,13 +1586,8 @@ rules:
 - DOMAIN-SUFFIX,miaoda.cn,AI组
 - DOMAIN-SUFFIX,mcpworld.com,AI组
 - DOMAIN-SUFFIX,tiangong.cn,AI组
-- DOMAIN-SUFFIX,bigmodel.cn,AI组
-- DOMAIN-SUFFIX,chatglm.cn,AI组
 - DOMAIN-SUFFIX,xiaohuanxiong.com,AI组
-- DOMAIN-SUFFIX,zhipuai.cn,AI组
 - DOMAIN-SUFFIX,zhipucn.com,AI组
-- DOMAIN-SUFFIX,kimi.com,AI组
-- DOMAIN-SUFFIX,moonshot.cn,AI组
 - DOMAIN-SUFFIX,askdiandian.com,AI组
 - DOMAIN-SUFFIX,hailuoai.com,AI组
 - DOMAIN-SUFFIX,minimaxi.com,AI组
@@ -1353,7 +1612,6 @@ rules:
 - DOMAIN-SUFFIX,kling-ai.com,AI组
 - DOMAIN-SUFFIX,klingai.com,AI组
 - DOMAIN-SUFFIX,meta.law,AI组
-- DOMAIN-SUFFIX,metaso.cn,AI组
 - DOMAIN-SUFFIX,xiezuocat.com,AI组
 - DOMAIN-SUFFIX,aispeech.com,AI组
 - DOMAIN-SUFFIX,dui.ai,AI组
@@ -1380,7 +1638,6 @@ rules:
 - DOMAIN-SUFFIX,butterfly-static.cn,AI组
 - DOMAIN-SUFFIX,butterflyai.cn,AI组
 - DOMAIN-SUFFIX,coze-dns-01.com,AI组
-- DOMAIN-SUFFIX,coze.cn,AI组
 - DOMAIN-SUFFIX,coze.email,AI组
 - DOMAIN-SUFFIX,coze.site,AI组
 - DOMAIN-SUFFIX,cozeapp.net,AI组
@@ -1397,10 +1654,6 @@ rules:
 - DOMAIN-SUFFIX,dbbuilding.fun,AI组
 - DOMAIN-SUFFIX,building.fun,AI组
 - DOMAIN-SUFFIX,instreet.com,AI组
-- DOMAIN-SUFFIX,doubao-dev.com,AI组
-- DOMAIN-SUFFIX,doubao.com,AI组
-- DOMAIN-SUFFIX,doubaoapps.com,AI组
-- DOMAIN-SUFFIX,doubaocdn.com,AI组
 - DOMAIN-SUFFIX,hi-butterfly.cn,AI组
 - DOMAIN-SUFFIX,maoxiangai.com,AI组
 - DOMAIN-SUFFIX,myparallelstory.com,AI组
@@ -1419,16 +1672,9 @@ rules:
 - DOMAIN-SUFFIX,tcwqqdy.guru,AI组
 - DOMAIN-SUFFIX,trae.cn,AI组
 - DOMAIN-SUFFIX,trae.guru,AI组
-- DOMAIN-SUFFIX,yuanqi.tencent.com,AI组
 - DOMAIN-SUFFIX,marscode.com.cn,AI组
 - DOMAIN-SUFFIX,trae.com.cn,AI组
-- DOMAIN-SUFFIX,yuanbao.tencent.com,AI组
-- DOMAIN-SUFFIX,hunyuan.tencent.com,AI组
 - DOMAIN-SUFFIX,chatterfly.tencent.com,AI组
-- DOMAIN-SUFFIX,xinghuo.xfyun.cn,AI组
-- DOMAIN-SUFFIX,yiyan.baidu.com,AI组
-- DOMAIN-SUFFIX,tongyi.aliyun.com,AI组
-- DOMAIN-SUFFIX,qianwen.aliyun.com,AI组
 - DOMAIN,apple-relay.apple.com,AI组
 - DOMAIN,apple-relay.cloudflare.com,AI组
 - DOMAIN,apple-relay.fastly-edge.com,AI组
@@ -2350,6 +2596,10 @@ rules:
 - DOMAIN-SUFFIX,fbcdn.net,AI组
 - DOMAIN-SUFFIX,fbsbx.com,AI组
 - DOMAIN-SUFFIX,fb.com,AI组
+- DOMAIN,api-account-os.hoyoverse.com,总代理
+- DOMAIN,r.stripe.com,总代理
+- DOMAIN,m.stripe.com,总代理
+- DOMAIN-SUFFIX,googlevideo.com,YouTube
 - RULE-SET,TikTok,TikTok
 - RULE-SET,Instagram,TikTok
 - RULE-SET,Twitter,TikTok

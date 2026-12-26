@@ -27,6 +27,22 @@ MUSE_SUFFIXES = ('meta.ai', 'muse.ai', 'metaaivm.com', 'metaaiusercontent.com', 
 MUSE_HOSTS = ('ar.graph.meta.com', 'www.meta.com', 'graph.facebook.com', 'www.facebook.com',
               'accountscenter.instagram.com', 'graph.instagram.com')
 META_SHARED = ('meta.com', 'facebook.com', 'facebook.net', 'fbcdn.net', 'fbsbx.com', 'fb.com')
+# Only audited mainland service domains bypass AI. Never switch a shared parent
+# (e.g. tencent.com, aliyun.com) or infer the destination from the app label.
+CN_AI_SUFFIXES = (
+    'doubao.com', 'doubaoapps.com', 'doubaocdn.com', 'doubao-dev.com',
+    'qianwen.com', 'qianwenai.com', 'tongyi.com', 'qianwen.aliyun.com', 'tongyi.aliyun.com',
+    'kimi.com', 'moonshot.cn', 'yuanbao.tencent.com', 'hunyuan.tencent.com', 'yuanqi.tencent.com',
+    'deepseek.com', 'deepseeksvc.com', 'wenxin.baidu.com', 'yiyan.baidu.com',
+    'xinghuo.xfyun.cn', 'zhipuai.cn', 'bigmodel.cn', 'chatglm.cn', 'coze.cn', 'metaso.cn',
+)
+CN_AI_ROUTES = tuple('DOMAIN-SUFFIX,' + h + ',DIRECT' for h in CN_AI_SUFFIXES)
+
+
+def domestic_ai(host):
+    return any(host == h or host.endswith('.' + h) for h in CN_AI_SUFFIXES)
+
+
 # Route app and extension requests identically without relying on a process
 # name. Do not match all of googleapis.com, Cloudflare, Apple or UDP traffic.
 APP_SUFFIXES = ('chub.ai', 'charhub.io', 'wyvern.chat', 'sillytavern.app', 'sillytavern.wiki',
@@ -36,23 +52,24 @@ APP_AUTH = ('openai-api.arkoselabs.com', 'api.revenuecat.com', 'oauthaccountmana
 RTC_HOSTS = ('stun.cloudflare.com', 'turn.cloudflare.com', 'stun.l.google.com',
              'stun1.l.google.com', 'stun2.l.google.com', 'stun3.l.google.com', 'stun4.l.google.com')
 CORE_ROUTES = (tuple('DOMAIN-SUFFIX,' + h + ',AI组' for h in AI_SUFFIXES + MUSE_SUFFIXES + APP_SUFFIXES)
-               + tuple('DOMAIN,' + h + ',AI组' for h in MUSE_HOSTS + APP_AUTH + RTC_HOSTS + ('desktopcommander.app',)))
+               + tuple('DOMAIN,' + h + ',AI组' for h in MUSE_HOSTS + APP_AUTH + RTC_HOSTS + ('desktopcommander.app', 'aihorde.net')))
 TIKTOK_ENTRY_HOSTS = ('www.tiktok.com', 'api16-normal-c-useast1a.tiktokv.com',
                      'api16-normal-c-alisg.tiktokv.com', 'v16.tiktokcdn.com')
 TIKTOK_ROUTES = tuple('DOMAIN,' + host + ',TikTok' for host in TIKTOK_ENTRY_HOSTS)
 STASH_ONLY_ROUTES = (*DNS_ROUTES, STASH_DOWNLOAD_RULE)
 
 
-def paired_ai_dns_policy(rules, resolvers):
+def paired_ai_dns_policy(rules, resolvers, domestic):
     """Bind each AI domain and subscribed domain collection to the AI resolvers."""
-    policy = {}
+    local = list(domestic)
+    policy = {'+.' + h: local for h in CN_AI_SUFFIXES}
     servers = list(resolvers)
     prefixes = {'DOMAIN': '', 'DOMAIN-SUFFIX': '+.', 'RULE-SET': 'rule-set:'}
     for rule in rules:
         fields = rule.split(',')
         if len(fields) == 3 and fields[2] == 'AI组' and fields[0] in prefixes:
             key = prefixes[fields[0]] + fields[1]
-            policy[key] = servers
+            policy.setdefault(key, servers)
     return policy
 
 
@@ -73,13 +90,16 @@ def prioritize_ai_rules(rules):
     local_rules = []
     other_rules = []
     for rule in rules:
+        parts = rule.split(',')
+        if parts[0] in ('DOMAIN', 'DOMAIN-SUFFIX') and parts[2] == 'AI组' and domestic_ai(parts[1]):
+            continue
         if is_lan_exception(rule):
             local_rules.append(rule)
         elif rule.split(',')[2:3] == ['AI组']:
             ai_rules[rule] = None
         else:
             other_rules.append(rule)
-    return [*local_rules, *ai_rules, *other_rules]
+    return [*local_rules, *CN_AI_ROUTES, *ai_rules, *other_rules]
 
 
 def apply(source):
@@ -95,7 +115,7 @@ def apply(source):
     config['rules'] = prioritize_ai_rules(config['rules'])
     slot = config['rules'].index('RULE-SET,基础广告,广告拦截') + 1
     config['rules'][slot:slot] = ['DOMAIN-SUFFIX,' + host + ',AI组' for host in META_SHARED]
-    dns['nameserver-policy'] = paired_ai_dns_policy(config['rules'], AI_RESOLVERS)
+    dns['nameserver-policy'] = paired_ai_dns_policy(config['rules'], AI_RESOLVERS, dns['nameserver'])
     if not any(key.startswith('rule-set:') for key in dns['nameserver-policy']):
         raise ValueError('AI DNS guard requires the maintained AI rule providers')
     moved = set(TIKTOK_ROUTES) | set(DNS_ROUTES)

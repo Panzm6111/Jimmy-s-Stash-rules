@@ -264,20 +264,35 @@
   {
     "domain": "chat.deepseek.com",
     "country": "CN",
-    "policy": "AI组"
+    "policy": "DIRECT"
   },
   {
     "domain": "kimi.com",
     "country": "CN",
-    "policy": "AI组"
+    "policy": "DIRECT"
   },
   {
     "domain": "www.doubao.com",
     "country": "CN",
-    "policy": "AI组"
+    "policy": "DIRECT"
   },
   {
     "domain": "www.qianwen.com",
+    "country": "CN",
+    "policy": "DIRECT"
+  },
+  {
+    "domain": "yuanbao.tencent.com",
+    "country": "CN",
+    "policy": "DIRECT"
+  },
+  {
+    "domain": "kimi.ai",
+    "country": "CN",
+    "policy": "AI组"
+  },
+  {
+    "domain": "qwen.ai",
     "country": "CN",
     "policy": "AI组"
   }

@@ -43,7 +43,7 @@ class PrivateConfigChecks(unittest.TestCase):
                 self.assertEqual(config['dns'][key], value, key)
         policy = config['dns']['nameserver-policy']
         self.assertFalse(any(key.startswith('rule-set:') for key in policy))
-        self.assertEqual(policy['+.deepseek.com'], self.template['dns']['nameserver-policy']['rule-set:国内AI'])
+        self.assertEqual(policy['+.deepseek.com'], self.template['dns']['nameserver'])
         self.assertEqual(policy['+.openai.com'], self.template['dns']['nameserver-policy']['+.openai.com'])
         self.assertNotIn('external-controller', config)
         self.assertNotIn('proxy-providers', config)

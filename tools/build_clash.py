@@ -30,7 +30,7 @@ def remote_profile(source, cat=False):
     dns = result['dns']
     dns.setdefault('proxy-server-nameserver', list(dns['nameserver']))
     dns.setdefault('nameserver-policy', {}).update(paired_ai_dns_policy(
-        source['rules'], [url + '#AI组' for url in AI_RESOLVERS]))
+        source['rules'], [url + '#AI组' for url in AI_RESOLVERS], dns['nameserver']))
     # Share only the reviewed domain layer. Keep Stash's path exceptions and
     # last-resort phone list out of Mihomo, which has no HTTP response handlers.
     removed={'广告路径例外','手机广告补充'}

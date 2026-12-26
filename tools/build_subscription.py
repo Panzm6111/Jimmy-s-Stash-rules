@@ -76,11 +76,11 @@ def remote_payload_documents():
     }
 
 
-def remote_integrated(cat=False, *, smart=True):
+def remote_integrated(cat=False, *, hosted=True):
     config = script_references(integrated())
     if cat:
         config['proxy-groups'] = cat_pools.groups(config['proxy-groups'])
-    elif smart:
+    elif hosted:
         align_business(config['proxy-groups'])
     core = merged()
     slot = core['rules'].index('RULE-SET,基础广告,广告拦截')
@@ -138,9 +138,9 @@ def remote_integrated(cat=False, *, smart=True):
         'DOMAIN,substrate.office.com,Microsoft',
     ]
     config['proxy-providers']['机场']['interval'] = 86400
-    if smart:
-        from stash_smart import apply_smart
-        apply_smart(config, cat)
+    if hosted:
+        from stash_fallback import apply_fallback
+        apply_fallback(config, cat)
     return config
 
 
@@ -153,7 +153,7 @@ def render(cat=False):
     return ('#SUBSCRIBED ' + url + '\n'
             f'# Stash · {label} · 由 tools/build_subscription.py 生成。\n'
             '# 固定地址：' + url + '\n'
-            '# STASH ' + VERSION + '；多节点组使用 smart。\n'
+            '# STASH ' + VERSION + '；地区按顺序回退，同层内优选可用线路。\n'
             f'# ROUTING {STASH_ROUTING_VERSION}；AI 业务和专用加密 DNS 使用 AI组；{len(config["rule-providers"])} 个远程规则集。\n'
             '# AI-DNS-20261108.1；需Stash iOS 5.1+；节点解析独立，测速不代表ChatGPT地区可用。\n'
             '# MOBILE-AD MOBILE-AD-20261102.1；秋风纯广告整集补充，仅在所有既有规则之后、MATCH之前生效。\n'
@@ -191,7 +191,7 @@ def verify(text, cat=False):
     for name, provider in script_references(integrated())['script-providers'].items():
         assert config['script-providers'][name] == provider
         assert set(provider) == {'url', 'interval'} and provider['interval'] == 86400
-    assert len(config['proxy-groups']) == (35 if cat else 25)
+    assert sum(not g.get('hidden') for g in config['proxy-groups']) == 14
     assert config['proxy-providers']['机场']['url'] == 'https://example.invalid/REPLACE_ON_DEVICE'
     # Compare the complete module model with the optimized published layout.
     # Both reference the current AI sources, including the China AI category.

@@ -1,6 +1,12 @@
 # AI 分流与设备核对
 
-ROUTE-20261223.4 保留一个 AI 入口。两端都显示为 `AI组`。在规则模式下，总代理、手动节点、旧的海外AI或 GeminiClaude 选择都不能改变这些规则的目标。
+ROUTE-20261226.3 保留一个海外 AI 入口。两端显示为 `AI组`。规则模式下，已列出的国内 AI 域名独立直连。
+
+## 国内 AI 直连
+
+豆包、千问与通义、Kimi 国内入口、腾讯元宝与混元、DeepSeek、文心、讯飞星火、智谱、扣子国内入口和秘塔等使用[明确列出的域名](../tools/stash_ai_guard.py)。内置规则优先于远程 AI 分类，使用阿里与腾讯的国内加密 DNS。即使规则集尚未下载，已列出的域名和子域仍直连。
+
+Kimi 的 kimi.com、moonshot.cn 直连，kimi.ai、moonshot.ai 保留 AI组。千问的 qianwen.com 直连，qwen.com、qwen.ai、qwenlm.ai 保留 AI组。共用登录、海外服务和未单列的 AI 主机仍按原策略。实际请求以域名为准，切换 AI组不会改变上述直连规则。
 
 ## iPhone 遇到地区提示
 
@@ -10,7 +16,7 @@ Cat 可在「AI组」手选「韩国固定」，重新打开应用建立新连�
 
 ## iPhone 小组件
 
-Stash 保持规则模式。ChatGPT、Gemini、Claude、Grok、DeepSeek、Muse 等应用和小组件只要通过隧道请求相同服务域名，就会使用相同的 AI 规则和 DNS。无需按小组件名称配置。普通 Apple 服务仍按 Apple 组处理。
+Stash 保持规则模式。ChatGPT、Gemini、Claude、Grok、Muse 等应用和小组件只要通过隧道请求相同服务域名，就会使用相同的 AI 规则和 DNS。无需按小组件名称配置。普通 Apple 服务仍按 Apple 组处理。
 
 Google 账号、Firebase 认证与令牌刷新、RevenueCat 订阅校验，以及指定的 Google 和 Cloudflare 实时通信主机会跟随 AI 组。其他应用访问这些共用主机也会使用 AI 出口。没有把整片云服务域名或全部 UDP 放入 AI 组。
 
@@ -20,7 +26,7 @@ Google 账号、Firebase 认证与令牌刷新、RevenueCat 订阅校验，以�
 
 Muse 网页、移动接口、Meta 账号、Facebook 登录和共用素材都交给 AI组，DNS 跟随同一策略。普通 Facebook 访问相同域名也会走 AI组。Instagram 的账号中心和 Graph 接口同样优先，其余 Instagram 流量保留原分流。广告拦截在通用 Facebook 域名规则之前。
 
-排查时同时看 `hatch-api.meta.ai`、`graph.meta.ai`、`ar.graph.meta.com` 和 `graph.facebook.com` 的新连接。官网能打开只证明网页入口可达。登录、发消息和收到回复要用应用实测。Smart 可为不同连接选择不同节点，同组并不保证固定出口 IP。
+排查时同时看 `hatch-api.meta.ai`、`graph.meta.ai`、`ar.graph.meta.com` 和 `graph.facebook.com` 的新连接。官网能打开只证明网页入口可达。登录、发消息和收到回复要用应用实测。同地区内换线或机场更换出口时，即使组名不变，IP 也可能变化。
 
 ## 实时连接和首次加载
 
@@ -38,13 +44,28 @@ ChatGPT 和 Codex 的主连接、文件和实时中继先按主配置中的域�
 
 | 选项 | 候选范围 | 怎样使用 |
 | --- | --- | --- |
-| AI Top12（NCloud 默认） | 6 条美国、3 条欧洲后备、3 条亚洲后备，不含香港 | 美国优先，Clash 按地区顺序回退 |
-| AI Top7（Cat 默认） | 美国 2 条、欧洲 3 条、日本 2 条 | 美国优先，Clash 欧洲按固定顺序回退 |
+| AI Top12（NCloud 默认） | 6 条美国、3 条欧洲后备、3 条亚洲后备，不含香港 | 美国优先，后续地区顺序见下表 |
+| AI Top7（Cat 默认） | 美国 2 条、欧洲 3 条、亚洲 2 条 | 美国优先，英国 02 先于英国 01 |
 | 自动节点 | 全机场测速池，含香港 | 手动应急，用完要手动切回对应 Top。客户端可能记住上次选择 |
 | 韩国固定（Cat） | 仅韩国家宽-IEPL 03 | 不跨线回退。故障时手选 Top7。私人 Stash 可使用同名启动备用，机场可能更换 IP |
 | Cat 独立手选 | 日本原生-直连、韩国家宽-IEPL 03、台湾-IEPL 02 | 各优先同名代理，备选限 Top7。日本原生-直连不等于 DIRECT |
 
-「AI组」是手动菜单，两个版本都保留 Top 和自动节点。Cat 另有三个首选项和一个固定选项。下面两张表是 Clash 的回退顺序，首表为 NCloud。
+<a id="ai-fallback"></a>
+
+### 两端的回退顺序
+
+「AI组」是手动菜单。Top 内所有线路失效时，不会自动转到全机场。Cat 的三个首选项在首选线路失效后才回退到 Top7，确认恢复后优先原线路。需要始终限定韩国时，选择「韩国固定」。
+
+**Stash** 使用有序 `fallback`。同层多条线路用 `url-test` 选线，AI 组内容差为 200 ms。Cat 的两条英国线路分成两层，按顺序使用。当前地区全部失效才进入下一个地区，后备地区更快也不会触发跨区。
+
+| 版本 | Stash 从左向右回退 |
+| --- | --- |
+| Cat Top7 | 美国两条 → 英国 02 → 英国 01 → 意大利 02 → 马来西亚 01 → 韩国家宽 02 |
+| NCloud Top12 | 美国六条 → 德国 → 西班牙 → 英国 B → 台湾 B、D 同层 → 日本 A |
+
+Top 的检查间隔设为 180 秒，三个单节点首选项设为 1,200 秒。同一节点可能共享检查结果。恢复时间取决于设备和实际检查，已建立的连接可能继续沿用旧线路。健康检查无法判断账号限制或每次业务请求是否成功。
+
+**Clash** 使用各自的回退层级。NCloud 分三层。
 
 | 顺序 | 组内按完整名称匹配的候选 | 使用条件 |
 | --- | --- | --- |
@@ -52,27 +73,27 @@ ChatGPT 和 Codex 的主连接、文件和实时中继先按主配置中的域�
 | 2 · 欧洲后备 | 德国、西班牙、英国 B | 美国组不可用 |
 | 3 · 亚洲后备 | 台湾 B、台湾 D、日本 A | 美国和欧洲组均不可用 |
 
-Clash 的 Cat Rules 按以下顺序执行。每条欧洲线路单独占一个回退位置，机场返回顺序和更低延迟都不会改变欧洲的先后次序。
+Clash 的 Cat Rules 分五层。欧洲三条线路各占一层，亚洲两条合在最后一层。
 
 | 顺序 | 候选 | 切换条件 |
 | --- | --- | --- |
-| 1 · 美国 | 美国 IEPL 02、美国进阶 IEPL 02 | 两条均失效再进欧洲 |
-| 2 · 欧洲 | 挪威 IEPL 01 → 英国 IEPL 02 → 挪威 IEPL 02 | 前一条失效才试后一条 |
-| 3 · 日本 | 日本原生 IEPL 01、02 | 美国和欧洲都不可用 |
+| 1 · 美国 | 美国进阶中转 01、美国进阶 IEPL 02 | 两条均失效再进欧洲 |
+| 2 · 英国首选 | 英国 IEPL 02 | 美国组不可用 |
+| 3 · 英国后备 | 英国 IEPL 01 | 英国 02 也失效 |
+| 4 · 意大利 | 意大利 IEPL 02 | 两条英国线路都失效 |
+| 5 · 亚洲 | 马来西亚 IEPL 01、韩国家宽 IEPL 02 | 美国和欧洲都不可用 |
 
 Clash 两版候选池均是隐藏的 `url-test`，只在本组内比较延迟，容差 200 毫秒。只要前一组健康，后备组即使更快也不会触发切换。健康检查确认美国组恢复后，新连接优先回到美国。具体名单随主配置维护，机场更新只会改变匹配到的成员和参数。
 
-Stash 5.1 起，多节点自动组使用 [smart](https://stash.wiki/proxy-protocols/smart-group)，按实际连接表现为新连接选路，空闲时不主动测速。美国优先属于偏好，出口可能变化。每个 Cat 首选项都列出该节点与 Top7 的七条真实线路。优先级系数越小越优先，指定节点为 0.25，美国为 0.7，其他候选为 1 到 1.3。选中首选项仍可能换国家，恢复后重新参与选择。HTTP 403 和账号风控不会自动触发换线。
-
 Clash 的 Top 和最优速组每 3 分钟检查。AI 同层容差 200 ms，最优速组 50 ms。Cat 三项首选每 20 分钟检查，失效退回 Top7，确认恢复后优先原节点。连接失败可触发额外检查。AI 入口要求 HTTP 200，通用检查要求 HTTP 204。共享节点可能同时被其他组检查，周期不能用来承诺恢复时长。
 
-主配置还为 6 个专用主机和 7 个后缀补上内联规则与对应的 DNS 策略，包括 Google AI 编程入口、Antigravity、Qwen 和 Tabbit。规则集暂不可用时，这批目标仍有本地匹配。实际 DNS 服务器无法连接时仍可能解析失败。ChatGPT 入口探测无法证明 ChatGPT 与 Gemini 的服务、账号或地区可用性。
+主配置内置域名和对应的 DNS 策略，包括 Google AI 编程入口、Antigravity、Qwen 和 Tabbit。规则集暂不可用时，这批目标仍有本地匹配。实际 DNS 服务器无法连接时仍可能解析失败。ChatGPT 入口探测无法证明 ChatGPT 与 Gemini 的服务、账号或地区可用性。
 
-Clash 精选池在没有候选时使用 REJECT。公版 Stash 的 smart 不支持内置拒绝策略，先检查机场已加载且能匹配，空池行为以设备为准。需要全机场时再手动选择「自动节点」。
+Clash 精选池在没有候选时使用 REJECT。Stash 需先核对机场是否加载、节点名称是否仍匹配。空池、全部失效和恢复后的实际选线需在设备上验证。
 
 **Gemini 验证范围**　12 月 21 日用隔离内核核对首页和应用入口。旧探测器的单字段上限小于实际响应头，可能把可达网页记成传输异常。新版允许单字段 64 KiB，解析异常单列。只验证网页响应，模型对话、账号和地区资格需另验。
 
-AI 业务、登录、令牌刷新和对应的加密 DNS 共用选择。切换后请用新连接核对，已建立的连接可能继续走旧出口。自动测速不锁定账号会话、实际出口 IP 或服务判定的地区。
+已分配到 AI组的业务、登录、令牌刷新和对应的加密 DNS 共用选择。切换后请用新连接核对，已建立的连接可能继续走旧出口。自动测速不锁定账号会话、实际出口 IP 或服务判定的地区。
 
 ## 发布配置引用的来源
 
@@ -83,7 +104,7 @@ AI 业务、登录、令牌刷新和对应的加密 DNS 共用选择。切换后
 | ChatGPT 语音 | 每日检查 OpenAI 官方地址，生成精确公网 IP 规则，处理纯 IP 连接。来源格式、地址范围或变化量超出规则时停止该次发布。[官方地址](https://openai.com/chatgpt-voice.json) |
 | 登录、验证、连接器及共享主机 | 主配置补上已核对的专用与共享主机，例如 Google、微软和 Apple 登录，WorkOS、hCaptcha、Cloudflare 验证、Copilot、Firefly、Grammarly 与本项目使用的连接器。[ChatGPT](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps) · [Claude](https://code.claude.com/docs/en/network-config) · [GitHub Copilot](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference) · [Apple](https://support.apple.com/en-us/101555) |
 
-局域网例外保留优先。接下来先匹配 AI，再检查系统直连、广告、社交平台、国内分类与最终兜底。远程 AI 规则集尚未取到时，随本版主配置分发的域名和语音 IP 快照继续分流。更新规则集可获取新增条目，清除过期的内联后备需要刷新主配置。直订域名源的离线快照在维护者复核后更新。[快照与更新分工](../research/subscription-plan.json)
+局域网例外保留优先。接下来先匹配明确的国内 AI 直连域名及其余 AI 规则，再检查系统直连、广告、社交平台、国内分类与最终兜底。远程 AI 规则集尚未取到时，随本版主配置分发的域名和语音 IP 快照继续分流。更新规则集可获取新增条目，清除过期的内联后备需要刷新主配置。直订域名源的离线快照在维护者复核后更新。[快照与更新分工](../research/subscription-plan.json)
 
 域名规则对同一主机上的全部路径生效。Google AI 搜索与普通搜索共用 `google.com`、`www.google.com`，Copilot 与普通 GitHub 使用 GitHub 主站，X 上的 Grok 与普通 X 使用 X 主站。这些已确认的共享主机均进 AI组。普通业务使用相同登录、支付、验证或 Apple 定位入口时也会共用该出口。[Google AI 搜索](https://support.google.com/websearch/answer/16011537) · [X 上的 Grok](https://help.x.com/en/using-x/about-grok)
 
@@ -93,9 +114,9 @@ Google 登录页 `accounts.google.com` 与令牌交换、刷新主机 `oauth2.go
 
 ## 加密 DNS 与实际出口
 
-两端为 AI 域名分类及明确主机配置 1.1.1.1、8.8.8.8 的加密 DNS，通过 AI组发起。机场节点自己的域名单独解析，避免连接代理时循环依赖。本版 Stash iOS 5.1+ 使用 `follow-rule`，Clash 绑定具名代理组。语音 IP 规则使用 `no-resolve`。[Stash DNS](https://stash.wiki/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
+上述国内直连域名使用国内加密 DNS。其余 AI 域名分类及明确主机使用 1.1.1.1、8.8.8.8 的加密 DNS，通过 AI组发起。机场节点自己的域名单独解析，避免连接代理时循环依赖。本版 Stash iOS 5.1+ 使用 `follow-rule`，Clash 绑定具名代理组。语音 IP 规则使用 `no-resolve`。[Stash DNS](https://stash.wiki/features/dns-server) · [Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)
 
-1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261223.4**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
+1. 在设备刷新并应用**原主订阅**，核对文件头为 **ROUTE-20261226.3**，使用规则模式。保留私人机场，检查私人覆写是否覆盖分流、DNS 或策略组。
 2. 查看 `AI组` 当前选择，日常使用对应的 `AI Top12` 或 `AI Top7`。如果客户端保留了上次应急选择，需手动切回。等候规则集更新，重新打开 AI 应用并新建连接。旧的长连接可能继续使用原出口。
 3. 在连接记录看业务域名、命中策略与最终节点。例如 ChatGPT 的 `ws.chatgpt.com`、Claude 的 `api.anthropic.com`、Gemini 的 `generativelanguage.googleapis.com` 应当收敛到同一 AI组。若发现香港，先检查是否选中了全机场。默认池出现香港出口或出现意外直连时，核对规则模式、主配置版本、私人覆写和机场出口。
 
