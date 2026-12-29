@@ -5,13 +5,13 @@ import html
 import hashlib
 import json
 from pathlib import Path
-import sqlite3
+from monitor_host import readonly_samples
 
 TZ=timezone(timedelta(hours=8))
 
 def render(folder):
-    folder=Path(folder);session=json.loads((folder/'session.json').read_text(encoding='utf-8'))
-    db=sqlite3.connect(folder/'monitor.sqlite');db.row_factory=sqlite3.Row
+    folder=Path(folder);session=json.loads((folder/'session.json').read_text(encoding='utf-8-sig'))
+    db=readonly_samples(folder,'monitor.sqlite')
     minutes=[dict(r) for r in db.execute('SELECT * FROM minutes ORDER BY minute')]
     coverage=[dict(r) for r in db.execute('SELECT * FROM coverage ORDER BY minute')]
     health=[dict(r) for r in db.execute('SELECT * FROM health ORDER BY at')]

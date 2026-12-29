@@ -123,11 +123,11 @@
     "tools/ad_transforms/xiaohongshu.js": "12cb94dd8b05e1ca915a26ae930e7f18e62d152c6596fca56437a67f1851a24d",
     "tools/ad_transforms/zhihu.js": "6f46e08797887d9b6592339b9513ba87773ccad3348339dd6bcc33e9f4fbf233"
   },
-  "prose_prefix_sha256": "6da973ff47b9f8eccb5ddf3d8ca5b24601a74d5ccb1dcb11c9e6243cb793ec4b",
+  "prose_prefix_sha256": "ba8f26fd13801fa2da6f1b5f9e24ef33954140ca712ffa4a519504fd95a8e867",
   "documentation": {
     "path": "docs/AD-ARCHITECTURE.md",
-    "bytes": 192308,
-    "sha256": "7c6ae00100cf2b8bc81dc2c24af77c56fcb73b4b7d4af2a215227d5b149d4851",
+    "bytes": 192207,
+    "sha256": "1d314236e54adc5ccf63957b1a07580a068d1eba2076de7036b5c1e8304c762d",
     "source_scripts_embedded": 14
   },
   "native_stash_tested": false,

@@ -15,6 +15,7 @@ class Native(unittest.IsolatedAsyncioTestCase):
     async def test_provider_aliases_status_and_exit_selection(self):
         from functools import partial
         import aiohttp
+        import psutil
         paths=[[],[]]
         async def serve(i,r,w):
             try:
@@ -43,6 +44,7 @@ class Native(unittest.IsolatedAsyncioTestCase):
                 nodes.extend(project_nodes('Provider '+str(i),[row],[row],b'secret'))
             core=Sidecar(nodes,'Loopback Pseudo-Interface 1')
             await core.start()
+            self.assertEqual(psutil.Process(core.proc.pid).name(), 'jimmy-probe-mihomo.exe')
             # TEST-NET destination is intercepted by our two mock HTTP proxies.
             with patch('stability_core.TARGETS',('http://192.0.2.1/test','http://192.0.2.2/test')):
                 ok=await core.probe(nodes[0].key,0)

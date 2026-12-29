@@ -19,6 +19,8 @@ import time
 
 import yaml
 from mihomo_readonly import CoreClient, ROOT as APP_ROOT
+from monitor_host import lock_exclusive, darwin_signature, require_windows
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.local' / 'clash-monitor'
@@ -154,6 +156,9 @@ def parse_log(message, groups):
 
 def network_signature():
     """Hash only up physical adapter identities/addresses; never save IPs or MACs."""
+    if sys.platform == 'darwin':
+        import psutil
+        return darwin_signature(digest, psutil.net_if_addrs(), psutil.net_if_stats())
     import ctypes as c
     from ctypes import wintypes as w
     class SocketAddress(c.Structure):
@@ -417,15 +422,18 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=['create','run','report','status','stop','mark'])
     parser.add_argument('--session',type=Path);parser.add_argument('--days',type=int,default=5)
     parser.add_argument('--kind',choices=['stall','disconnect','good'],default='stall');args=parser.parse_args()
+    if args.command in ('create','run','stop','mark'):
+        require_windows('Clash named pipe recorder')
     if args.command=='create':print(create_session(args.days));return
     session_path=args.session or Path(json.loads((LOCAL/'current.json').read_text(encoding='utf-8'))['session'])
-    data=json.loads(session_path.read_text(encoding='utf-8'));folder=Path(data['folder'])
+    data=json.loads(session_path.read_text(encoding='utf-8-sig'))
+    # A copied closed session may retain an obsolete absolute Windows path.
+    folder = session_path.resolve(strict=True).parent if args.command in ('report','status') else Path(data['folder'])
     if args.command=='run':
         if time.time()>=data['end'] or (folder/'stop.request').exists():return
-        import msvcrt
         with (folder/'recorder.lock').open('a+b') as lock:
             lock.seek(0);lock.write(b'1');lock.flush();lock.seek(0)
-            try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+            try:lock_exclusive(lock)
             except OSError:return
             Recorder(data).run()
     elif args.command=='report':report(folder);print(folder/'report.html')

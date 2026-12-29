@@ -56,6 +56,14 @@ class RouteDeltaTests(unittest.TestCase):
                 (root / filename).write_text(yaml.safe_dump(cfg), encoding='utf-8')
             report = delta.audit_changes(root, [item])
             self.assertEqual(report['sources'], 1)
+            url = provider['url']
+            snapshot = {url: raw}
+            self.assertEqual(report, delta.audit_changes(root, [item], verified_payloads=snapshot))
+            for wrong in ({}, {url:b'changed'}, {url:path}, {**snapshot, 'unused':raw}):
+                with self.assertRaises(ValueError):
+                    delta.audit_changes(root, [item], verified_payloads=wrong)
+            with self.assertRaisesRegex(ValueError, 'Unexpected direct source'):
+                delta.audit_changes(root, [dict(item, cached_file='rules/cn.yaml')])
             self.assertEqual([p['changed'] for p in report['profiles']], [1, 1, 1, 1])
             self.assertEqual([p['changes'][0]['before'] for p in report['profiles']],
                              ['Unknown', 'Unknown'] * 2)

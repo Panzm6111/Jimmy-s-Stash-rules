@@ -13,7 +13,9 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(os.environ.get('APPDATA', '.')) / 'io.github.clash-verge-rev.clash-verge-rev'
+from monitor_host import verge_root, require_windows
+
+ROOT = verge_root()
 
 
 class PipeRaw(io.RawIOBase):
@@ -111,12 +113,14 @@ class CoreClient:
         self._credential_cache = None
 
     def identity(self):
+        require_windows('Clash named pipe')
         pipes = [p for p in os.listdir('\\\\.\\pipe\\') if p.startswith('verge-mihomo-production-')]
         if len(pipes) != 1:
             raise OSError('Expected one production core')
         return pipes[0]
 
     def response(self, endpoint, timeout=5):
+        require_windows('Clash named pipe')
         if not endpoint.startswith('/') or any(c in endpoint for c in '\r\n '):
             raise ValueError('Invalid read endpoint')
         path = self.root / 'clash-verge.yaml'

@@ -260,7 +260,7 @@ def report(db,rid):
     config=run_config(db,rid)
     ranks=rankings(db,r)
     gaps=daily_gaps(db,r) if r['phase']=='formal' and time.time()>=r['end'] else []
-    headings={'running':'阶段性结果','failed':'压力验证未通过','complete':'日历窗口结束','passed':'压力验证通过',
+    headings={'running':'阶段性结果','failed':'压力验证未通过','complete':'日历窗口结束','passed':'压力验证通过','interrupted':'观测中断归档',
               'incomplete':'日历窗口结束，数据完整性需复核'}
     body=[f"<h1>节点稳定性 · {headings.get(r['state'],r['state'])}</h1>",
           f"<p>订阅：{textcell(config.get('subscription','历史未标注'))} · 窗口 #{rid} · 正式时长 {config.get('formal_hours',72):g} 小时 · GPT 匿名首页：{'启用' if config.get('chatgpt_enabled',True) else '按用户要求取消'} · 测量来源：{textcell((config.get('source') or {}).get('kind','当时的客户端库存'))}</p>",

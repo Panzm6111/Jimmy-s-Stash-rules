@@ -1,58 +1,35 @@
-# 当前维护流程
+# 维护流程
 
-## 2026-12-21 发布检查
+核对[公共入口](../README.md)、四份配置页首与对应提交。设备加载和业务验收记录仅在本机保留。
 
-先验证四份公共配置，再检查单链接服务能读取新旧版本标识、脚本和资源。旧服务依赖旧组名前缀，上线前须先让服务兼容两种格式，再发布公共模板并刷新备份。实测缓存回退、原 URL、24 小时响应头和客户端加载后才算验收。
+## 找到维护源
 
-改名前后在内存中用 [selection_compat.py](../tools/selection_compat.py) 的 `selection_plan` 比对控制器的两份代理组。只映射仍存在且唯一的成员，单独核查私人扩展和未解析项。工具不写客户端，不能保证按名称缓存的选择自动迁移。不要把设备私有资料放入公开配置。
-
-[NCloud Rules 与 Cat Rules](../README.md) 各有一份 Stash 和一份 Clash 主订阅。两版同一客户端的分流、DNS、规则集、广告策略必须保持一致。只按机场分开维护线路和节点选择。旧版 Windows 规则发布任务已停用，不重新安装。另行授权的 [NCloud 本机监测](NODE-STABILITY.md)仅做测量和报告，不发布规则。
-
-## 维护入口
-
-| 改动 | 先看哪里 | 核对范围 |
+| 改动 | 入口 | 同步范围 |
 |---|---|---|
-| 路由、DNS、广告逻辑 | [模板](../templates/) · [广告维护源](AD-ARCHITECTURE.md) · [公开入口清单](../tools/airports.py) | 两个机场、两个客户端同时检查，保留客户端差异 |
-| 节点及回退顺序 | [NCloud](../tools/curated_pools.py) · [Cat](../tools/cat_pools.py) | 各机场分别核对自动池、地区层与手选范围 |
-| 私人单链接 | [更新方式与验证](UPDATES.md) | 公开模板有新版本时核对私人输出。私人构建、密钥与部署包不进入 GitHub 日更 |
-| 客户端问题 | [更新周期](UPDATES.md#建议更新频率) · [手机](PHONE-CHECKLIST.md) · [Clash](CLASH-VERGE.md#首次启用后检查规则集合) | 区分已发布文件、设备实际加载和应用表现 |
+| 路由、DNS、故障处理 | [模板](../templates/) · [机场定义](../tools/airports.py) | NCloud、Cat 各自的 Stash 与 Clash |
+| 节点及顺序 | [NCloud](../tools/curated_pools.py) · [Cat](../tools/cat_pools.py) | 按机场分别核对自动池、地区层级和手选 |
+| 去广告 | [技术说明](AD-ARCHITECTURE.md) · [应用清单](APP-INVENTORY.md) · [来源与许可](SOURCES.md) | 两端域名层，另查 Stash 原生动作、脚本和证书范围 |
+| 私人单链接 | 独立交付 | 单独核对现用模板、启动后备、脚本兼容、缓存和原地址 |
 
-## 自动执行
+## 本地检查
 
-Stash 29份、Clash 28份兼容规则由客户端直接订阅上游，24小时尝试刷新（合计30个不同地址）。7份必要转换由[必要规则云端更新](../.github/workflows/refresh-rules.yml)每天北京时间12:17计划执行，也可在Actions页面手动运行。GitHub调度可能延迟，长期无活动可能停用，不能承诺准点。
+先看分支、工作区、已有变更和本轮授权。Mac 使用项目虚拟环境和锁定的 Node。离线复核先用下列只读检查。设备测试、上游更新、私包构建、日更和发布需各自的授权。文档改动只核对受影响的内容。改生成逻辑时从维护源重建，发布前在不含私人材料的隔离副本验证。
 
-云端只检查核准来源、许可、语法与变化量，生成并运行回归后精确提交。未知格式、许可变化、大差量或验证失败停止发布；没有实际变化不提交。私人机场和节点不进入这个流程。普通后续维护仍使用正常Git提交，不对每日任务启用强制推送。
-
-每天还运行`tools/verify_subscriptions.py`，读取30个直订上游地址，检查HTTP、格式、空集及相对已审查快照的变化量，并使用本次真实下载内容检查两端的代表性域名、AI 分类和语音地址。移除超过10%、总变化超过25%或超过5000条，沿用现有差量门槛进入人工审查；该门槛是报警条件，不证明上游维护差。基线只在人工审查后更新，不自动接受异常。公开主配置推送时的CI也执行同样检查。
-
-无变化也会产生带UTC检查时间的Actions Summary和`public-subscription-health`附件，保存30天；只上传两份明确指定的公开健康报告，不上传整个.local、原始节点或私人URL。不为时间戳制造Git提交。失败使工作流失败并停止本轮转换发布；客户端仍直订上游，此监测不能冻结或回滚设备已下载的规则。
-
-通知使用GitHub Actions原生失败通知，是否收邮件/站内通知取决于账号的Actions通知设置，仓库代码无法替用户保证开启。到GitHub Settings → Notifications → Actions确认接收失败工作流通知。计划未启动时无法依靠同一个计划自报故障；查最近一次成功运行时间，而不是最后一次规则提交时间。未额外建立电脑任务或外部告警服务。
-
-## 两条工作流共用的检查
-
-[验证工作流](../.github/workflows/validate.yml)用只读权限，先跑 `tools/check_rules.py --phase before`，中间单独检查 Clash 构建，再跑 `--phase after`。[更新工作流](../.github/workflows/refresh-rules.yml)在更新步骤后一次跑完相同的离线检查。只有更新作业有仓库写权限。在线上游核查、结果归档及发布留在各自的工作流中。
-
-本机用 `.\.venv\Scripts\python.exe -B -X utf8 tools/check_rules.py` 可单独重现这九组测试和项目校验。它不刷新订阅、不发布，也不包含下方全库测试。新增公共规则检查只维护[共用脚本](../tools/check_rules.py)，顺序和权限分开核对。
-
-### 每次发布核对
-
-两条工作流在离线校验阶段核对四份配置的路由版本、从 YAML 重算的配置标记和四个使用入口的版本。每次发布前检查远端 main 与本地基线、暂存清单、生成器重建结果和隔离副本测试。工作流和它调用的新脚本须在同一版中交付。发布后核对远端提交、该提交的 CI、原主订阅与固定提交地址及其仓内依赖的文件哈希。客户端实载与业务表现分开验收。
-
-## 项目开发
-
-维护源、模块、规则快照、许可证和测试是生成当前四个入口所需内容，不是旧发布版本。选线维护源为 [NCloud](../tools/curated_pools.py)、[Cat](../tools/cat_pools.py) 和共用模板。运行构建后按下列命令复核。
-
-```text
-python -X utf8 tools/build_ads.py
-python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
-python -X utf8 tools/validate.py
+```zsh
+.venv/bin/python -B -X utf8 tools/check_rules.py
+.venv/bin/python -B -X utf8 tools/render_ad_architecture.py
+.venv/bin/python -B -X utf8 -m unittest discover -s tests -p "test_ncloud_report.py"
 ```
 
-Windows使用项目`.venv`内的Python并启用UTF-8；JS验证还需要Node。全库检查应在仅含受控文件的隔离副本执行，避免读取`.local`内的私人备份。上游专项HTTP/JS和Adobe官方补充仍需人工审查，不盲目整包覆盖。
+变更广告生成源后，在隔离位置用 `tools/build_ads.py` 重建，再用 `tools/validate.py` 对照。保留 Windows 设备专用脚本，勿在日常私有目录运行全仓发布测试。
 
-保留`PROGRESS.md`为唯一状态主文件，每次重要变更原位记录证据和未验收边界。需求和沟通过程、历史研究数据继续保存；源码删减前先核对实际生成/导入依赖。详情见[协作入口](../AGENTS.md)、[来源](SOURCES.md)和[更新说明](UPDATES.md)。
+[共同校验](../tools/check_rules.py)检查配置标记和 README、ROUTING、AI-COVERAGE、SUBSCRIBE 的版本。组名变化时用 [selection_compat.py](../tools/selection_compat.py) 离线比较成员，仅映射仍存在且唯一的选项，另查私人脚本。不要覆盖设备手选。
 
-## 历史整理
+## 云端维护与发布
 
-2026-11-02 按当次授权整理 Git 历史。那时的两份入口已扩展为[四份公共配置](../README.md#github-公共配置)。旧路径、提交号和旧教程按当时日期追溯。
+- [验证工作流](../.github/workflows/validate.yml)只读检查。新规则先核对来源、许可、格式和变化量，异常时停止发布。
+- 客户端直接订阅兼容上游。另有 7 份规则需要转换，[日更工作流](../.github/workflows/refresh-rules.yml)计划北京时间 12:17 运行，可能延迟。查看最近一次成功运行和健康报告，无合格差异时不提交。
+- 授权发版时逐项核对变更、远端基线、CI、主地址和依赖。私人订阅另验四个地址、未授权访问、加密缓存与部署范围。不要把私人构建放进公版日更。
+- 最后检查[手机](PHONE-CHECKLIST.md)和[电脑](CLASH-VERGE.md#首次启用后检查规则集合)实际加载的配置、资源与业务表现。线上可下载、模拟通过、真机加载和使用效果分别记录。
+
+[测量方式](NODE-STABILITY.md) · [协作约定](../AGENTS.md) · [更新周期](UPDATES.md)

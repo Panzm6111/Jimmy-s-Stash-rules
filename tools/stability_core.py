@@ -10,6 +10,7 @@ import re
 import secrets
 import socket
 import subprocess
+import tempfile
 import time
 from collections import Counter
 from dataclasses import dataclass
@@ -191,6 +192,12 @@ def inventory_snapshot(salt, source=None):
 
 
 def physical_interface():
+    import sys
+    if sys.platform == 'darwin':
+        from monitor_host import darwin_uplink
+        route = subprocess.check_output(['/sbin/route', '-n', 'get', 'default'],
+                                        encoding='utf-8', timeout=5)
+        return darwin_uplink(route)
     command = ("$p=@(Get-NetAdapter -Physical | Where-Object Status -eq Up | "
                "Where-Object { Get-NetRoute -InterfaceIndex $_.ifIndex -DestinationPrefix '0.0.0.0/0' "
                "-ErrorAction SilentlyContinue }); if ($p.Count -eq 1) { "
@@ -230,10 +237,31 @@ def lifetime_job(proc):
     return lambda: k.CloseHandle(job)
 
 
+def measurement_executable(source):
+    # Clash Verge checks Windows process names even when a core uses independent ports.
+    binary = source.read_bytes()
+    digest = hashlib.sha256(binary).hexdigest()
+    target = PRIVATE / 'bin' / digest / 'jimmy-probe-mihomo.exe'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.is_file():
+        with tempfile.TemporaryDirectory(dir=target.parent) as staging:
+            temporary = Path(staging) / target.name
+            temporary.write_bytes(binary)
+            try:
+                temporary.rename(target)
+            except FileExistsError:
+                pass  # Another measurement process published the same binary.
+    with target.open('rb') as cached:
+        if hashlib.file_digest(cached, 'sha256').hexdigest() != digest:
+            raise OSError('isolated Mihomo executable does not match the installed core')
+    return target
+
+
 class Sidecar:
-    def __init__(self, nodes, interface):
+    def __init__(self, nodes, interface, directory=None):
         self.nodes = nodes
         self.interface = interface
+        self.directory = directory
         self.api, self.mixed = port(), port()
         while self.api == self.mixed:
             self.mixed = port()
@@ -241,7 +269,7 @@ class Sidecar:
         self.proc = self.job = self.session = None
 
     async def start(self):
-        directory = PRIVATE / 'core'
+        directory = self.directory if self.directory is not None else PRIVATE / 'core'
         directory.mkdir(parents=True, exist_ok=True)
         clients = [n.key for n in self.nodes] + ['baseline']
         cfg = {'external-controller': f'127.0.0.1:{self.api}', 'secret': self.token,
@@ -252,8 +280,14 @@ class Sidecar:
                'proxies': [n.config for n in self.nodes],
                'rules': [f'IN-USER,{n.key},{n.key}' for n in self.nodes]
                         + ['IN-USER,baseline,DIRECT', 'MATCH,REJECT']}
-        exe = next(Path(p.exe()).parent / 'verge-mihomo.exe'
-                   for p in psutil.process_iter(['name']) if p.info['name'] == 'clash-verge.exe')
+        from monitor_host import require_windows
+        require_windows('Mihomo isolated core and Job Object')
+        exe = next((Path(p.exe()).parent / 'verge-mihomo.exe'
+                    for p in psutil.process_iter(['name']) if p.info['name'] == 'clash-verge.exe'),
+                   Path(os.environ.get('ProgramFiles', r'C:\Program Files')) / 'Clash Verge' / 'verge-mihomo.exe')
+        if not exe.is_file():
+            raise FileNotFoundError('Clash Verge Mihomo executable not found')
+        exe = await asyncio.to_thread(measurement_executable, exe)
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith('CLASH_')}
         self.proc = subprocess.Popen([str(exe), '-d', str(directory), '-f', '-'], stdin=subprocess.PIPE,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,

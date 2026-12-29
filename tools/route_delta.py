@@ -76,12 +76,14 @@ def replay(rules, before, after):
     return dict(domains=len(hosts), changed=len(changes), changes=changes)
 
 
-def audit_changes(root, usable):
+def audit_changes(root, usable, *, verified_payloads=None):
     """Read only the checked direct caches and reviewed rule snapshots, once per URL."""
     root = Path(root).resolve()
     checked = {item['url']: item for item in usable}
     if len(checked) != len(usable):
         raise ValueError('Duplicate checked direct source')
+    if verified_payloads is not None and set(verified_payloads) != set(checked):
+        raise ValueError('Incomplete public snapshot')
     snapshots, live, profiles = {}, {}, []
     for filename, _ in PROFILES:
         config = yaml.load((root / filename).read_bytes(), Loader=UniqueLoader)
@@ -96,10 +98,17 @@ def audit_changes(root, usable):
                     raise ValueError('Missing or inconsistent checked direct source')
                 relative = item['snapshot']
                 if url not in live:
-                    path = (root / item['cached_file']).resolve()
-                    if not path.is_relative_to(root / '.local' / 'direct-sources'):
-                        raise ValueError('Unexpected direct source location')
-                    raw = path.read_bytes()
+                    if verified_payloads is None:
+                        path = (root / item['cached_file']).resolve()
+                        if not path.is_relative_to(root / '.local' / 'direct-sources'):
+                            raise ValueError('Unexpected direct source location')
+                        raw = path.read_bytes()
+                    else:
+                        # The caller has already pinned the snapshot and supplied the bytes.
+                        # Keep the same per-source hash check. Never accept alternate paths.
+                        raw = verified_payloads[url]
+                        if not isinstance(raw, bytes):
+                            raise ValueError('Expected public snapshot bytes')
                     if hashlib.sha256(raw).hexdigest() != item['sha256']:
                         raise ValueError('Direct source changed after verification')
                     live[url] = parsed_rules(raw, provider['behavior'])

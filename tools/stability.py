@@ -167,18 +167,60 @@ def create(db,phase,salt,config=None):
 
 
 def locked():
-    import msvcrt
+    from monitor_host import lock_exclusive
     PRIVATE.mkdir(parents=True,exist_ok=True)
     lock = (PRIVATE/'collector.lock').open('a+b')
     lock.seek(0)
-    msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+    lock_exclusive(lock)
     return lock
+
+
+def continue_window(db,hours,proof):
+    """Start a new formal segment after expiry; preserve the original deadline and raw results."""
+    if not 0 < hours <= 720 or not proof.get('ok'):
+        raise ValueError('continuation requires a valid duration and successful preflight')
+    last=db.execute('select * from st_run order by id desc limit 1').fetchone()
+    if not last or last['phase']!='formal' or time.time()<last['end']:
+        raise RuntimeError('continue requires an expired formal window; use resume before expiry')
+    config=run_config(db,last['id'])
+    if not config.get('source') or not config.get('experiment_id'):
+        raise RuntimeError('continuation requires a subscription-bound experiment')
+    if last['state'] in ('failed','incomplete'):
+        raise RuntimeError('review the failed audit before continuing')
+    pressure=db.execute("""select r.id from st_run r join st_run_config c on c.run=r.id
+        where r.phase='pressure' and r.state='passed' and json_extract(c.data,'$.experiment_id')=?
+        order by r.id desc limit 1""",(config['experiment_id'],)).fetchone()
+    if not pressure:
+        raise RuntimeError('no passed pressure window for this experiment')
+    pending=list(db.execute("select * from st_sample where run=? and status in ('PENDING','ADJUDICATE')",(last['id'],)))
+    from stability_stats import aggregate
+    for entry in pending:
+        row=dict(entry)
+        if row['status']=='PENDING':
+            row.update(status='UNKNOWN_ERROR',raw='crash-after-admission')
+        else:
+            raw=(row['raw'] or '').split('/')[0]
+            row['status']=raw if raw and raw not in ('NODE_TIMEOUT','NODE_TEST_FAILED') else 'UNKNOWN_ERROR'
+        db.execute('update st_sample set status=?,raw=? where id=?',(row['status'],row['raw'],row['id']))
+        aggregate(db,last['id'],[row])
+    if last['state']=='running':
+        db.execute("update st_run set state='interrupted' where id=?",(last['id'],))
+    at=time.time()
+    db.execute('insert into st_event values(?,?,?,?)',(last['id'],at,'CONTINUATION_ARCHIVE',json.dumps(
+        {'previous_state':last['state'],'original_end':last['end'],'unsettled_recovered':len(pending),
+         'reason':'user requested a new segment after an expired, inactive formal window'})))
+    config=dict(config,formal_hours=hours,continued_from=last['id'],reference_pressure_run=pressure[0],
+                initial_nodes=proof['nodes'],continuation_created=at)
+    row=create(db,'formal',last['salt'],config)
+    db.execute('insert into st_event values(?,?,?,?)',(row['id'],at,'PREFLIGHT',json.dumps(proof)))
+    db.commit()
+    return row
 
 
 def run_all():
     with locked(), connect(master(),True) as db:
         row = db.execute('select * from st_run order by id desc limit 1').fetchone()
-        if row and row['state'] in ('complete','failed','incomplete'):
+        if row and row['state'] in ('complete','failed','incomplete','interrupted'):
             if not (PRIVATE/f"report-{row['id']}.html").exists():
                 from stability_view import report
                 report(db,row['id'])
@@ -215,7 +257,7 @@ def run_all():
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('action',choices=['prepare','preflight','run','stop','resume','status','view','report','retry','supersede'])
+    p.add_argument('action',choices=['continue','prepare','preflight','run','stop','resume','status','view','report','retry','supersede'])
     p.add_argument('--profile',help='exact name of the already imported subscription')
     p.add_argument('--hours',type=float,default=72)
     p.add_argument('--no-chatgpt',action='store_true')
@@ -223,7 +265,20 @@ def main():
     args = p.parse_args()
     a = args.action
     PRIVATE.mkdir(parents=True,exist_ok=True)
-    if a=='prepare':
+    if a=='continue':
+        with (PRIVATE/'supervisor.lock').open('a+b'), locked(), connect(master(),True) as db:
+            last=db.execute('select * from st_run order by id desc limit 1').fetchone()
+            cfg=run_config(db,last['id']) if last else {}
+            if not last or not cfg.get('source') or time.time()<last['end']:
+                raise RuntimeError('continue requires an expired bound window; use Start to resume an unexpired one')
+            if args.profile and args.profile!=cfg.get('subscription'):
+                raise RuntimeError('continuation cannot switch subscriptions')
+            proof=asyncio.run(preflight(cfg['source']))
+            row=continue_window(db,args.hours,proof)
+            print(json.dumps({'prepared_run':row['id'],'phase':row['phase'],'continued_from':last['id'],
+                'subscription':cfg['subscription'],'nodes':proof['nodes'],'formal_hours':args.hours,
+                'chatgpt_enabled':cfg.get('chatgpt_enabled',True),'start':row['start'],'end':row['end']}))
+    elif a=='prepare':
         if not args.profile or not 0 < args.hours <= 720:
             p.error('prepare requires --profile and a positive duration of at most 720 hours')
         if not (PRIVATE/'stop').exists():
